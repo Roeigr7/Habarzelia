@@ -51,7 +51,7 @@ document.addEventListener('click', (e) => {
   const dlg = document.createElement('dialog');
   dlg.className = 'vdialog';
   dlg.setAttribute('aria-label', b.dataset.videoTitle || 'סרטון');
-  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה">×</button><video src="${b.dataset.video}" controls autoplay playsinline poster="/img/promo-poster-960.webp"></video>`;
+  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה">×</button><video src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="/img/promo-poster-1600.webp"></video>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });

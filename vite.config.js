@@ -23,7 +23,7 @@ function picture(attrs) {
   const name = get('name');
   const meta = images[name];
   if (!meta) throw new Error(`Unknown image ${name}`);
-  const widths = [480, 960, 1600].filter((w) => w === 480 || w <= meta.w);
+  const widths = [480, 960, 1600, 2400].filter((w) => w === 480 || w <= meta.w);
   const realW = (w) => Math.min(w, meta.w);
   const set = (ext) => widths.map((w) => `/img/${name}-${w}.${ext} ${realW(w)}w`).join(', ');
   const sizes = get('sizes') || '100vw';

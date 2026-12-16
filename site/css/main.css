@@ -113,7 +113,7 @@ html.intro-play body{overflow:hidden}
 .hero__inner{display:grid;gap:1.5rem 3rem;align-items:end}
 @media (min-width:1000px){.hero__inner{justify-items:end}.hero__inner>*{width:min(100%,36rem)}}
 .hero__title{margin:0;font-size:var(--s4);line-height:.86}
-.hero__title .line{display:block}
+.hero__title .line{display:block;white-space:nowrap}
 .hero__title .ch{display:inline-block;will-change:transform,color,text-shadow}
 .hero__side .lead{font-size:var(--s1);margin-bottom:1.6rem;min-height:5lh}
 @media (min-width:1000px){.hero__side .lead{min-height:3lh}}

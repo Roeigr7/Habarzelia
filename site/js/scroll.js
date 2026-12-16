@@ -1,9 +1,10 @@
-// Scroll-driven forging: hot bars curling into scrolls, a pinned heat→hammer→shape→quench story,
-// stamped cards and counters.
+// Scroll-driven forging. Lenis smooth scroll + GSAP ScrollTrigger.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -26,48 +27,94 @@ function heatColor(h) {
   return 'rgb(255,240,192)';
 }
 
-/* ---- forged scroll dividers ---- */
+/* ---- smooth scrolling ---- */
+let lenis;
+function smooth() {
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: { offset: -80 } });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+/* ---- hero title: letters stamped in hot, cooling to chalk ---- */
+function heroTitle() {
+  const h = document.querySelector('.hero__title');
+  if (!h) return;
+  const split = SplitText.create(h, { type: 'words,chars', charsClass: 'ch' });
+  gsap.fromTo(split.chars,
+    { yPercent: 40, opacity: 0, color: '#fff1c9', textShadow: '0 0 18px rgba(255,140,40,.95), 0 0 42px rgba(255,90,31,.7)' },
+    { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out', stagger: { each: 0.028, from: 'start' } });
+  gsap.to(split.chars, { color: '#ece7db', textShadow: '0 0 0 rgba(255,90,31,0), 0 0 0 rgba(255,90,31,0)', duration: 1.6, ease: 'power2.inOut', stagger: { each: 0.028, from: 'start' }, delay: 0.35 });
+  const side = document.querySelector('.hero__side');
+  if (side) gsap.from(side.children, { opacity: 0, y: 24, duration: 0.9, ease: 'power3.out', stagger: 0.12, delay: 0.5 });
+}
+
+/* ---- headings cool down as they rise through the viewport ---- */
+function heatHeadings() {
+  document.querySelectorAll('.heat').forEach((el) => {
+    if (el.closest('.hero')) return;
+    el.style.setProperty('--heat', 1);
+    gsap.to(el, { '--heat': 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 30%', scrub: 0.8 } });
+  });
+}
+
+/* ---- forged scroll dividers: a continuous heat gradient rides the tip ---- */
+let gid = 0;
 function dividers() {
+  const NS = 'http://www.w3.org/2000/svg';
   document.querySelectorAll('[data-forge]').forEach((svg) => {
     const cold = svg.querySelector('.bar-cold');
-    const base = svg.querySelector('.bar-hot');
-    const L = base.getTotalLength();
-    const layers = [
-      { seg: 300, color: '#7a2a10', w: 10, op: 0.9 },
-      { seg: 110, color: '#ff5a1f', w: 10, op: 1 },
-      { seg: 28, color: '#fff3cf', w: 11, op: 1 },
-    ].map((cfg) => {
-      const p = base.cloneNode();
-      p.removeAttribute('class');
-      p.setAttribute('stroke', cfg.color);
-      p.setAttribute('stroke-width', cfg.w);
-      p.style.opacity = cfg.op;
-      p.style.strokeDasharray = `${cfg.seg} ${L + cfg.seg}`;
-      if (cfg.seg < 50) p.style.filter = 'drop-shadow(0 0 6px #ffb000) drop-shadow(0 0 14px #ff5a1f)';
-      svg.append(p);
-      return { p, seg: cfg.seg };
+    const hot = svg.querySelector('.bar-hot');
+    const L = hot.getTotalLength();
+    const id = `hg${gid++}`;
+    const grad = document.createElementNS(NS, 'linearGradient');
+    grad.id = id;
+    grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+    grad.setAttribute('y1', 0); grad.setAttribute('y2', 0);
+    [[0, '#fff6dc', 1], [0.04, '#ffd27a', 1], [0.14, '#ff8a2a', 1], [0.32, '#e5481a', 0.95], [0.6, '#7a2a10', 0.7], [1, '#3a332d', 0]].forEach(([o, c, a]) => {
+      const st = document.createElementNS(NS, 'stop');
+      st.setAttribute('offset', o); st.setAttribute('stop-color', c); st.setAttribute('stop-opacity', a);
+      grad.append(st);
     });
-    base.remove();
+    svg.querySelector('defs').append(grad);
+    hot.setAttribute('stroke', `url(#${id})`);
+    hot.style.filter = 'drop-shadow(0 0 5px rgba(255,140,40,.75))';
+    const tip = document.createElementNS(NS, 'circle');
+    tip.setAttribute('r', 7);
+    tip.setAttribute('fill', '#fff6dc');
+    tip.style.filter = 'drop-shadow(0 0 6px #ffb000) drop-shadow(0 0 16px #ff5a1f)';
+    svg.append(tip);
     cold.style.strokeDasharray = `${L} ${L}`;
+    hot.style.strokeDasharray = `${L} ${L}`;
+    let last = 0;
     const render = (pr) => {
-      const head = pr * L;
+      const head = Math.max(0.001, pr * L);
       cold.style.strokeDashoffset = L - head;
-      const fade = pr > 0.92 ? 1 - (pr - 0.92) / 0.08 : 1;
-      layers.forEach(({ p, seg }) => {
-        const start = Math.max(0, head - seg);
-        p.style.strokeDasharray = `${head - start} ${L * 2}`;
-        p.style.strokeDashoffset = -start;
-        p.style.opacity = fade;
-      });
+      hot.style.strokeDashoffset = L - head;
+      const pt = hot.getPointAtLength(head);
+      // the bar is drawn right → left, so the glow trails to the right of the tip
+      grad.setAttribute('x1', pt.x); grad.setAttribute('x2', pt.x + 620);
+      tip.setAttribute('cx', pt.x); tip.setAttribute('cy', pt.y);
+      const cool = pr > 0.9 ? 1 - (pr - 0.9) / 0.1 : 1;
+      hot.style.opacity = cool;
+      tip.style.opacity = pr <= 0.001 ? 0 : cool;
+      if (pr - last > 0.006 && cool > 0.2) spark(svg, pt.x, pt.y);
+      last = pr;
     };
     render(0);
-    ScrollTrigger.create({
-      trigger: svg,
-      start: 'top 92%',
-      end: 'top 30%',
-      scrub: 0.6,
-      onUpdate: (st) => render(st.progress),
-    });
+    ScrollTrigger.create({ trigger: svg, start: 'top 95%', end: 'top 25%', scrub: 1, onUpdate: (st) => render(st.progress) });
+  });
+}
+function spark(svg, x, y) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('r', 1.6 + Math.random() * 1.6);
+  c.setAttribute('fill', Math.random() > 0.5 ? '#ffd27a' : '#ff8a2a');
+  c.setAttribute('cx', x); c.setAttribute('cy', y);
+  svg.append(c);
+  gsap.to(c, {
+    attr: { cx: x + (Math.random() - 0.3) * 60, cy: y + 20 + Math.random() * 40 },
+    opacity: 0, duration: 0.6 + Math.random() * 0.5, ease: 'power1.in', onComplete: () => c.remove(),
   });
 }
 
@@ -144,7 +191,7 @@ function processStory() {
       start: 'top top',
       end: '+=220%',
       pin: true,
-      scrub: 0.5,
+      scrub: 0.8,
       onUpdate: (st) => render(st.progress),
     });
   });
@@ -153,58 +200,74 @@ function processStory() {
       trigger: sec.querySelector('.process__visual'),
       start: 'top 85%',
       end: 'bottom 5%',
-      scrub: 0.5,
+      scrub: 0.8,
       onUpdate: (st) => render(st.progress),
     });
   });
 }
 
-/* ---- stamped cards ---- */
-function stamps() {
-  document.querySelectorAll('[data-stamp]').forEach((group) => {
-    const items = group.children;
-    gsap.set(items, { opacity: 0, y: -40, scale: 1.06 });
-    ScrollTrigger.create({
-      trigger: group,
-      start: 'top 80%',
-      once: true,
-      onEnter: () => {
-        gsap.to(items, {
-          opacity: 1, y: 0, scale: 1, duration: 0.42, ease: 'power4.in', stagger: 0.16,
-          onComplete: () => gsap.fromTo(group, { y: 0 }, { keyframes: [{ y: 3 }, { y: -2 }, { y: 0 }], duration: 0.2 }),
-        });
-      },
+/* ---- horizontal works strip (desktop): pinned, slides sideways ---- */
+function hscroll() {
+  const sec = document.querySelector('[data-hscroll]');
+  if (!sec) return;
+  const track = sec.querySelector('[data-track]');
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+    gsap.to(track, {
+      x: () => dist(),
+      ease: 'none',
+      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
+    });
+    track.querySelectorAll('img').forEach((img) => {
+      gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${dist()}`, scrub: true } });
     });
   });
 }
 
-/* ---- counters ---- */
-function counters() {
-  document.querySelectorAll('[data-count]').forEach((el) => {
-    const end = Number(el.dataset.count);
-    const suffix = el.dataset.suffix || '';
-    const o = { v: 0 };
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 90%',
-      once: true,
-      onEnter: () => gsap.to(o, { v: end, duration: 1.4, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.v) + suffix; } }),
+/* ---- price board: a photo follows the cursor over each row ---- */
+function boardFollow() {
+  const board = document.querySelector('[data-board]');
+  const box = document.querySelector('.board__follow');
+  if (!board || !box || !matchMedia('(hover: hover) and (min-width: 900px)').matches) return;
+  const img = box.querySelector('img');
+  const xTo = gsap.quickTo(box, 'x', { duration: 0.6, ease: 'power3' });
+  const yTo = gsap.quickTo(box, 'y', { duration: 0.6, ease: 'power3' });
+  const rTo = gsap.quickTo(box, 'rotate', { duration: 0.8, ease: 'power3' });
+  let lastX = 0;
+  board.addEventListener('pointermove', (e) => {
+    xTo(e.clientX + 30); yTo(e.clientY - box.offsetHeight / 2);
+    rTo(Math.max(-8, Math.min(8, (e.clientX - lastX) * 0.4)));
+    lastX = e.clientX;
+  });
+  board.querySelectorAll('a[data-img]').forEach((a) => {
+    a.addEventListener('pointerenter', () => {
+      if (img.getAttribute('src') !== a.dataset.img) img.src = a.dataset.img;
+      gsap.to(box, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' });
     });
   });
+  board.addEventListener('pointerleave', () => gsap.to(box, { opacity: 0, scale: 0.9, duration: 0.3 }));
+  gsap.set(box, { scale: 0.9 });
 }
 
 /* ---- parallax on hero media ---- */
 function parallax() {
-  document.querySelectorAll('.hero__media img').forEach((img) => {
-    gsap.to(img, { yPercent: 12, scale: 1.06, ease: 'none', scrollTrigger: { trigger: img.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
+  document.querySelectorAll('.hero__media').forEach((m) => {
+    gsap.to(m, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: m.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
+  });
+  document.querySelectorAll('.photo img, .video-thumb img').forEach((img) => {
+    gsap.fromTo(img, { yPercent: -4, scale: 1.08 }, { yPercent: 4, scale: 1.08, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 }
 
 export function initScroll() {
+  smooth();
+  heroTitle();
+  heatHeadings();
   dividers();
   processStory();
-  stamps();
-  counters();
+  hscroll();
+  boardFollow();
   parallax();
   ScrollTrigger.refresh();
 }

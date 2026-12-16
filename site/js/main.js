@@ -44,16 +44,31 @@ if (!reduce) {
   });
 }
 
-/* ---------- reveal + heat text ---------- */
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((en) => {
-    if (!en.isIntersecting) return;
-    en.target.classList.add(en.target.classList.contains('heat') ? 'is-lit' : 'is-in');
-    io.unobserve(en.target);
-  });
-}, { rootMargin: '0px 0px -12% 0px' });
-const observeReveals = () => document.querySelectorAll('[data-reveal], .heat').forEach((el) => io.observe(el));
-if (!document.documentElement.classList.contains('intro-play')) observeReveals();
+/* ---------- video dialog (promo with sound) ---------- */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-video]');
+  if (!b) return;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'vdialog';
+  dlg.setAttribute('aria-label', b.dataset.videoTitle || 'סרטון');
+  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה">×</button><video src="${b.dataset.video}" controls autoplay playsinline poster="/img/promo-poster-960.webp"></video>`;
+  document.body.append(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });
+  dlg.showModal();
+});
+
+/* ---------- hero background video: loads after the page is idle ---------- */
+function startHeroVideo() {
+  const v = document.querySelector('.hero__video');
+  if (!v || reduce) return;
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (saveData) return;
+  v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
+  v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
+  const play = () => v.play().catch(() => {});
+  new IntersectionObserver(([en]) => (en.isIntersecting ? play() : v.pause())).observe(v);
+}
 
 /* ---------- lightbox ---------- */
 document.addEventListener('click', (e) => {
@@ -86,14 +101,13 @@ async function motion() {
   if (document.querySelector('[data-intro]')) {
     const { runIntro } = await import('./intro.js');
     await runIntro();
-    observeReveals();
   }
+  if (document.readyState === 'complete') startHeroVideo();
+  else addEventListener('load', startHeroVideo, { once: true });
   if (reduce) return;
   const embers = document.querySelector('.hero__embers');
   if (embers) import('./embers.js').then((m) => m.startEmbers(embers));
-  if (document.querySelector('[data-forge], [data-process], [data-count], [data-stamp], .hero__media')) {
-    const m = await import('./scroll.js');
-    m.initScroll();
-  }
+  const m = await import('./scroll.js');
+  m.initScroll();
 }
 motion();

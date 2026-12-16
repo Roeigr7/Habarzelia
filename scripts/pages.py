@@ -1,5 +1,5 @@
 import json, os
-ROOT='/home/user/habarzelia/site'
+ROOT='/home/user/hb-repo/site'
 WA='https://wa.me/972542420588'
 def page(path, title, desc, h1, eyebrow, lead, hero_img, hero_alt, body, crumb, schema=None, contact=True, extra_head=''):
     url=f'https://habarzelia.com{path}'
@@ -26,7 +26,6 @@ def page(path, title, desc, h1, eyebrow, lead, hero_img, hero_alt, body, crumb, 
     <div class="hero__media"><pic name="{hero_img}" alt="{hero_alt}" sizes="100vw" eager></div>
     <div class="wrap">
       <nav class="crumbs" aria-label="פירורי לחם"><ol><li><a href="/">הברזליה</a></li><li aria-current="page">{crumb}</li></ol></nav>
-      <span class="eyebrow">{eyebrow}</span>
       <h1 id="page-title">{h1}</h1>
       <p class="lead">{lead}</p>
     </div>
@@ -53,8 +52,7 @@ WAICON='<!-- include:icon-wa -->'
 ws_body=f'''
   <section class="section" aria-labelledby="ws-what">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">איך זה עובד</span>
+      <div>
         <h2 id="ws-what" class="heat">אתם מחשלים. אני מלווה.</h2>
         <p>בברזליה, במקום ייחודי ובאווירה אינטימית, אספר לכם על עולם הנפחות ואדגים בפועל איך נוצר החפץ שתכינו. אחר כך תורכם: מחממים בכור, מכים על הסדן ומעצבים, עד שהברזל הקשה הופך לשלכם.</p>
         <p>הסדנה מתאימה לנשים וגברים, לזוגות ולקבוצות שרוצים להכיר את הנפחות מקרוב, במסגרת חגיגה או סתם כי בא לכם יום אחר.</p>
@@ -65,20 +63,19 @@ ws_body=f'''
           <li>כל הציוד והכלים עלינו, כולל סינר ומשקפי מגן</li>
         </ul>
       </div>
-      <div class="portrait" data-reveal><pic name="ws-couple-1" alt="זוג מחזיק את החפץ שחישל בסדנת נפחות זוגית" sizes="(min-width:900px) 50vw, 100vw"></div>
+      <div class="photo"><pic name="ws-couple-1" alt="זוג מחזיק את החפץ שחישל בסדנת נפחות זוגית" sizes="(min-width:900px) 50vw, 100vw"></div>
     </div>
   </section>
 
   <section class="section section--iron" aria-labelledby="ws-items">
     <div class="wrap split split--wide-media">
-      <div class="gallery-row" data-stamp>
+      <div class="gallery-row">
         <pic name="ws-kids-1" alt="ילדים מחשלים יחד עם אמנון בסדנה משפחתית" sizes="(min-width:760px) 25vw, 50vw">
         <pic name="ws-couple-2" alt="זוג בסדנת נפחות בברזליה" sizes="(min-width:760px) 25vw, 50vw">
         <pic name="ws-kids-2" alt="ילדה מכה בפטיש על ברזל בסדנה" sizes="(min-width:760px) 25vw, 50vw">
         <pic name="ws-couple-4" alt="זוג עם סינרי עור בנפחייה" sizes="(min-width:760px) 25vw, 50vw">
       </div>
-      <div data-reveal>
-        <span class="eyebrow">מה לוקחים הביתה</span>
+      <div>
         <h2 id="ws-items">חפץ שעשיתם במו ידיכם</h2>
         <p>נתאם מראש מה יחושל בסדנה, לפי האירוע והמשתתפים. כמה מהאפשרויות:</p>
         <ul class="items">
@@ -90,14 +87,13 @@ ws_body=f'''
 
   <section class="section" aria-labelledby="ws-price">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">מחיר</span>
+      <div>
         <h2 id="ws-price" class="heat">פשוט ושקוף</h2>
         <p class="price-tag">500 ₪ <small>לאדם</small></p>
         <p class="muted">מינימום 2 משתתפים בסדנה.</p>
         <div class="btn-row"><a class="btn btn--wa" href="{wa('היי אמנון, אשמח לתאם סדנת נפחות')}">{WAICON}לתיאום סדנה בוואטסאפ</a></div>
       </div>
-      <dl class="facts" data-reveal>
+      <dl class="facts">
         <div><dt>למי</dt><dd>זוגות, משפחות, חברים, קבוצות מעבודה</dd></div>
         <div><dt>משתתפים</dt><dd>מ-2 משתתפים</dd></div>
         <div><dt>מה מכינים</dt><dd>חפץ שנבחר מראש, נשאר אצלכם</dd></div>
@@ -117,8 +113,7 @@ page('/workshops/','סדנת נפחות לזוגות, משפחות וקבוצו�
 c_body=f'''
   <section class="section" aria-labelledby="c-goal">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">מטרת הקורס</span>
+      <div>
         <h2 id="c-goal" class="heat">ללמוד לעבוד לבד</h2>
         <p>הקורס מקנה ידע בסיסי בנפחות קלאסית, בעבודה עם כלי נפחות מסורתיים. מעבר להנאה ולהרחבת האופקים, בסיומו תוכלו לבצע פרויקטי נפחות באופן עצמאי, אצלי בנפחייה או בנפחייה אחרת.</p>
         <h3>מה לומדים</h3>
@@ -130,21 +125,20 @@ c_body=f'''
           <li>תרגול מעשי ויצירת אלמנטים שונים בנפחות</li>
         </ul>
       </div>
-      <div class="portrait" data-reveal><pic name="course-1" alt="תלמידה בקורס נפחות עובדת על הסדן" sizes="(min-width:900px) 50vw, 100vw"></div>
+      <div class="photo"><pic name="course-1" alt="תלמידה בקורס נפחות עובדת על הסדן" sizes="(min-width:900px) 50vw, 100vw"></div>
     </div>
   </section>
 
   <section class="section section--iron" aria-labelledby="c-path">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">המבנה</span>
+      <div>
         <h2 id="c-path">8 מפגשים, 32 שעות</h2>
         <ol class="timeline">
           <li><h3>מפגשים 1 עד 7</h3><p>תיאוריה, חימום, טכניקות חישול ותרגול על סדן וכלים אישיים. מפגשים של 4 שעות.</p></li>
           <li><h3>מפגש 8</h3><p>פרויקט אישי לבחירתכם, שבו מיישמים את כל מה שלמדתם.</p></li>
         </ol>
       </div>
-      <div class="gallery-row" data-stamp>
+      <div class="gallery-row">
         <pic name="course-4" alt="תלמיד מחשל ברזל לוהט בקורס" sizes="(min-width:760px) 25vw, 50vw">
         <pic name="course-2" alt="אמנון מדריך תלמיד בקורס נפחות" sizes="(min-width:760px) 25vw, 50vw">
         <pic name="course-5" alt="תלמיד עם ברזל לוהט מול הכור" sizes="(min-width:760px) 25vw, 50vw">
@@ -155,13 +149,12 @@ c_body=f'''
 
   <section class="section" aria-labelledby="c-price">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">פרטים ומחיר</span>
+      <div>
         <h2 id="c-price" class="heat">קבוצה קטנה, יחס אישי</h2>
         <p class="price-tag">3,500 ₪ <small>לכל הקורס</small></p>
         <div class="btn-row"><a class="btn btn--wa" href="{wa('היי אמנון, אשמח לפרטים על קורס הנפחות')}">{WAICON}לפרטים והרשמה</a></div>
       </div>
-      <dl class="facts" data-reveal>
+      <dl class="facts">
         <div><dt>היקף</dt><dd>32 שעות, 8 מפגשים של 4 שעות</dd></div>
         <div><dt>תלמידים</dt><dd>עד 7 בקבוצה</dd></div>
         <div><dt>גיל</dt><dd>נשים וגברים מגיל 14</dd></div>
@@ -181,25 +174,23 @@ page('/course/','קורס נפחות למתחילים | 8 מפגשים בקיב�
 l_body=f'''
   <section class="section" aria-labelledby="l-what">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">מה בהרצאה</span>
+      <div>
         <h2 id="l-what" class="heat">סיפורים לצלילי הפטיש</h2>
         <p>הברזליה שוכנת במבנה אותנטי בקיבוץ רוחמה, עם היסטוריה ארוכה וייחודית. ברקע צלילי הפטיש על הסדן אספר לכם על עולם הנפחות, על אירועים היסטוריים ועל אנשי המקום, ואדגים בפועל את עבודת הנפח, עם שיתוף של חלק מהקהל.</p>
         <p>כדאי לשלב בטיול באזור: אתר הראשונים של רוחמה, הבתרונות, ומשם אלינו לנפחייה. יש קפה, תה ומים קרים.</p>
       </div>
-      <div class="portrait" data-reveal><pic name="demo-forge-fire" alt="אמנון מדגים חישול מול אש הכור" sizes="(min-width:900px) 50vw, 100vw"></div>
+      <div class="photo"><pic name="demo-forge-fire" alt="אמנון מדגים חישול מול אש הכור" sizes="(min-width:900px) 50vw, 100vw"></div>
     </div>
   </section>
   <section class="section section--iron" aria-labelledby="l-price">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">פרטים ומחיר</span>
+      <div>
         <h2 id="l-price">שעה אחת, הרבה אש</h2>
         <p class="price-tag">600 ₪ <small>לקבוצה עד 20</small></p>
         <p class="muted">מעל 20 משתתפים: 30 ₪ לאדם.</p>
         <div class="btn-row"><a class="btn btn--wa" href="{wa('היי אמנון, אשמח לתאם הרצאה והדגמה לקבוצה')}">{WAICON}לתיאום הרצאה</a></div>
       </div>
-      <dl class="facts" data-reveal>
+      <dl class="facts">
         <div><dt>אורך</dt><dd>כשעה</dd></div>
         <div><dt>משתתפים</dt><dd>עד 40</dd></div>
         <div><dt>במקום</dt><dd>חניה בשפע, שירותים ופינת קפה</dd></div>
@@ -208,7 +199,7 @@ l_body=f'''
     </div>
   </section>
   <section class="section" aria-label="תמונות מהדגמות">
-    <div class="wrap gallery-row" data-stamp>
+    <div class="wrap gallery-row">
       <pic name="demo-tool-wall" alt="קיר הכלים בנפחייה" sizes="(min-width:760px) 25vw, 50vw">
       <pic name="demo-interior" alt="פנים הנפחייה במבנה הוותיק" sizes="(min-width:760px) 25vw, 50vw">
       <pic name="demo-group" alt="קבוצת מבקרים בהדגמת נפחות" sizes="(min-width:760px) 25vw, 50vw">
@@ -226,9 +217,8 @@ page('/lectures/','הרצאה והדגמת נפחות לקבוצות | הברז�
 a_body='''
   <section class="section" aria-labelledby="a-story">
     <div class="wrap split">
-      <div class="portrait" data-reveal><pic name="amnon-early" alt="אמנון גרינשפן בנפחייה בתחילת דרכו" sizes="(min-width:900px) 50vw, 100vw"></div>
-      <div data-reveal>
-        <span class="eyebrow">מאז</span>
+      <div class="photo"><pic name="amnon-early" alt="אמנון גרינשפן בנפחייה בתחילת דרכו" sizes="(min-width:900px) 50vw, 100vw"></div>
+      <div>
         <h2 id="a-story" class="heat">רגע אחד באוסטרליה</h2>
         <p>המפגש הראשון שלי עם עולם החישול היה בנפחייה קטנה באוסטרליה, בשנת 2000. הוקסמתי מהיכולת להפוך ברזל קשה וחזק לחומר רך שאפשר לעבד ולהפיח בו חיים. הברזל הלוהט, צליל הפטיש על הסדן והמהירות שבה החומר משנה צורה, הפנטו אותי. זה היה רגע מכונן ששינה את חיי, ומאז אני עוסק ומתעמק בנפחות.</p>
         <p>למדתי ממורים בעלי שם בארץ ובעולם, ביניהם ג'ון ווסט, אורי חופי, אמנון גולץ, שלמה אראל, ומאמן הברזל משה כץ, שממנו שאבתי השראה רבה.</p>
@@ -237,8 +227,7 @@ a_body='''
   </section>
   <section class="section section--iron" aria-labelledby="a-path">
     <div class="wrap split">
-      <div data-reveal>
-        <span class="eyebrow">הדרך</span>
+      <div>
         <h2 id="a-path">עדינות ודיוק, בחומר שלא מוותר</h2>
         <ol class="timeline">
           <li><h3>2000</h3><p>מפגש ראשון עם חישול, בנפחייה קטנה באוסטרליה.</p></li>
@@ -247,7 +236,7 @@ a_body='''
           <li><h3>היום</h3><p>ניהול הברזליה בקיבוץ רוחמה: סדנאות, קורסים, הדגמות לקבוצות ועבודות אישיות.</p></li>
         </ol>
       </div>
-      <div data-reveal>
+      <div>
         <blockquote>"סדנאות הנפחות מעוררות השראה ומגלות את קסמה של אומנות עתיקת יומין"<cite>אמנון גרינשפן</cite></blockquote>
         <p>לאורך השנים פיתחתי סגנון שמשלב עדינות ודיוק עם החוזק הבלתי מתפשר של הברזל. בסדנאות עובדים בקבוצות קטנות, באווירה אינטימית, עם עבודת צוות, הנאה והרבה הומור.</p>
         <a class="btn btn--ghost" href="/gallery/">לעבודות שלי</a>
@@ -256,8 +245,7 @@ a_body='''
   </section>
   <section class="section" aria-labelledby="a-craft">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <span class="eyebrow">עולם הנפחות</span>
+      <div class="section-head">
         <h2 id="a-craft" class="heat">אחת המלאכות העתיקות בעולם</h2>
         <p>ראשית הנפחות מוערכת בסביבות 1500 לפני הספירה, במזרח התיכון, עם התפתחות תקופת הברזל. הנפח הקלאסי מחמם ברזל קשה בכור פחמים עד שהוא מתרכך, ומעצב אותו בכלים הבסיסיים ביותר: פטיש, סדן וכמה כלי עזר.</p>
       </div>
@@ -271,7 +259,7 @@ page('/about/','אמנון גרינשפן, נפח אומן | אודות הברז
  schema={"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","@id":"https://habarzelia.com/#amnon","name":"אמנון גרינשפן","jobTitle":"נפח אומן","knowsAbout":["נפחות","חישול בברזל","אומנות ברזל"],"worksFor":{"@type":"LocalBusiness","name":"הברזליה","url":"https://habarzelia.com/"}}})
 
 # ---------- GALLERY ----------
-imgs=json.load(open('/home/user/habarzelia/src/images.json'))
+imgs=json.load(open('/home/user/hb-repo/src/images.json'))
 works=[('work-heron','אנפה'),('work-bird-1','ציפור על רגל אחת'),('work-red-flower','פרח לוהט'),('work-horse','סוס'),('work-flower-anvil','פרח על הסדן'),('work-dragon','דרקון'),('work-birds-pair','זוג ציפורים'),('work-flowers','זר פרחים'),('work-gold-bird','ציפור זהב'),('work-bird-2','ציפור על סלע'),('work-owls','ינשופים'),('work-wine-leaf','מעמד יין עם עלה גפן'),('work-wall-tree','עץ קיר'),('work-balcony','מעקה מרפסת'),('work-railing','מעקה מדרגות'),('work-swan','ברבור'),('work-cat','חתול'),('work-scales','מאזניים'),('work-bird-perch','ציפור על ענף'),('work-branch','ענף'),('work-wall-art','פרחים בעציצים, קיר'),('work-fountain','מזרקה'),('work-cart','עגלה'),('work-bird-wood','ציפור גדולה'),('work-gate','מסגרת עם ענפים'),('work-hedgehogs','קיפודים')]
 ws=[('ws-couple-1','זוג בסדנה'),('ws-group-1','קבוצה בסיום סדנה'),('course-1','תלמידה בקורס'),('ws-kids-1','סדנה משפחתית'),('course-3','חישול בקורס'),('ws-couple-2','זוג בסדנה'),('course-4','תלמיד בקורס'),('ws-group-2','קבוצת גיבוש'),('course-6','עבודה עם ברזל לוהט'),('ws-kids-2','ילדה מחשלת'),('course-8','תלמידה על הסדן'),('ws-group-3','קבוצה בנפחייה'),('course-10','חישול מול הכור'),('ws-couple-3','זוג עם סינרים'),('course-12','אמנון מדריך'),('ws-group-4','קבוצה גדולה'),('ws-friends','חברים בסדנה'),('sparks-student','ניצוצות'),('process-hot-anvil','ברזל לוהט על הסדן'),('process-hardy','ברזל לוהט בחור הסדן'),('ws-couple-4','זוג בנפחייה')]
 def fig(name,cap,cat):

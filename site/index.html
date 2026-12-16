@@ -120,27 +120,11 @@
         <div class="temp" aria-hidden="true"><span>חום הברזל</span><div class="temp__bar"><span class="temp__needle"></span></div><output>20°C</output></div>
       </div>
       <div class="process__visual" aria-hidden="true">
-<svg viewBox="0 0 520 480">
-          <defs>
-            <radialGradient id="pv-glow"><stop offset="0" stop-color="#ffb000" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
-            <linearGradient id="pv-anvil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a433d"/><stop offset=".08" stop-color="#2c2724"/><stop offset="1" stop-color="#171412"/></linearGradient>
-            <linearGradient id="pv-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2b2e"/><stop offset=".45" stop-color="#77777c"/><stop offset="1" stop-color="#1f1f22"/></linearGradient>
-            <linearGradient id="pv-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0683a"/><stop offset="1" stop-color="#4e2f17"/></linearGradient>
-          </defs>
-          <ellipse cx="270" cy="448" rx="200" ry="14" fill="#000" opacity=".5"/>
-          <path d="M20 268 Q70 266 120 262 L450 262 L450 300 L405 300 Q370 302 360 332 L360 382 Q362 400 392 410 L420 440 L140 440 L168 410 Q198 400 200 382 L200 332 Q190 304 150 302 Q80 298 20 268 Z" fill="url(#pv-anvil)" stroke="#4a433d" stroke-width="2"/>
-          <circle id="p-flash" cx="262" cy="248" r="70" fill="url(#pv-glow)" opacity="0"/>
-          <path id="p-bar" d="M440 251 L110 251" fill="none" stroke="#3b3632" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="p-steam" cx="190" cy="230" r="26" fill="#d8d2ca" opacity="0"/>
-          <circle class="p-steam" cx="250" cy="230" r="34" fill="#d8d2ca" opacity="0"/>
-          <circle class="p-steam" cx="320" cy="230" r="28" fill="#d8d2ca" opacity="0"/>
-          <circle class="p-steam" cx="380" cy="230" r="22" fill="#d8d2ca" opacity="0"/>
-          <g id="p-hammer" style="opacity:0">
-            <path d="M282 178 L494 182 Q500 190 494 197 L282 201 Z" fill="url(#pv-wood)"/>
-            <path d="M236 150 H284 Q290 150 290 156 V230 Q290 238 282 238 H238 Q230 238 230 230 V156 Q230 150 236 150 Z" fill="url(#pv-steel)"/>
-            <rect x="230" y="227" width="60" height="11" rx="3" fill="#9a9aa0"/>
-          </g>
-        </svg>
+        <div class="process__frame" data-frame="1"><pic name="step-1" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
+        <div class="process__frame" data-frame="2"><pic name="step-2" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
+        <div class="process__frame" data-frame="3"><pic name="step-3" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
+        <div class="process__frame" data-frame="4"><pic name="step-4" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
+        <span class="process__seam"></span>
       </div>
     </div>
   </section>

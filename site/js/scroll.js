@@ -121,55 +121,32 @@ function spark(svg, x, y) {
 function processStory() {
   const sec = document.querySelector('[data-process]');
   if (!sec) return;
-  const bar = sec.querySelector('#p-bar');
-  const hammer = sec.querySelector('#p-hammer');
-  const steam = [...sec.querySelectorAll('.p-steam')];
-  const flash = sec.querySelector('#p-flash');
+  const frames = [...sec.querySelectorAll('.process__frame')];
+  const imgs = frames.map((f) => f.querySelector('img'));
+  const seam = sec.querySelector('.process__seam');
   const steps = [...sec.querySelectorAll('.process__steps li')];
   const needle = sec.querySelector('.temp__needle');
   const out = sec.querySelector('.temp output');
 
-  const X0 = 440, Y0 = 251, LEN = 330;
-  function barPath(turn) {
-    let x = X0, y = Y0, th = Math.PI;
-    const s0 = LEN * 0.42, ds = 3;
-    let d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
-    for (let s = ds; s <= LEN; s += ds) {
-      const u = s > s0 ? (s - s0) / (LEN - s0) : 0;
-      th = Math.PI + turn * u * u;
-      x += Math.cos(th) * ds;
-      y += Math.sin(th) * ds;
-      d += `L${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    return d;
-  }
-
   let lastStep = -1;
   function render(p) {
     const heatP = clamp01(p / 0.22);
-    const hamP = clamp01((p - 0.25) / 0.25);
     const shapeP = clamp01((p - 0.5) / 0.25);
     const quenchP = clamp01((p - 0.77) / 0.2);
     const heat = Math.max(0, heatP * (1 - shapeP * 0.15) - quenchP * 0.85) * (quenchP >= 1 ? 0 : 1);
-    const color = heatColor(heat);
-    bar.setAttribute('stroke', color);
-    bar.setAttribute('stroke-width', lerp(20, 14, hamP));
-    bar.setAttribute('d', barPath(shapeP * Math.PI * 2.15));
-    bar.style.filter = heat > 0.3 ? `drop-shadow(0 0 ${Math.round(heat * 18)}px ${heatColor(Math.min(1, heat + 0.1))})` : 'none';
 
-    // hammer: three blows during the hammer phase
-    const active = p > 0.23 && p < 0.52;
-    hammer.style.opacity = active ? 1 : 0;
-    const c = (hamP * 3) % 1;
-    const ang = hamP >= 1 ? 25 : c < 0.72 ? lerp(-2, 26, c / 0.72) : lerp(26, -2, (c - 0.72) / 0.28);
-    hammer.setAttribute('transform', `rotate(${ang.toFixed(2)} 488 190)`);
-    flash.style.opacity = active && ang < 2 ? 0.9 : 0;
-
-    steam.forEach((s, i) => {
-      const t = clamp01(quenchP * 1.4 - i * 0.12);
-      s.setAttribute('cy', 230 - t * 140);
-      s.style.opacity = t > 0 && t < 1 ? Math.sin(t * Math.PI) * 0.55 : 0;
-    });
+    // each next photo wipes up from the bottom like rising heat, with a glowing seam on the edge
+    let seamY = null;
+    for (let k = 1; k < frames.length; k++) {
+      const r = clamp01((p - (k * 0.25 - 0.07)) / 0.14);
+      const e = r * r * (3 - 2 * r);
+      frames[k].style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`;
+      imgs[k].style.transform = `scale(${(1.12 - 0.12 * e).toFixed(4)})`;
+      if (r > 0 && r < 1) seamY = (1 - e) * 100;
+    }
+    imgs[0].style.transform = `scale(${(1 + 0.06 * clamp01(p / 0.25)).toFixed(4)})`;
+    seam.style.top = seamY === null ? '100%' : `${seamY.toFixed(2)}%`;
+    seam.style.opacity = seamY === null ? 0 : 1;
 
     const temp = Math.round(20 + heat * 1180);
     if (out) out.textContent = `${temp}°C`;

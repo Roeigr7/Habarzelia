@@ -59,15 +59,16 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- hero background video: loads after the page is idle ---------- */
-function startHeroVideo() {
-  const v = document.querySelector('.hero__video');
+function startReelVideo() {
+  const v = document.querySelector('.reel__video');
   if (!v || reduce) return;
-  const saveData = navigator.connection && navigator.connection.saveData;
-  if (saveData) return;
-  v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
+  if (navigator.connection && navigator.connection.saveData) return;
   v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
-  const play = () => v.play().catch(() => {});
-  new IntersectionObserver(([en]) => (en.isIntersecting ? play() : v.pause())).observe(v);
+  new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return v.pause();
+    if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
+    v.play().catch(() => {});
+  }, { rootMargin: '300px 0px' }).observe(v);
 }
 
 /* ---------- lightbox ---------- */
@@ -102,8 +103,8 @@ async function motion() {
     const { runIntro } = await import('./intro.js');
     await runIntro();
   }
-  if (document.readyState === 'complete') startHeroVideo();
-  else addEventListener('load', startHeroVideo, { once: true });
+  if (document.readyState === 'complete') startReelVideo();
+  else addEventListener('load', startReelVideo, { once: true });
   if (reduce) return;
   const embers = document.querySelector('.hero__embers');
   if (embers) import('./embers.js').then((m) => m.startEmbers(embers));

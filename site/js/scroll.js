@@ -250,6 +250,26 @@ function boardFollow() {
 }
 
 /* ---- parallax on hero media ---- */
+function reel() {
+  const sec = document.querySelector('.reel');
+  if (!sec) return;
+  gsap.fromTo(sec.querySelector('.reel__media'), { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
+  const q = sec.querySelector('blockquote');
+  const cite = q.querySelector('cite');
+  const split = new SplitText(q.childNodes[0].nodeType === 3 ? wrapText(q) : q, { type: 'words', wordsClass: 'w' });
+  gsap.fromTo(split.words, { color: '#5b5852', textShadow: '0 0 0 rgba(255,120,40,0)' }, {
+    color: '#ece7db', textShadow: '0 0 22px rgba(255,120,40,.55)', ease: 'none', stagger: 0.12,
+    scrollTrigger: { trigger: q, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
+  });
+  gsap.from(cite, { opacity: 0, y: 12, scrollTrigger: { trigger: q, start: 'bottom 55%', end: 'bottom 40%', scrub: 0.6 } });
+}
+function wrapText(q) {
+  const span = document.createElement('span');
+  span.textContent = q.childNodes[0].textContent;
+  q.replaceChild(span, q.childNodes[0]);
+  return span;
+}
+
 function parallax() {
   document.querySelectorAll('.hero__media').forEach((m) => {
     gsap.to(m, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: m.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
@@ -262,7 +282,7 @@ function parallax() {
 const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 export async function initScroll() {
   heroTitle();
-  for (const step of [smooth, heatHeadings, dividers, processStory, hscroll, boardFollow, parallax]) {
+  for (const step of [smooth, heatHeadings, dividers, processStory, hscroll, boardFollow, reel, parallax]) {
     await yieldTask();
     step();
   }

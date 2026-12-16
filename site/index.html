@@ -8,7 +8,7 @@
 <meta property="og:title" content="הברזליה | מרכז ללימוד נפחות וחישול בברזל, קיבוץ רוחמה">
 <meta property="og:description" content="חשלו ברזל לוהט במו ידיכם. סדנאות, קורס והדגמות בנפחייה אותנטית בצפון הנגב.">
 <meta property="og:url" content="https://habarzelia.com/">
-<link rel="preload" as="image" type="image/avif" imagesrcset="/img/hero-poster-480.avif 480w, /img/hero-poster-960.avif 960w, /img/hero-poster-1600.avif 1600w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="/img/hero-forge-480.avif 480w, /img/hero-forge-960.avif 960w, /img/hero-forge-1600.avif 1600w" imagesizes="100vw" fetchpriority="high">
 <script>
 (function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';if(!r&&!s){document.documentElement.classList.add('intro-play');window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
 </script>
@@ -55,8 +55,7 @@
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__media">
-      <pic name="hero-poster" alt="" sizes="100vw" eager>
-      <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" data-src-lg="/video/hero-1280.mp4" data-src-sm="/video/hero-720.mp4"></video>
+      <pic name="hero-forge" alt="הנפח אמנון גרינשפן מחשל סלסול ברזל לוהט על הסדן" sizes="(min-width:1000px) 115vw, 300vw" eager>
     </div>
     <canvas class="hero__embers" aria-hidden="true"></canvas>
     <div class="wrap hero__inner">
@@ -164,19 +163,26 @@
     </div>
   </section>
 
+  <section class="reel" aria-labelledby="reel-quote">
+    <div class="reel__media" aria-hidden="true">
+      <pic name="hero-poster" alt="" sizes="100vw">
+      <video class="reel__video" muted loop playsinline preload="none" data-src-lg="/video/hero-1280.mp4" data-src-sm="/video/hero-720.mp4"></video>
+    </div>
+    <div class="wrap reel__inner">
+      <blockquote id="reel-quote">"אני אוהב לתפוס רגעים מהטבע ולהפיח בהם חיים חדשים דרך מתכת ואש"<cite>אמנון גרינשפן, נפח אומן</cite></blockquote>
+      <button class="btn btn--ghost" type="button" data-video="/video/promo-720.mp4" data-video-title="סרטון תדמית של הברזליה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>לסרטון התדמית המלא</button>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="about-title">
     <div class="wrap split">
       <div>
         <h2 id="about-title" class="heat">על המקום ועליי</h2>
-        <blockquote>"אני אוהב לתפוס רגעים מהטבע ולהפיח בהם חיים חדשים דרך מתכת ואש"<cite>אמנון גרינשפן, נפח אומן</cite></blockquote>
         <p>סדנת הנפחות "הברזליה" ממוקמת בקיבוץ רוחמה שבצפון הנגב, במבנה אותנטי עם היסטוריה ייחודית. הנפחייה מנוהלת על ידי אמנון גרינשפן, נפח אומן, בעל ניסיון של למעלה מ-20 שנה בנפחות המסורתית והמודרנית.</p>
         <p>המפגש הראשון שלו עם חישול בברזל היה בנפחייה קטנה באוסטרליה בשנת 2000. מאז השתתף בתחרויות בינלאומיות בבריטניה ובאיטליה, ואחת מעבודותיו נבחרה לתצוגה במוזיאון המקומי באיטליה.</p>
         <a class="link" href="/about/">קראו עוד עליי</a>
       </div>
-      <button class="video-thumb" type="button" data-video="/video/promo-720.mp4" data-video-title="סרטון תדמית של הברזליה">
-        <pic name="promo-poster" alt="אמנון גרינשפן בנפחייה, מתוך סרטון התדמית" sizes="(min-width:900px) 50vw, 100vw">
-        <span class="video-thumb__play"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>סרטון תדמית, 49 שניות</span>
-      </button>
+      <figure class="photo"><pic name="amnon-portrait" alt="אמנון גרינשפן, נפח אומן, בנפחייה בקיבוץ רוחמה" sizes="(min-width:900px) 45vw, 100vw"></figure>
     </div>
   </section>
 

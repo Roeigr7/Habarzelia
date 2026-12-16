@@ -10,7 +10,17 @@
       "permanent": true
     },
     {
+      "source": "/סדנאות/",
+      "destination": "/workshops/",
+      "permanent": true
+    },
+    {
       "source": "/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA",
+      "destination": "/workshops/",
+      "permanent": true
+    },
+    {
+      "source": "/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA/",
       "destination": "/workshops/",
       "permanent": true
     },
@@ -20,7 +30,17 @@
       "permanent": true
     },
     {
+      "source": "/copy-of-להכות-בברזל-1/",
+      "destination": "/course/",
+      "permanent": true
+    },
+    {
       "source": "/copy-of-%D7%9C%D7%94%D7%9B%D7%95%D7%AA-%D7%91%D7%91%D7%A8%D7%96%D7%9C-1",
+      "destination": "/course/",
+      "permanent": true
+    },
+    {
+      "source": "/copy-of-%D7%9C%D7%94%D7%9B%D7%95%D7%AA-%D7%91%D7%91%D7%A8%D7%96%D7%9C-1/",
       "destination": "/course/",
       "permanent": true
     },
@@ -30,7 +50,17 @@
       "permanent": true
     },
     {
+      "source": "/copy-of-הרכות-שבחומר/",
+      "destination": "/lectures/",
+      "permanent": true
+    },
+    {
       "source": "/copy-of-%D7%94%D7%A8%D7%9B%D7%95%D7%AA-%D7%A9%D7%91%D7%97%D7%95%D7%9E%D7%A8",
+      "destination": "/lectures/",
+      "permanent": true
+    },
+    {
+      "source": "/copy-of-%D7%94%D7%A8%D7%9B%D7%95%D7%AA-%D7%A9%D7%91%D7%97%D7%95%D7%9E%D7%A8/",
       "destination": "/lectures/",
       "permanent": true
     },
@@ -40,7 +70,17 @@
       "permanent": true
     },
     {
+      "source": "/אודות/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
       "source": "/%D7%90%D7%95%D7%93%D7%95%D7%AA",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/%D7%90%D7%95%D7%93%D7%95%D7%AA/",
       "destination": "/about/",
       "permanent": true
     },
@@ -50,7 +90,17 @@
       "permanent": true
     },
     {
+      "source": "/גלריה-קורסים-וסדנאות/",
+      "destination": "/gallery/",
+      "permanent": true
+    },
+    {
       "source": "/%D7%92%D7%9C%D7%A8%D7%99%D7%94-%D7%A7%D7%95%D7%A8%D7%A1%D7%99%D7%9D-%D7%95%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA",
+      "destination": "/gallery/",
+      "permanent": true
+    },
+    {
+      "source": "/%D7%92%D7%9C%D7%A8%D7%99%D7%94-%D7%A7%D7%95%D7%A8%D7%A1%D7%99%D7%9D-%D7%95%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA/",
       "destination": "/gallery/",
       "permanent": true
     },
@@ -60,12 +110,27 @@
       "permanent": true
     },
     {
+      "source": "/גלריה-עבודות-אישיות/",
+      "destination": "/gallery/",
+      "permanent": true
+    },
+    {
       "source": "/%D7%92%D7%9C%D7%A8%D7%99%D7%94-%D7%A2%D7%91%D7%95%D7%93%D7%95%D7%AA-%D7%90%D7%99%D7%A9%D7%99%D7%95%D7%AA",
       "destination": "/gallery/",
       "permanent": true
     },
     {
+      "source": "/%D7%92%D7%9C%D7%A8%D7%99%D7%94-%D7%A2%D7%91%D7%95%D7%93%D7%95%D7%AA-%D7%90%D7%99%D7%A9%D7%99%D7%95%D7%AA/",
+      "destination": "/gallery/",
+      "permanent": true
+    },
+    {
       "source": "/blog",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
       "destination": "/about/",
       "permanent": true
     }

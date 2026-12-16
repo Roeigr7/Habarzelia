@@ -106,8 +106,16 @@ async function motion() {
   if (document.readyState === 'complete') startReelVideo();
   else addEventListener('load', startReelVideo, { once: true });
   if (reduce) return;
-  const embers = document.querySelector('.hero__embers');
-  if (embers) import('./embers.js').then((m) => m.startEmbers(embers));
+  const hero = document.querySelector('.hero');
+  if (hero) import('./embers.js').then((m) => {
+    const c = document.createElement('canvas');
+    c.className = 'hero__embers';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.visibility = 'hidden';
+    hero.querySelector('.hero__media').after(c);
+    m.startEmbers(c);
+    setTimeout(() => { c.style.visibility = ''; }, 400);
+  });
   const m = await import('./scroll.js');
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 200)));
   m.initScroll();

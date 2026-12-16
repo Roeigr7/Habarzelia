@@ -50,7 +50,7 @@ ul{padding-inline-start:1.2em}
 .link:hover{color:var(--flame)}
 
 /* ===== Buttons: cold steel that heats on hover ===== */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:52px;padding:.65em 1.4em;border-radius:var(--r);background:var(--brass);color:#16120a;font:700 var(--s0) var(--body);text-decoration:none;border:0;cursor:pointer;transition:background-color .35s var(--ease),color .35s,box-shadow .4s,transform .15s}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:52px;padding:.65em 1.4em;border-radius:var(--r);background:var(--brass);color:#16120a;font:700 var(--s0)/1.2 var(--body);text-decoration:none;border:0;cursor:pointer;transition:background-color .35s var(--ease),color .35s,box-shadow .4s,transform .15s}
 .btn:hover{background:var(--whitehot);color:#16120a;box-shadow:0 0 0 1px var(--flame),0 12px 40px -10px var(--ember)}
 .btn:active{transform:translateY(2px)}
 .btn svg{width:1.2em;height:1.2em;flex:none}
@@ -113,10 +113,11 @@ html.intro-play body{overflow:hidden}
 .hero__inner{display:grid;gap:1.5rem 3rem;align-items:end}
 @media (min-width:1000px){.hero__inner{justify-items:end}.hero__inner>*{width:min(100%,36rem)}}
 .hero__title{margin:0;font-size:var(--s4);line-height:.86}
-.hero__title .line{display:block;white-space:nowrap}
+.hero__title .line{display:block;white-space:nowrap;height:.86em}
 .hero__title .ch{display:inline-block;will-change:transform,color,text-shadow}
-.hero__side .lead{font-size:var(--s1);margin-bottom:1.6rem;min-height:5lh}
-@media (min-width:1000px){.hero__side .lead{min-height:3lh}}
+.hero__side .lead{font-size:var(--s1);margin-bottom:1.6rem;height:5lh}
+@media (min-width:1000px){.hero__side .lead{height:3lh}}
+@media (max-width:599px){.hero__side .btn-row{flex-direction:column;align-items:flex-start}}
 
 /* Reel: looping forge footage band */
 .reel{position:relative;isolation:isolate;overflow:hidden;min-height:min(92svh,820px);display:grid;align-items:center;padding-block:clamp(5rem,12vw,9rem);background:#120f0d}

@@ -115,7 +115,8 @@ html.intro-play body{overflow:hidden}
 .hero__title{margin:0;font-size:var(--s4);line-height:.86}
 .hero__title .line{display:block}
 .hero__title .ch{display:inline-block;will-change:transform,color,text-shadow}
-.hero__side .lead{font-size:var(--s1);margin-bottom:1.6rem}
+.hero__side .lead{font-size:var(--s1);margin-bottom:1.6rem;min-height:5lh}
+@media (min-width:1000px){.hero__side .lead{min-height:3lh}}
 
 /* Reel: looping forge footage band */
 .reel{position:relative;isolation:isolate;overflow:hidden;min-height:min(92svh,820px);display:grid;align-items:center;padding-block:clamp(5rem,12vw,9rem);background:#120f0d}

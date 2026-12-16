@@ -45,8 +45,7 @@ function heroTitle() {
     { yPercent: 40, opacity: 0, color: '#fff1c9', textShadow: '0 0 18px rgba(255,140,40,.95), 0 0 42px rgba(255,90,31,.7)' },
     { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out', stagger: { each: 0.028, from: 'start' } });
   gsap.to(split.chars, { color: '#ece7db', textShadow: '0 0 0 rgba(255,90,31,0), 0 0 0 rgba(255,90,31,0)', duration: 1.6, ease: 'power2.inOut', stagger: { each: 0.028, from: 'start' }, delay: 0.35 });
-  const side = document.querySelector('.hero__side');
-  if (side) gsap.from(side.children, { opacity: 0, y: 24, duration: 0.9, ease: 'power3.out', stagger: 0.12, delay: 0.5 });
+  // side copy stays put: it is the LCP text, so it must not be re-hidden
 }
 
 /* ---- headings cool down as they rise through the viewport ---- */
@@ -260,14 +259,13 @@ function parallax() {
   });
 }
 
-export function initScroll() {
-  smooth();
+const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
+export async function initScroll() {
   heroTitle();
-  heatHeadings();
-  dividers();
-  processStory();
-  hscroll();
-  boardFollow();
-  parallax();
+  for (const step of [smooth, heatHeadings, dividers, processStory, hscroll, boardFollow, parallax]) {
+    await yieldTask();
+    step();
+  }
+  await yieldTask();
   ScrollTrigger.refresh();
 }

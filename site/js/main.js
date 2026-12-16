@@ -108,6 +108,7 @@ async function motion() {
   const embers = document.querySelector('.hero__embers');
   if (embers) import('./embers.js').then((m) => m.startEmbers(embers));
   const m = await import('./scroll.js');
+  await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 200)));
   m.initScroll();
 }
 motion();

@@ -1,0 +1,25 @@
+{
+  "name": "habarzelia",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "vite build && node scripts/postbuild.cjs",
+    "dev": "vite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "potrace": "^2.1.8",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "@fontsource/assistant": "^5.3.1",
+    "@fontsource/frank-ruhl-libre": "^5.3.1",
+    "gsap": "^3.15.1"
+  },
+  "private": true
+}

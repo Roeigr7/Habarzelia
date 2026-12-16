@@ -1,0 +1,99 @@
+import { createSparks } from './sparks.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- header, nav ---------- */
+const header = document.querySelector('.site-header');
+const onScroll = () => header && header.classList.toggle('is-solid', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const menuBtn = document.querySelector('.menu-btn');
+const navList = document.getElementById('nav-list');
+if (menuBtn && navList) {
+  const close = () => { menuBtn.setAttribute('aria-expanded', 'false'); navList.classList.remove('is-open'); };
+  menuBtn.addEventListener('click', () => {
+    const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+    menuBtn.setAttribute('aria-expanded', String(open));
+    navList.classList.toggle('is-open', open);
+  });
+  navList.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+}
+const here = location.pathname.replace(/index\.html$/, '');
+document.querySelectorAll('.nav-list a').forEach((a) => {
+  const href = a.getAttribute('href');
+  if (href !== '/' && !href.includes('#') && here.startsWith(href)) a.setAttribute('aria-current', 'page');
+});
+document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
+
+/* ---------- click sparks on CTAs ---------- */
+if (!reduce) {
+  let layer = null;
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest('[data-spark], .btn');
+    if (!t) return;
+    if (!layer) {
+      const c = document.createElement('canvas');
+      c.className = 'spark-layer';
+      c.setAttribute('aria-hidden', 'true');
+      document.body.append(c);
+      layer = createSparks(c);
+    }
+    layer.burst(e.clientX, e.clientY, { count: 26, power: 6, life: 38, size: 1.8 });
+  });
+}
+
+/* ---------- reveal + heat text ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add(en.target.classList.contains('heat') ? 'is-lit' : 'is-in');
+    io.unobserve(en.target);
+  });
+}, { rootMargin: '0px 0px -12% 0px' });
+const observeReveals = () => document.querySelectorAll('[data-reveal], .heat').forEach((el) => io.observe(el));
+if (!document.documentElement.classList.contains('intro-play')) observeReveals();
+
+/* ---------- lightbox ---------- */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-full]');
+  if (!btn) return;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'lightbox';
+  const cap = btn.getAttribute('data-caption') || '';
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה">×</button><img src="${btn.dataset.full}" alt="${cap}"><p>${cap}</p>`;
+  document.body.append(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.lightbox__close')) dlg.close(); });
+  dlg.showModal();
+});
+
+/* ---------- gallery filter ---------- */
+const tabs = document.querySelector('[data-tabs]');
+if (tabs) {
+  tabs.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.filter;
+    document.querySelectorAll('[data-cat]').forEach((fig) => { fig.hidden = f !== 'all' && fig.dataset.cat !== f; });
+  });
+}
+
+/* ---------- motion: intro, embers, scroll-driven forging ---------- */
+async function motion() {
+  if (document.querySelector('[data-intro]')) {
+    const { runIntro } = await import('./intro.js');
+    await runIntro();
+    observeReveals();
+  }
+  if (reduce) return;
+  const embers = document.querySelector('.hero__embers');
+  if (embers) import('./embers.js').then((m) => m.startEmbers(embers));
+  if (document.querySelector('[data-forge], [data-process], [data-count], [data-stamp], .hero__media')) {
+    const m = await import('./scroll.js');
+    m.initScroll();
+  }
+}
+motion();

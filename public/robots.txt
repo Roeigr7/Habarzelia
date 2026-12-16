@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://habarzelia.com/sitemap.xml

@@ -23,7 +23,7 @@ def page(path, title, desc, h1, eyebrow, lead, hero_img, hero_alt, body, crumb, 
 <!-- include:header -->
 <main id="main">
   <section class="page-hero" aria-labelledby="page-title">
-    <div class="hero__media"><pic name="{hero_img}" alt="{hero_alt}" sizes="100vw" eager></div>
+    <div class="hero__media"><pic name="{hero_img}" alt="{hero_alt}" sizes="(min-width:700px) 100vw, 75vw" eager></div>
     <div class="wrap">
       <nav class="crumbs" aria-label="פירורי לחם"><ol><li><a href="/">הברזליה</a></li><li aria-current="page">{crumb}</li></ol></nav>
       <h1 id="page-title">{h1}</h1>

@@ -164,14 +164,32 @@ function processStory() {
     const a = parts[cur], b = parts[i];
     cur = i;
     parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1, autoAlpha: p === b || p === a ? 1 : 0, yPercent: 0 }));
-    // a hammer blow: the next stage drives in fast, its photo lands from a slight zoom with a
-    // flash of heat, while the last one is knocked back into the dark
-    tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => gsap.set(a.st, { autoAlpha: 0, scale: 1 }) });
-    tl.fromTo(b.st, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.45 }, 0)
-      .fromTo(b.img, { scale: 1.22 }, { scale: 1, duration: 0.6 }, 0)
-      .to(a.st, { yPercent: -18 * dir, scale: 0.9, duration: 0.45 }, 0)
-      .fromTo(b.heat, { opacity: 0.9 }, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 0.08)
-      .fromTo(b.text, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.04 }, 0.2);
+    // forged in layers: the next photo is laid down in hot strips, like bars stacked on the anvil,
+    // each one sliding in from alternating sides glowing orange and cooling as it lands
+    const box = b.st.querySelector('.stage__media');
+    const W = box.clientWidth, H = box.clientHeight;
+    const im = b.img, nw = im.naturalWidth || 4, nh = im.naturalHeight || 5;
+    const k = Math.max(W / nw, H / nh), bw = nw * k, bh = nh * k;
+    const [px, py] = getComputedStyle(im).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+    const ox = (W - bw) * (isNaN(px) ? 0.5 : px), oy = (H - bh) * (isNaN(py) ? 0.5 : py);
+    const N = 6, sh = H / N, src = im.currentSrc || im.src;
+    const layer = document.createElement('div');
+    layer.className = 'stage__forge';
+    for (let r = 0; r < N; r++) {
+      const s = document.createElement('i');
+      s.style.cssText = `top:${r * sh}px;height:${sh + 1}px;background-image:url("${src}");background-size:${bw}px ${bh}px;background-position:${ox}px ${oy - r * sh}px`;
+      layer.append(s);
+    }
+    box.append(layer);
+    const strips = [...layer.children];
+    gsap.set(b.img, { autoAlpha: 0 });
+    tl = gsap.timeline({ onComplete: () => { gsap.set(b.img, { autoAlpha: 1 }); layer.remove(); gsap.set(a.st, { autoAlpha: 0, scale: 1 }); } });
+    const order = dir > 0 ? strips : [...strips].reverse();
+    tl.set(b.st, { yPercent: 0 }, 0)
+      .fromTo(b.heat, { opacity: 0.8 }, { opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.25)
+      .to(a.st, { scale: 0.94, duration: 0.45, ease: 'power2.out' }, 0)
+      .fromTo(order, { xPercent: (j) => (j % 2 ? 104 : -104), '--hot': 1 }, { xPercent: 0, '--hot': 0, duration: 0.34, ease: 'expo.out', stagger: 0.035 }, 0)
+      .fromTo(b.text, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3, stagger: 0.04, ease: 'power2.out' }, 0.2);
   };
   // inside the block every wheel notch or small swipe moves exactly one stage. The scroll position
   // is kept on that stage's spot (inside the pin, so nothing on screen moves), and past the first
@@ -182,7 +200,7 @@ function processStory() {
   const step = (dir) => {
     const t = cur + dir;
     if (t < 0 || t > n - 1) return false; // let the page leave the block
-    if (performance.now() > lock) { lock = performance.now() + 380; show(t); park(t); }
+    if (performance.now() > lock) { lock = performance.now() + 300; show(t); park(t); }
     return true;
   };
   const inside = () => trig.isActive;
@@ -199,7 +217,7 @@ function processStory() {
     const leaving = (dir > 0 && cur === n - 1) || (dir < 0 && cur === 0);
     if (leaving) return;
     e.preventDefault();
-    if (Math.abs(dy) > 14) { step(dir); ty = null; }
+    if (Math.abs(dy) > 10) { step(dir); ty = null; }
   }, { passive: false });
   trig = ScrollTrigger.create({
     trigger: list, start: () => `top ${hdr()}`, end: () => `+=${(n - 1) * innerHeight * 0.6}`,

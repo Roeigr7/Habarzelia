@@ -68,11 +68,27 @@ export function runIntro() {
       });
     } else label();
 
+    let soundTouched = false;
     sound.addEventListener('click', () => {
+      soundTouched = true;
       video.muted = !video.muted;
       label();
     });
     skip.addEventListener('click', finish);
+    // a real swipe (not a short brush) up or sideways leaves the film for the site
+    let sx = 0, sy = 0;
+    intro.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    intro.addEventListener('touchend', (e) => {
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dy) > 70 || Math.abs(dx) > 90) finish();
+    }, { passive: true });
+    // sound is the default: if the browser started the film muted, the first touch or click on
+    // it turns the sound on (that touch is what browsers wait for); the button then mutes it
+    intro.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || !video.muted || soundTouched) return;
+      soundTouched = true; video.muted = false; label();
+    });
     addEventListener('keydown', function onKey(e) {
       if (e.key === 'Escape') { removeEventListener('keydown', onKey); finish(); }
     });

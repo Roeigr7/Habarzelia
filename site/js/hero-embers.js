@@ -51,10 +51,13 @@ export function startHeroEmbers(hero) {
     const far = tall && Math.random() < 0.45;
     const reach = (far ? 1.1 + Math.random() * 0.3 : tall ? 0.85 + Math.random() * 0.3 : 0.4 + Math.random() * 0.35) * 1.15 * (1 + 0.12 * (fuel - 0.3)); // share of H
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
+    // about one in five is a stray ember already floating higher up the frame, so the upper
+    // part of the photo glows too, not only the floor
+    const stray = !burst && Math.random() < 0.2;
     P.push({
-      x, y: H + 24,
+      x: stray ? W * (0.05 + Math.random() * 0.9) : x, y: stray ? H * (0.12 + Math.random() * 0.5) : H + 24,
       vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1),
-      vy: -(reach * H) / (max * 0.78),
+      vy: stray ? -(0.18 + Math.random() * 0.2) * H / (max * 0.78) : -(reach * H) / (max * 0.78),
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
       life: 0, max,
       ph: Math.random() * 6.28, wob: 10 + Math.random() * 26, spark,

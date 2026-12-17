@@ -150,23 +150,13 @@ function processStory() {
   const touch = matchMedia('(pointer: coarse) and (max-width: 899px)').matches;
   if (touch) document.documentElement.classList.add('snap-steps');
   list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
+  // kept deliberately plain: the plates themselves move, nothing inside them zooms or shifts.
+  // On desktop the covered plate only darkens a little as the next one slides over it.
   stages.forEach((st, i) => {
-    const media = st.querySelector('.stage__media');
-    const heat = document.createElement('span'); heat.className = 'stage__heat'; heat.setAttribute('aria-hidden', 'true'); media.append(heat);
-    const dim = document.createElement('span'); dim.className = 'stage__dim'; dim.setAttribute('aria-hidden', 'true'); st.append(dim);
-    const img = st.querySelector('.stage__media img');
     const next = stages[i + 1];
-    if (i > 0) {
-      // arriving: the plate comes up out of the fire, glowing, and cools as it settles
-      gsap.fromTo(img, { yPercent: -12, scale: 1.12 }, { yPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: st, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
-      gsap.fromTo(heat, { opacity: 0.75 }, { opacity: 0, ease: 'power1.in', scrollTrigger: { trigger: st, start: 'top 85%', end: () => `top ${hdr()}`, scrub: true } });
-      gsap.fromTo(st.querySelectorAll('.stage__text > *'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, ease: 'power2.out', scrollTrigger: { trigger: st, start: 'top 45%', end: 'top 15%', scrub: true } });
-    }
-    if (next && !touch) {
-      // covered: pressed back into the dark as the next plate lands on it
-      gsap.to(st, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
-      gsap.to(dim, { opacity: 0.7, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
-    }
+    if (!next || touch) return;
+    const dim = document.createElement('span'); dim.className = 'stage__dim'; dim.setAttribute('aria-hidden', 'true'); st.append(dim);
+    gsap.to(dim, { opacity: 0.55, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
   });
   // one plate per gesture. Inside the block the page never drifts on its own momentum: each
   // swipe, wheel flick or key press glides to the next plate with one constant ease, so there

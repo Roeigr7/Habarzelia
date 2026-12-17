@@ -268,7 +268,7 @@ html.intro-play body{overflow:hidden}
    slides up over it with the scroll itself (so it follows the finger exactly) and snaps into place */
 .stages.is-stack{display:block;gap:0;background:#0d0c0b;--hdr:76px}
 .stages.is-stack .stage{position:sticky;top:var(--hdr);height:calc(100svh - var(--hdr));min-height:0;transform-origin:50% 0}
-.stages.is-stack .stage__media{inset:0;will-change:transform}
+.stages.is-stack .stage__media{inset:0}
 .stage__dim{position:absolute;inset:0;z-index:4;background:#0a0908;opacity:0;pointer-events:none}
 .stage__forge{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .stage__forge i{position:absolute;inset-inline:0;background-repeat:no-repeat;will-change:transform;--hot:0}

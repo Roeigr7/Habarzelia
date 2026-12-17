@@ -28,7 +28,7 @@ export function startHeroEmbers(hero) {
   addEventListener('resize', fit, { passive: true });
 
   const small = W < 700;
-  const MAX = small ? 200 : 380;
+  const MAX = small ? 280 : 520;
   // fire builds as the visitor scrolls into the page: gentle at rest, fuller on scroll
   let fuel = 0.3;
   // 0.45 at rest -> 3 by the time half the hero has scrolled away: more fire, faster, wilder
@@ -36,7 +36,7 @@ export function startHeroEmbers(hero) {
   const onScroll = () => {
     const p = scrollY / Math.max(1, hero.offsetHeight);
     const f = p < 0.3 ? p / 0.3 : Math.max(0, 1 - (p - 0.3) / 0.55);
-    fuel = 0.3 + 3.3 * f;
+    fuel = 0.3 + 5 * f;
   };
   addEventListener('scroll', onScroll, { passive: true });
   const P = [];
@@ -45,7 +45,8 @@ export function startHeroEmbers(hero) {
     const spark = burst || Math.random() < 0.3;
     // most stay in the lower part of the frame; about one in seven rides the heat to the top
     const tall = Math.random() < 0.3;
-    const x = W * (-0.1 + Math.random() * 1.2);
+    // floor embers lean to the right half, away from Amnon
+    const x = W * (Math.random() < 0.55 ? 0.5 + Math.random() * 0.6 : -0.1 + Math.random() * 0.6);
     const side = x < W / 2 ? -1 : 1;
     // and a rare few fly further out and clear the top of the frame
     const far = tall && Math.random() < 0.45;
@@ -53,9 +54,9 @@ export function startHeroEmbers(hero) {
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     // about one in five is a stray ember already floating higher up the frame, so the upper
     // part of the photo glows too, not only the floor
-    const stray = !burst && Math.random() < 0.32;
+    const stray = !burst && Math.random() < 0.4;
     // most strays gather in the upper right of the frame (beside Amnon, above the title) and drift outward
-    const right = stray && Math.random() < 0.65;
+    const right = stray && Math.random() < 0.8;
     P.push({
       x: stray ? W * (right ? 0.5 + Math.random() * 0.5 : 0.05 + Math.random() * 0.9) : x, y: stray ? H * (0.12 + Math.random() * 0.5) : H + 24,
       vx: right ? 14 + Math.random() * 30 : side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1),
@@ -69,13 +70,13 @@ export function startHeroEmbers(hero) {
   let last = 0, raf = 0, on = false, acc = 0;
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
-    const pace = 0.6 + 0.55 * (fuel - 0.3); // time runs faster as the fire builds
+    const pace = 0.6 + 0.6 * (fuel - 0.3); // time runs faster as the fire builds
     const raw = Math.min(0.05, (t - (last || t)) / 1000);
     const dt = raw * pace;
     last = t;
     acc += raw;
     const step = 0.065 / fuel;
-    while (acc > step && P.length < MAX * fuel / 3.6) { acc -= step; spawn(false); }
+    while (acc > step && P.length < MAX * fuel / 5.3) { acc -= step; spawn(false); }
     if (acc > step) acc = step;
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
@@ -91,7 +92,10 @@ export function startHeroEmbers(hero) {
       const [r, g, b] = heat(u * 1.1);
       // born below the frame and faded in by height, so none sit glowing on the bottom edge
       const rise = Math.min(1, Math.max(0, (H - p.y) / 70));
-      const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85) * rise;
+      // keep Amnon's face clear: embers fade to almost nothing as they pass over it
+      const fx = (p.x - W * 0.29) / (W * (small ? 0.24 : 0.17)), fy = (p.y - H * 0.22) / (H * 0.15);
+      const face = Math.min(1, 0.12 + Math.max(0, fx * fx + fy * fy - 0.55) * 1.6);
+      const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85) * rise * face;
       ctx.strokeStyle = ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`;
       // drawn as a small tongue of flame along its path, flickering, never a round dot
       const sp = Math.hypot(p.vx, p.vy) || 1;

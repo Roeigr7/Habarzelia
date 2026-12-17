@@ -31,7 +31,8 @@ function heatColor(h) {
 /* ---- smooth scrolling ---- */
 let lenis;
 function smooth() {
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: { offset: -80 } });
+  // while the steps snap (html.steps-snap) the browser scrolls natively so CSS snap can work
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: { offset: -80 }, prevent: () => document.documentElement.classList.contains('steps-snap') });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -135,6 +136,15 @@ function worldDrift() {
 }
 
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
+/* ---- steps: turn page snapping on only while the plates hold the middle of the screen ---- */
+function stepsSnap() {
+  const list = document.querySelector('.stages');
+  if (!list) return;
+  const html = document.documentElement;
+  new IntersectionObserver(([e]) => html.classList.toggle('steps-snap', e.isIntersecting),
+    { rootMargin: '-45% 0px -45% 0px' }).observe(list);
+}
+
 /* ---- parallax on hero media ---- */
 function reel() {
   const sec = document.querySelector('.reel');
@@ -169,7 +179,7 @@ const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.
 export async function initScroll() {
   await window.__barsReady;
   heroTitle();
-  for (const step of [smooth, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
+  for (const step of [smooth, stepsSnap, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
     await yieldTask();
     step();
   }

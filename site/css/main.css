@@ -463,29 +463,29 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 @media (max-width:899px){.wa-float{width:46px;height:46px;bottom:.85rem;left:.85rem}.wa-float svg{width:24px;height:24px}}
 
 /* ===== Steps slider (native scroll-snap) ===== */
-/* ===== Steps: their own snap scroller, one plate per snap, pure CSS (no script) ===== */
-@media (pointer:coarse){html{scroll-snap-type:y proximity}}
-.stages-box{position:relative;height:calc(100svh - 5.5rem);background:#0d0c0b;scroll-snap-align:start;timeline-scope:--steps}
-.stages-box .stages{display:block;height:100%;overflow-y:auto;overscroll-behavior-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;scroll-timeline:--steps y}
-.stages-box .stages::-webkit-scrollbar{display:none}
-.stages-box .stages:focus-visible{box-shadow:inset 0 0 0 2px var(--flame)}
-.stages-box .stage{height:100%;min-height:0;scroll-snap-align:start;scroll-snap-stop:always}
-.stages-box .stage__media{inset:0;overflow:hidden}
+/* ===== Steps: the page snaps plate by plate. While the plates hold the middle of the screen
+   (html.steps-snap, set by an IntersectionObserver) page scrolling is CSS scroll-snap mandatory:
+   the first plate locks under the header and each swipe/flick moves exactly one plate. The section
+   heading (above) and the next section (below) are the exits. ===== */
+html.steps-snap{scroll-snap-type:y mandatory}
+.process .section-head{scroll-snap-align:end}
+.process + *{scroll-snap-align:start}
+.stages{display:block}
+.stages .stage{height:calc(100svh - 5.5rem);min-height:0;scroll-snap-align:start;scroll-snap-stop:always}
+.stages .stage__media{inset:0;overflow:hidden}
 .stages__rail{position:absolute;inset-inline-end:clamp(.9rem,2.4vw,2rem);top:50%;height:min(42svh,320px);width:2px;transform:translateY(-50%);background:rgb(236 231 219/.16);z-index:2;pointer-events:none}
-.stages__fill{position:absolute;inset:0;background:linear-gradient(180deg,var(--ember),var(--flame));transform-origin:50% 0;transform:scaleY(0)}
-.stages__rail i{position:absolute;left:50%;top:calc(var(--k) * 100%);width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--flame);transform:rotate(45deg)}
-@supports not (animation-timeline:scroll()){.stages__rail{display:none}}
-@supports (animation-timeline:scroll()){
-  .stages__fill{animation:steps-fill linear both;animation-timeline:--steps}
+.stages__fill{position:absolute;inset:0;background:linear-gradient(180deg,var(--ember),var(--flame));transform-origin:50% 0;transform:scaleY(var(--p))}
+.stages__rail i{position:absolute;left:50%;top:calc(var(--k) * 100%);width:8px;height:8px;margin:-4px 0 0 -4px;background:#3a3631;transform:rotate(45deg)}
+.stages__rail i[style*="--k:0"],.stages__rail[style*="--p:.3333"] i[style*="--k:.3333"],.stages__rail[style*="--p:.6667"] i:is([style*="--k:.3333"],[style*="--k:.6667"]),.stages__rail[style*="--p:1"] i{background:var(--flame)}
+@supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
-    .stages-box .stage__media img{animation:steps-drift linear both;animation-timeline:view(y)}
+    .stages .stage__media img{animation:steps-drift linear both;animation-timeline:view(y)}
   }
 }
-@keyframes steps-fill{to{transform:scaleY(1)}}
 @keyframes steps-drift{from{transform:translateY(-10%) scale(1.15)}to{transform:translateY(10%) scale(1.15)}}
 @media (min-width:900px){
-  .stages-box .stage{align-items:center}
-  .stages-box .stage__media{inset:0 auto 0 0;width:min(58%,80svh)}
-  .stages-box .stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to left,#0d0c0b 0%,#0d0c0b calc(100% - min(58%,80svh)),rgb(13 12 11/0) calc(100% - min(58%,80svh) + 18%))}
-  .stages-box .stage__text{padding-block:0}
+  .stages .stage{align-items:center}
+  .stages .stage__media{inset:0 auto 0 0;width:min(58%,80svh)}
+  .stages .stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to left,#0d0c0b 0%,#0d0c0b calc(100% - min(58%,80svh)),rgb(13 12 11/0) calc(100% - min(58%,80svh) + 18%))}
+  .stages .stage__text{padding-block:0}
 }

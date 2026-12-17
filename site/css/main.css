@@ -138,7 +138,9 @@ html.intro-play body{overflow:hidden}
 /* the photograph sits wider than the screen and slides left, so the smith stays clear of the text */
 @media (min-width:1000px){.hero:not(.page-hero) .hero__media img{width:132%;max-width:none;right:auto;left:-32%;object-position:50% 12%}}
 /* one slow cinematic settle of the photograph, nothing else moves */
-.hero:not(.page-hero) .hero__media img{animation:hero-settle 2.8s cubic-bezier(.2,.7,.1,1) both;transform-origin:30% 40%}
+.hero:not(.page-hero) .hero__media img{animation:hero-settle 2.8s cubic-bezier(.2,.7,.1,1) .2s both;transform-origin:30% 40%;will-change:transform}
+/* while the film plays the photo waits, then settles as the film fades */
+.intro-play .hero:not(.page-hero) .hero__media img{animation:none}
 @keyframes hero-settle{from{transform:scale(1.07)}to{transform:scale(1)}}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgb(14 12 11/.96) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.5) 46%,transparent 62%,rgb(14 12 11/.4) 100%)}
 @media (min-width:1000px){.hero::before{background:linear-gradient(to top,var(--plate) 0%,rgb(14 12 11/.4) 22%,transparent 45%),linear-gradient(to left,rgb(14 12 11/.7) 0%,rgb(14 12 11/.25) 38%,transparent 58%)}}

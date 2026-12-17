@@ -89,8 +89,11 @@ a,button{-webkit-tap-highlight-color:transparent}
 .btn-row{display:flex;flex-wrap:wrap;gap:.75rem}
 
 /* ===== Header ===== */
-.site-header{position:fixed;inset:0 0 auto;z-index:100;transition:background-color .4s,border-color .4s;border-bottom:1px solid transparent}
-.site-header.is-solid{background:rgb(28 29 31/.9);backdrop-filter:blur(10px);border-color:var(--plate-3)}
+.site-header{position:fixed;inset:0 0 auto;z-index:100;transition:border-color .35s ease;border-bottom:1px solid transparent}
+/* the frosted plate is one layer: tint and blur fade in together, so the blur never shows on its own */
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgb(28 29 31/.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .35s ease;pointer-events:none}
+.site-header.is-solid{border-color:var(--plate-3)}
+.site-header.is-solid::before{opacity:1}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:4.75rem}
 .brand{display:flex;align-items:center;gap:.75rem;color:var(--chalk);text-decoration:none;font:700 2rem/1 var(--display)}
 .brand svg{width:52px;height:auto}

@@ -430,4 +430,4 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .carousel__btn:disabled{opacity:.3;cursor:default}
 .carousel__btn:disabled svg{transform:none}.carousel__btn--next:disabled svg{transform:scaleX(-1)}
 @media (max-width:899px){.slide{flex-basis:78vw}.carousel__btn{display:none}.carousel__progress{flex-basis:100%}}
-@media (max-width:999px){.hero:not(.page-hero){padding-bottom:6.5rem}.hero:not(.page-hero) .hero__media img{object-position:58% 50%}.hero:not(.page-hero) .hero__inner{row-gap:13svh}.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.9) 0%,rgb(14 12 11/.7) 22%,rgb(14 12 11/.25) 40%,transparent 55%,rgb(14 12 11/.35) 100%)}}
+@media (max-width:999px){.hero:not(.page-hero){padding-bottom:6.5rem}.hero:not(.page-hero) .hero__media img{object-position:50% 30%}.hero:not(.page-hero) .hero__inner{row-gap:1.2rem}.hero:not(.page-hero) .hero__title .line{display:inline}.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.97) 0%,rgb(14 12 11/.9) 32%,rgb(14 12 11/.3) 48%,transparent 58%)}}

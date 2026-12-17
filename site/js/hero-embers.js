@@ -28,7 +28,11 @@ export function startHeroEmbers(hero) {
   addEventListener('resize', fit, { passive: true });
 
   const small = W < 700;
-  const MAX = small ? 70 : 140;
+  const MAX = small ? 110 : 220;
+  // fire builds as the visitor scrolls into the page: gentle at rest, fuller on scroll
+  let fuel = 0.45;
+  const onScroll = () => { fuel = 0.45 + 1.25 * Math.min(1, scrollY / Math.max(1, hero.offsetHeight * 0.6)); };
+  addEventListener('scroll', onScroll, { passive: true });
   const P = [];
   const spawn = (burst) => {
     // most rise from the floor, a few kick out fast like sparks off a struck bar
@@ -57,7 +61,9 @@ export function startHeroEmbers(hero) {
     const dt = Math.min(0.05, (t - (last || t)) / 1000);
     last = t;
     acc += dt;
-    while (acc > 0.065 && P.length < MAX) { acc -= 0.065; spawn(false); }
+    const step = 0.065 / fuel;
+    while (acc > step && P.length < MAX * fuel / 1.7) { acc -= step; spawn(false); }
+    if (acc > step) acc = step;
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     for (let i = P.length - 1; i >= 0; i--) {
@@ -94,7 +100,7 @@ export function startHeroEmbers(hero) {
     if (v) { last = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
   };
   // every few seconds a burst, like a blow on the anvil
-  setInterval(() => { if (on) for (let i = 0; i < (small ? 7 : 14); i++) spawn(true); }, 4600);
+  setInterval(() => { if (on) for (let i = 0; i < Math.round((small ? 7 : 14) * fuel); i++) spawn(true); }, 4600);
   let seen = true;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen && !document.hidden); }).observe(hero);
   document.addEventListener('visibilitychange', () => run(seen && !document.hidden));

@@ -28,23 +28,23 @@ export function startHeroEmbers(hero) {
   addEventListener('resize', fit, { passive: true });
 
   const small = W < 700;
-  const MAX = small ? 170 : 320;
+  const MAX = small ? 200 : 380;
   // fire builds as the visitor scrolls into the page: gentle at rest, fuller on scroll
   let fuel = 0.45;
   // 0.45 at rest -> 3 by the time half the hero has scrolled away: more fire, faster, wilder
-  const onScroll = () => { fuel = 0.45 + 2.55 * Math.min(1, scrollY / Math.max(1, hero.offsetHeight * 0.5)); };
+  const onScroll = () => { fuel = 0.45 + 3.15 * Math.sqrt(Math.min(1, scrollY / Math.max(1, hero.offsetHeight * 0.22))); };
   addEventListener('scroll', onScroll, { passive: true });
   const P = [];
   const spawn = (burst) => {
     // most rise from the floor, a few kick out fast like sparks off a struck bar
     const spark = burst || Math.random() < 0.3;
     // most stay in the lower part of the frame; about one in seven rides the heat to the top
-    const tall = Math.random() < 0.22;
+    const tall = Math.random() < 0.3;
     const x = W * (-0.05 + Math.random() * 1.1);
     const side = x < W / 2 ? -1 : 1;
     // and a rare few fly further out and clear the top of the frame
     const far = tall && Math.random() < 0.45;
-    const reach = far ? 1.05 + Math.random() * 0.3 : tall ? 0.75 + Math.random() * 0.3 : 0.3 + Math.random() * 0.3; // share of H
+    const reach = (far ? 1.1 + Math.random() * 0.3 : tall ? 0.85 + Math.random() * 0.3 : 0.4 + Math.random() * 0.35) * (1 + 0.12 * (fuel - 0.45)); // share of H
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     P.push({
       x, y: H + 6,
@@ -59,13 +59,13 @@ export function startHeroEmbers(hero) {
   let last = 0, raf = 0, on = false, acc = 0;
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
-    const pace = 0.85 + 0.45 * (fuel - 0.45); // time runs faster as the fire builds
+    const pace = 0.95 + 0.5 * (fuel - 0.45); // time runs faster as the fire builds
     const raw = Math.min(0.05, (t - (last || t)) / 1000);
     const dt = raw * pace;
     last = t;
     acc += raw;
     const step = 0.065 / fuel;
-    while (acc > step && P.length < MAX * fuel / 3) { acc -= step; spawn(false); }
+    while (acc > step && P.length < MAX * fuel / 3.6) { acc -= step; spawn(false); }
     if (acc > step) acc = step;
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';

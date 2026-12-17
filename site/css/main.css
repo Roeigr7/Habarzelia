@@ -504,3 +504,14 @@ html.steps-snap{scroll-snap-type:y mandatory}
   .stages .stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to left,#0d0c0b 0%,#0d0c0b calc(100% - min(58%,80svh)),rgb(13 12 11/0) calc(100% - min(58%,80svh) + 18%))}
   .stages .stage__text{padding-block:0}
 }
+/* ===== Contact: darker forge floor, fields like iron bars that heat up on focus ===== */
+.contact{background:radial-gradient(90% 45% at 50% 112%,rgb(255 90 31/.15),transparent 70%),#0d0c0b;border-top:1px solid #1d1b19}
+.contact .form{background:transparent;border:0;padding:0;gap:1.35rem}
+.contact .field label{color:var(--ash);font-weight:700;letter-spacing:.01em}
+.contact .field input,.contact .field select,.contact .field textarea{background:#151413;border:0;border-bottom:2px solid #3a3631;border-radius:0;transition:border-color .25s,background-color .25s}
+.contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{border-bottom-color:#55504a}
+.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{box-shadow:none;background:#1a1816;border-bottom-color:var(--flame)}
+.contact .field textarea::placeholder{color:#6d6862}
+.contact__ways svg{background:#171513;clip-path:polygon(4% 6%,52% 0,96% 5%,100% 50%,95% 96%,48% 100%,3% 94%,0 48%)}
+.contact__ways a[href^="https://wa.me"] svg{background:#2a8a64;color:#fff}
+.contact .form small{color:#7a746c}

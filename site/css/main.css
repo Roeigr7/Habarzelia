@@ -523,3 +523,14 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d2e' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 .contact .field select option{background:#151413;color:var(--chalk)}
 .contact .btn[type=submit]{justify-self:start;padding-inline:5.5em}
+/* about photo: a thin iron frame set off the picture, with forged corner clamps */
+.about .photo--wide,.photo--m,.photo--d{margin:14px}
+.photo--m::before,.photo--d::before{content:"";position:absolute;inset:-12px;border:1px solid rgb(201 162 91/.28);pointer-events:none}
+.photo--m::after,.photo--d::after{content:"";position:absolute;inset:-16px;pointer-events:none;--c:#8f7a55;background:
+ linear-gradient(var(--c),var(--c)) 0 0/30px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 30px,
+ linear-gradient(var(--c),var(--c)) 100% 0/30px 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px 30px,
+ linear-gradient(var(--c),var(--c)) 0 100%/30px 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px 30px,
+ linear-gradient(var(--c),var(--c)) 100% 100%/30px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 30px;background-repeat:no-repeat}
+.slide__img{cursor:zoom-in}
+.slide__img:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
+.lightbox p{text-align:center;margin:.8rem 0 0;font:700 var(--s1) var(--display);color:var(--chalk)}

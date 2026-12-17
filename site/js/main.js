@@ -110,13 +110,27 @@ document.querySelectorAll('.faq details').forEach((d) => {
 });
 
 /* ---------- lightbox ---------- */
+// the works carousel on the home page opens the same lightbox: the biggest WebP in each slide
+document.querySelectorAll('.slide__img').forEach((el) => {
+  const cap = el.closest('figure')?.querySelector('figcaption')?.textContent.trim() || '';
+  el.setAttribute('role', 'button'); el.tabIndex = 0;
+  el.setAttribute('aria-label', `הגדלה: ${cap}`);
+  el.dataset.caption = cap;
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+});
+const fullOf = (el) => {
+  if (el.dataset.full) return el.dataset.full;
+  const set = el.querySelector('source[type="image/webp"]')?.getAttribute('srcset') || '';
+  const last = set.split(',').map((x) => x.trim().split(' ')[0]).filter(Boolean).pop();
+  return last || el.querySelector('img')?.currentSrc || '';
+};
 document.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-full]');
+  const btn = e.target.closest('[data-full], .slide__img');
   if (!btn) return;
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
   const cap = btn.getAttribute('data-caption') || '';
-  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img src="${btn.dataset.full}" alt="${cap}"><p>${cap}</p>`;
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img src="${fullOf(btn)}" alt="${cap}"><p>${cap}</p>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.lightbox__close')) dlg.close(); });

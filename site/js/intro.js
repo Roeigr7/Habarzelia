@@ -1,5 +1,5 @@
-// Opening: the promo film plays as the site loads (muted, as browsers require), with
-// sound on demand and a clear way out. Shown once per session; skipped for reduced motion.
+// Opening: the promo film plays as the site loads, with sound where the browser allows it
+// (muted otherwise, with sound one tap away) and a clear way out. Shown once per session; skipped for reduced motion.
 const KEY = 'hb-intro-seen';
 
 export function runIntro() {
@@ -14,6 +14,8 @@ export function runIntro() {
   const skip = intro.querySelector('.intro__skip');
   const sound = intro.querySelector('.intro__sound');
   const big = innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData);
+  // phones held upright get a portrait cut of the film (full frame, captions kept, blurred fill)
+  const tall = matchMedia('(max-aspect-ratio: 4/5)').matches;
 
   return new Promise((resolve) => {
     let done = false;
@@ -46,15 +48,29 @@ export function runIntro() {
     video.addEventListener('ended', finish);
     video.addEventListener('error', finish);
 
-    video.src = big ? '/video/promo-1080.mp4' : '/video/promo-720.mp4';
+    video.src = tall ? '/video/promo-portrait.mp4' : big ? '/video/promo-1080.mp4' : '/video/promo-720.mp4';
     video.preload = 'auto';
+    const label = () => {
+      sound.setAttribute('aria-pressed', String(!video.muted));
+      sound.textContent = video.muted ? 'הפעלת סאונד' : 'השתקה';
+      sound.classList.toggle('is-muted', video.muted);
+    };
+    // try with sound first; browsers that block sound before a tap get the film muted,
+    // with the sound button standing out so one tap turns it on
+    video.muted = false;
     const p = video.play();
-    if (p && p.catch) p.catch(finish);
+    if (p && p.catch) {
+      p.then(label).catch(() => {
+        video.muted = true;
+        label();
+        const q = video.play();
+        if (q && q.catch) q.catch(finish);
+      });
+    } else label();
 
     sound.addEventListener('click', () => {
       video.muted = !video.muted;
-      sound.setAttribute('aria-pressed', String(!video.muted));
-      sound.textContent = video.muted ? 'הפעלת סאונד' : 'השתקה';
+      label();
     });
     skip.addEventListener('click', finish);
     addEventListener('keydown', function onKey(e) {

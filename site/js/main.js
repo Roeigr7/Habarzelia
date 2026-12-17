@@ -151,6 +151,11 @@ async function motion() {
       ev.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
     });
   }
+  const hero = document.querySelector('.hero:not(.page-hero)');
+  if (hero) {
+    const go = () => import('./hero-embers.js').then((x) => x.startHeroEmbers(hero));
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300);
+  }
   const m = await import('./scroll.js');
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 200)));
   m.initScroll();

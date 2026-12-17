@@ -1,0 +1,89 @@
+// Hero fire: embers and sparks rise off the forge floor, drifting up and out to both
+// sides as they cool from white-yellow to dark red. One canvas, capped DPR, paused off-screen.
+const COOL = [[255, 244, 214], [255, 200, 110], [255, 140, 46], [235, 80, 24], [150, 40, 14]];
+const heat = (t) => {
+  const f = Math.min(0.999, Math.max(0, t)) * (COOL.length - 1);
+  const i = Math.floor(f), k = f - i, a = COOL[i], b = COOL[i + 1];
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+};
+
+export function startHeroEmbers(hero) {
+  const box = document.createElement('div');
+  box.className = 'hero__fire';
+  box.setAttribute('aria-hidden', 'true');
+  const glow = document.createElement('span');
+  glow.className = 'hero__glow';
+  const cv = document.createElement('canvas');
+  box.append(glow, cv);
+  hero.querySelector('.hero__media').after(box);
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  const fit = () => {
+    dpr = Math.min(1.5, devicePixelRatio || 1);
+    W = box.clientWidth; H = box.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  fit();
+  addEventListener('resize', fit, { passive: true });
+
+  const small = W < 700;
+  const MAX = small ? 70 : 140;
+  const P = [];
+  const spawn = (burst) => {
+    // most rise from the floor, a few kick out fast like sparks off a struck bar
+    const spark = burst || Math.random() < 0.3;
+    const x = W * (0.05 + Math.random() * 0.9);
+    const side = x < W / 2 ? -1 : 1;
+    P.push({
+      x, y: H + 6,
+      vx: side * (spark ? 40 + Math.random() * 90 : 6 + Math.random() * 26) * (Math.random() < 0.25 ? -1 : 1),
+      vy: -(spark ? 170 + Math.random() * 190 : 45 + Math.random() * 85),
+      r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
+      life: 0, max: spark ? 1.1 + Math.random() * 0.9 : 3 + Math.random() * 3.5,
+      ph: Math.random() * 6.28, wob: 8 + Math.random() * 22, spark,
+    });
+  };
+
+  let last = 0, raf = 0, on = false, acc = 0;
+  const frame = (t) => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (t - (last || t)) / 1000);
+    last = t;
+    acc += dt;
+    while (acc > 0.045 && P.length < MAX) { acc -= 0.045; spawn(false); }
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i];
+      p.life += dt;
+      const u = p.life / p.max;
+      if (u >= 1 || p.y < -10) { P.splice(i, 1); continue; }
+      // rising air: slows a little, wanders side to side, spreads outward
+      p.vy *= 1 - 0.35 * dt;
+      p.vx += Math.sin(p.ph + p.life * 2.2) * p.wob * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      const [r, g, b] = heat(u * 1.1);
+      const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85);
+      ctx.strokeStyle = ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`;
+      if (p.spark) {
+        ctx.lineWidth = p.r;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - u * 0.5), 0, 6.283); ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  };
+  const run = (v) => {
+    if (v === on) return;
+    on = v;
+    if (v) { last = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
+  };
+  // every few seconds a burst, like a blow on the anvil
+  setInterval(() => { if (on) for (let i = 0; i < (small ? 7 : 14); i++) spawn(true); }, 3200);
+  let seen = true;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen && !document.hidden); }).observe(hero);
+  document.addEventListener('visibilitychange', () => run(seen && !document.hidden));
+  run(true);
+}

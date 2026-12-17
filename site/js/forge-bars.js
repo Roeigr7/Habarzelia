@@ -24,25 +24,60 @@ const LEFT = Math.PI;
 
 // scroll-family finials with open, generous turns that still sit close to the line
 const sc = (k0, k1, pw) => (s) => k0 + k1 * Math.pow(s, pw);
+const neg = (f) => (s) => -f(s);
 const taper = (to, pw) => (s) => lerp(BAR_W, to, Math.pow(s, pw));
+const up = sc(0.006, 0.062, 1.5);
+const scrollUp = (x0, y = Y, h = LEFT, w = taper(2.6, 1.3)) => walk(x0, y, h, 120, 2.2, up, w);
+const scrollDn = (x0, y = Y, h = LEFT, w = taper(2.6, 1.3)) => walk(x0, y, h, 120, 2.2, neg(up), w);
+const last = (pts) => pts[pts.length - 1];
+const ell = (cx, cy, r) => ({ d: `M${cx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0Z`, cx, cy, r });
+
+// Each finial: [start offset, twisted length, builder]. A builder returns the main centreline
+// and optionally side branches (centrelines) and solid blobs (path data).
 const TERMINALS = {
-  // C-scroll rolled up over the bar
-  curl: (x0) => walk(x0, Y, LEFT, 120, 2.2, sc(0.006, 0.062, 1.5), taper(2.6, 1.3)),
-  // the same scroll rolled under
-  under: (x0) => walk(x0, Y, LEFT, 120, 2.2, (s) => -sc(0.006, 0.062, 1.5)(s), taper(2.6, 1.3)),
-  // S-scroll: a soft dip, then rolls up
-  eye: (x0) => walk(x0, Y, LEFT, 140, 2.1, (s) => (s < 0.3 ? -0.022 * Math.sin((s / 0.3) * Math.PI) : 0.004 + 0.07 * Math.pow((s - 0.3) / 0.7, 1.5)), taper(2.6, 1.4)),
-  // an open hook turned down, thinning to a point
-  leaf: (x0) => walk(x0, Y, LEFT, 80, 2, (s) => -(0.01 + 0.04 * s), taper(2.8, 1.2)),
-  // diamond spear point
-  spear: (x0) => walk(x0, Y, LEFT, 40, 1.2, () => 0, (s) => (s < 0.3 ? lerp(BAR_W, 4, s / 0.3) : s < 0.55 ? lerp(4, 17, (s - 0.3) / 0.25) : lerp(17, 0.8, (s - 0.55) / 0.45))),
-  // twisted bar finished with a scroll
-  ball: (x0) => walk(x0, Y, LEFT, 120, 2.2, sc(0.006, 0.062, 1.5), taper(2.6, 1.3)),
+  // 1 C-scroll rolled up over the bar
+  curl: [150, 0, (x0) => ({ main: scrollUp(x0) })],
+  // 2 the same scroll rolled under
+  under: [150, 0, (x0) => ({ main: scrollDn(x0) })],
+  // 3 S-scroll: a soft dip, then rolls up
+  sscroll: [190, 0, (x0) => ({ main: walk(x0, Y, LEFT, 140, 2.1, (s) => (s < 0.3 ? -0.022 * Math.sin((s / 0.3) * Math.PI) : 0.004 + 0.07 * Math.pow((s - 0.3) / 0.7, 1.5)), taper(2.6, 1.4)) })],
+  // 4 snail: a tight scroll with more turns
+  snail: [120, 0, (x0) => ({ main: walk(x0, Y, LEFT, 150, 1.6, sc(0.012, 0.11, 1.3), taper(2.2, 1.1)) })],
+  // 5 a wide, open scroll
+  open: [200, 0, (x0) => ({ main: walk(x0, Y, LEFT, 110, 2.4, sc(0.004, 0.038, 1.6), taper(3, 1.3)) })],
+  // 6 fishtail: drawn down, then flared and turned up
+  fishtail: [160, 0, (x0) => ({ main: walk(x0, Y, LEFT, 70, 2, (s) => (s > 0.5 ? 0.035 * (s - 0.5) / 0.5 : 0), (s) => (s < 0.5 ? lerp(BAR_W, 4.5, s / 0.5) : lerp(4.5, 30, Math.pow((s - 0.5) / 0.5, 1.5)))) })],
+  // 7 forged leaf on a necked stem
+  leaf: [150, 0, (x0) => ({ main: walk(x0, Y, LEFT, 70, 1.9, (s) => (s > 0.3 ? 0.006 : 0), (s) => (s < 0.25 ? lerp(BAR_W, 3.5, s / 0.25) : 3.5 + 20 * Math.sin(Math.PI * Math.pow((s - 0.25) / 0.75, 0.8)))) })],
+  // 8 diamond spear after a twist
+  spear: [70, 150, (x0) => ({ main: walk(x0, Y, LEFT, 40, 1.2, () => 0, (s) => (s < 0.3 ? lerp(BAR_W, 4, s / 0.3) : s < 0.55 ? lerp(4, 17, (s - 0.3) / 0.25) : lerp(17, 0.8, (s - 0.55) / 0.45))) })],
+  // 9 penny end after a twist
+  penny: [75, 130, (x0) => { const m = walk(x0, Y, LEFT, 16, 1.5, () => 0, taper(5, 1)); const e = last(m); return { main: m, blobs: [ell(e[0] - 12, Y, 14)] }; }],
+  // 10 ball end on a drawn taper
+  ball: [85, 0, (x0) => { const m = walk(x0, Y, LEFT, 30, 1.6, () => 0, taper(4, 1)); const e = last(m); return { main: m, blobs: [ell(e[0] - 9, Y, 11)] }; }],
+  // 11 ram's horn: the bar splits into an up and a down scroll
+  ramshorn: [150, 0, (x0) => ({ main: scrollUp(x0, Y, LEFT, taper(2.4, 1.2)), branches: [scrollDn(x0, Y, LEFT, taper(2.4, 1.2))] })],
+  // 12 hook with a ball on the tip
+  hookball: [120, 0, (x0) => { const m = walk(x0, Y, LEFT, 80, 2, (s) => -(0.01 + 0.04 * s), taper(4, 1)); const e = last(m); return { main: m, blobs: [ell(e[0], e[1], 7)] }; }],
+  // 13 twisted bar, then a scroll
+  twistcurl: [150, 130, (x0) => ({ main: scrollUp(x0) })],
+  // 14 a ripple drawn into the bar, ending in a small curl
+  wave: [260, 0, (x0) => ({ main: walk(x0, Y, LEFT, 150, 1.8, (s) => (s < 0.7 ? 0.03 * Math.sin((s / 0.7) * Math.PI * 4) : 0.02 + 0.12 * (s - 0.7) / 0.3), taper(2.6, 1.6)) })],
+  // 15 a long drawn taper to a needle point
+  taper: [170, 0, (x0) => ({ main: walk(x0, Y, LEFT, 60, 2.6, () => 0, taper(0.6, 0.9)) })],
+  // 16 split end: two small scrolls turning outward
+  split: [110, 0, (x0) => { const m = walk(x0, Y, LEFT, 12, 2, () => 0, taper(6, 1)); const e = last(m); const sm = (f) => walk(e[0], Y, LEFT, 80, 1.8, f, (s) => lerp(5, 2.2, s)); return { main: sm(sc(0.004, 0.09, 1.4)), branches: [m, sm(neg(sc(0.004, 0.09, 1.4)))] }; }],
+  // 17 bud: necked, then swollen like an onion dome
+  bud: [95, 0, (x0) => ({ main: walk(x0, Y, LEFT, 44, 1.6, () => 0, (s) => (s < 0.25 ? lerp(BAR_W, 4, s / 0.25) : 4 + 19 * Math.pow(Math.sin(Math.PI * (s - 0.25) / 0.75), 0.9) * (1 - 0.35 * (s - 0.25)))) })],
+  // 18 closed eye: the bar bent back into a ring
+  eye: [90, 0, (x0) => ({ main: walk(x0, Y, LEFT, 74, (2 * Math.PI * 16) / 72, () => 1 / 16, () => BAR_W - 1) })],
+  // 19 long twist ending in a scroll rolled under
+  twistunder: [150, 200, (x0) => ({ main: scrollDn(x0) })],
+  // 20 lance: broad leaf-shaped point after a collar
+  lance: [125, 0, (x0) => { const m = walk(x0, Y, LEFT, 56, 1.8, () => 0, (s) => (s < 0.12 ? BAR_W : s < 0.2 ? lerp(BAR_W, 4, (s - 0.12) / 0.08) : 4 + 22 * Math.sin(Math.PI * Math.pow((s - 0.2) / 0.8, 0.65)))); return { main: m, blobs: [{ d: `M${x0 - 4} ${Y - 9}h-7v18h7z`, cx: x0 - 7.5, cy: Y, r: 9 }] }; }],
 };
-const START = { curl: 150, under: 150, eye: 190, leaf: 120, spear: 70, ball: 150 };
-// a twisted section forged in just before the finial
-const TWIST = { spear: 150, curl: 0, under: 0, eye: 0, leaf: 0, ball: 130 };
-const ALIAS = { scroll: 'curl', snail: 'under', sscroll: 'eye', twist: 'spear', penny: 'ball' };
+const ALIAS = { scroll: 'curl', twist: 'spear' };
+export const BAR_KINDS = Object.keys(TERMINALS);
 
 function outline(pts) {
   const L = [], R = [];
@@ -72,14 +107,13 @@ const el = (tag, attrs, parent) => {
 export function buildBar(svg, rect) {
   const raw = ALIAS[svg.dataset.forge] || svg.dataset.forge;
   const kind = raw in TERMINALS ? raw : 'curl';
+  const [x0, tw, make] = TERMINALS[kind];
   const r = rect || svg.getBoundingClientRect();
   const W = r.height ? Math.max(460, Math.round((r.width / r.height) * BAR_H)) : 1200;
   svg.setAttribute('viewBox', `0 0 ${W} ${BAR_H}`);
   svg.textContent = '';
   const id = `fb${uid++}`;
-  const x0 = START[kind];
   const run = [];
-  const tw = TWIST[kind] || 0;
   for (let x = W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
   // twisted section: the square bar pinches and swells as its corners turn
   const marks = [];
@@ -92,10 +126,12 @@ export function buildBar(svg, rect) {
     }
     for (let x = x0 + tw - 8; x > x0 + 4; x -= 16) marks.push(`M${(x + 4.5).toFixed(1)} ${Y - BAR_W}L${(x - 4.5).toFixed(1)} ${Y + BAR_W}`);
   }
-  const term = TERMINALS[kind](x0);
-  const pts = run.concat(term);
+  const term = make(x0);
+  const pts = run.concat(term.main);
   let shape = outline(pts);
-  const end = term[term.length - 1];
+  let centre = line(pts);
+  for (const br of term.branches || []) { shape += outline(br); centre += line(br); }
+  for (const b of term.blobs || []) shape += b.d;
 
   const defs = el('defs', {}, svg);
   const heat = el('linearGradient', { id: `${id}h`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: W, y2: 0 }, defs);
@@ -103,8 +139,8 @@ export function buildBar(svg, rect) {
   const hotGlow = el('radialGradient', { id: `${id}g` }, defs);
   [[0, '#fffbe8', 1], [0.35, '#ffd27a', 0.85], [1, '#ff7a1f', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, hotGlow));
   const mask = el('mask', { id: `${id}m`, maskUnits: 'userSpaceOnUse', x: 0, y: -100, width: W, height: BAR_H + 200 }, defs);
-  const centre = line(pts);
   const reveal = el('path', { d: centre, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask);
+  const blobs = (term.blobs || []).map((b) => el('circle', { cx: b.cx, cy: b.cy, r: b.r + 3, fill: '#fff', opacity: 0 }, mask));
   const clip = el('clipPath', { id: `${id}c` }, defs);
   el('path', { d: shape }, clip);
 
@@ -122,7 +158,7 @@ export function buildBar(svg, rect) {
   const L = reveal.getTotalLength();
   reveal.style.strokeDasharray = `${L} ${L}`;
   reveal.style.strokeDashoffset = L;
-  svg.__bar = { svg, W, L, reveal, heat, core, halo };
+  svg.__bar = { svg, W, L, reveal, heat, core, halo, blobs };
   return svg.__bar;
 }
 

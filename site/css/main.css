@@ -137,6 +137,11 @@ html.intro-play body{overflow:hidden}
 .hero__media picture,.hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 /* the photograph sits wider than the screen and slides left, so the smith stays clear of the text */
 @media (min-width:1000px){.hero:not(.page-hero) .hero__media img{width:132%;max-width:none;right:auto;left:-32%;object-position:50% 12%}}
+/* hero fire: embers canvas plus a low forge glow breathing at the floor */
+.hero__fire{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hero__fire canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero__glow{position:absolute;left:-10%;right:-10%;bottom:-30%;height:60%;background:radial-gradient(50% 50% at 50% 100%,rgb(255 110 30/.36),rgb(255 80 20/.14) 45%,transparent 70%);animation:hero-breathe 5s ease-in-out infinite alternate}
+@keyframes hero-breathe{from{opacity:.55}to{opacity:1}}
 /* one slow cinematic settle of the photograph, nothing else moves */
 .hero:not(.page-hero) .hero__media img{animation:hero-settle 2.8s cubic-bezier(.2,.7,.1,1) .2s both;transform-origin:30% 40%;will-change:transform}
 /* while the film plays the photo waits, then settles as the film fades */
@@ -233,7 +238,8 @@ html.intro-play body{overflow:hidden}
 /* scripted: the stages stack into one full screen that is pinned while they change */
 .stages.is-stack{display:block;position:relative;height:100svh;overflow:hidden;gap:0}
 .stages.is-stack .stage{position:absolute;inset:0;min-height:0;will-change:clip-path}
-.stages.is-stack .stage__media{inset:-8% 0;will-change:transform}
+.stages.is-stack .stage__media{inset:0 -14%;will-change:transform}
+.stages__seam{position:absolute;top:0;bottom:0;left:0;width:3px;margin-left:-1.5px;z-index:20;pointer-events:none;background:linear-gradient(to bottom,#ffb04a,#fff4d6 30%,#fff4d6 70%,#ff8a2a);box-shadow:0 0 14px 4px rgb(255 122 31/.55),0 0 44px 14px rgb(255 90 20/.28)}
 
 /* ===== World of smithing: words written over the photo's dark side ===== */
 .world{position:relative;isolation:isolate;overflow:hidden;min-height:min(100svh,940px);display:grid;align-items:center;padding-block:var(--space-2xl);background:#0d0c0b}
@@ -361,7 +367,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .site-footer a:hover{color:var(--flame)}
 .footer-bottom{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--plate-3);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:.88rem}
 
-.wa-float{position:fixed;bottom:1rem;inset-inline-start:1rem;z-index:90;width:58px;height:58px;border-radius:50%;background:#2c6a56;color:#f3f7f4;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
+.wa-float{position:fixed;bottom:1rem;left:1rem;z-index:90;width:58px;height:58px;border-radius:50%;background:#2c6a56;color:#f3f7f4;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
 .wa-float svg{width:30px;height:30px}
 .wa-float:hover,.wa-float:focus-visible{color:#fff;background:#367f68}
 .spark-layer{position:fixed;inset:0;pointer-events:none;z-index:250;width:100%;height:100%}
@@ -374,7 +380,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .heat{-webkit-text-fill-color:currentColor;background:none}
   .reel__video{display:none}
-  .bar-halo{animation:none}
+  .bar-halo,.hero__glow{animation:none}
   .hero:not(.page-hero) .hero__media img{animation:none}
 }
 

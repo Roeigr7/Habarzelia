@@ -72,7 +72,7 @@ function heatHeadings() {
       gsap.to(el, { '--heat': 1, duration: 1.6, ease: 'power2.inOut', delay: 0.5 });
       return;
     }
-    ScrollTrigger.create({ trigger: el, start: 'top 92%', end: 'top 45%', scrub: 0.5, onUpdate: (st) => el.style.setProperty('--heat', st.progress.toFixed(3)) });
+    ScrollTrigger.create({ trigger: el, start: 'top 68%', end: 'top 22%', scrub: 0.5, onUpdate: (st) => el.style.setProperty('--heat', st.progress.toFixed(3)) });
   });
 }
 
@@ -93,6 +93,7 @@ function dividers() {
       // white heat at the tip, cooling to forge orange behind it (the bar runs right → left)
       heat.setAttribute('x1', pt.x); heat.setAttribute('x2', pt.x + W * 0.9);
       const live = pr > 0.004 && pr < 0.996 ? 1 : 0;
+      if (bar.blobs) for (const b of bar.blobs) b.setAttribute('opacity', pr > 0.97 ? 1 : 0);
       core.setAttribute('cx', pt.x); core.setAttribute('cy', pt.y); core.setAttribute('opacity', live);
       halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y); halo.setAttribute('opacity', live * 0.85);
       if (live && pr - last > 0.006) {
@@ -109,7 +110,7 @@ function dividers() {
       bar = buildBar(svg);
       render(cur);
     });
-    ScrollTrigger.create({ trigger: svg, start: 'top 92%', end: 'top 38%', scrub: 0.6, onUpdate: (st) => render(st.progress) });
+    ScrollTrigger.create({ trigger: svg, start: 'top 68%', end: 'top 18%', scrub: 0.6, onUpdate: (st) => render(st.progress) });
   });
 }
 function spark(svg, x, y, ember) {
@@ -139,33 +140,62 @@ function processStory() {
   if (!list) return;
   const stages = [...list.querySelectorAll('.stage')];
   if (stages.length < 2) return;
-  // one stage fills the screen at a time; scrolling forges the next one in over it
+  // one stage fills the screen; a short swipe draws a white-hot seam across it and the
+  // next stage is forged in behind the seam while the previous one cools to black
   list.classList.add('is-stack');
+  // stages sit behind each other now, so fetch their photos ahead of the first swipe
+  list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
+  const seam = document.createElement('span');
+  seam.className = 'stages__seam';
+  seam.setAttribute('aria-hidden', 'true');
+  list.append(seam);
   const parts = stages.map((st) => ({ st, media: st.querySelector('.stage__media'), text: st.querySelectorAll('.stage__text > *') }));
   parts.forEach((p, i) => {
-    gsap.set(p.st, { zIndex: i + 1, clipPath: i ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 0%)' });
-    if (i) gsap.set(p.text, { y: 70, autoAlpha: 0 });
+    gsap.set(p.st, { zIndex: i + 1, clipPath: i ? 'inset(0% 0% 0% 100%)' : 'inset(0% 0% 0% 0%)' });
+    if (i) gsap.set(p.text, { y: 34, autoAlpha: 0 });
   });
+  gsap.set(seam, { autoAlpha: 0 });
+  const span = () => list.clientWidth;
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: list, start: 'top top', end: () => `+=${(stages.length - 1) * innerHeight * 1.1}`,
-      pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true,
-      snap: { snapTo: 'labels', duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
+      trigger: list, start: 'top top', end: () => `+=${(stages.length - 1) * innerHeight * 0.6}`,
+      pin: true, scrub: 0.35, anticipatePin: 1, invalidateOnRefresh: true,
     },
   });
   tl.addLabel('s0');
   for (let i = 1; i < parts.length; i++) {
     const a = parts[i - 1], b = parts[i];
-    const at = tl.duration() + 0.15; // a short hold on each stage
-    tl.to(a.text, { y: -60, autoAlpha: 0, stagger: 0.04, duration: 0.35 }, at)
-      .to(a.media, { yPercent: -10, scale: 1.04, filter: 'brightness(.35)', duration: 1 }, at)
-      .fromTo(b.st, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power1.inOut' }, at)
-      .fromTo(b.media, { yPercent: 14, scale: 1.12, filter: 'brightness(1)' }, { yPercent: 0, scale: 1, duration: 1 }, at)
-      .to(b.text, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.4 }, at + 0.6)
-      .addLabel(`s${i}`, at + 1.05);
+    const at = tl.duration() + 0.08;
+    tl.to(a.text, { y: -24, autoAlpha: 0, duration: 0.25 }, at)
+      .to(a.media, { xPercent: -10, filter: 'brightness(.5) saturate(.7)', duration: 1, ease: 'power2.inOut' }, at)
+      .fromTo(b.st, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' }, at)
+      .fromTo(b.media, { xPercent: 12, scale: 1.06, filter: 'brightness(1.6) saturate(1.3)' }, { xPercent: 0, scale: 1, filter: 'brightness(1) saturate(1)', duration: 1, ease: 'power2.out' }, at)
+      .fromTo(seam, { x: () => span(), autoAlpha: 1 }, { x: 0, duration: 1, ease: 'power2.inOut', immediateRender: false }, at)
+      .to(seam, { autoAlpha: 0, duration: 0.12 }, at + 0.88)
+      .to(b.text, { y: 0, autoAlpha: 1, stagger: 0.05, duration: 0.35 }, at + 0.55)
+      .addLabel(`s${i}`, at + 1);
   }
-  tl.to({}, { duration: 0.15 });
+  tl.to({}, { duration: 0.08 });
+
+  // swipe behaviour: any small scroll inside the pinned stretch carries on to the next
+  // (or previous) stage, so one flick of the wheel or finger changes exactly one stage
+  const st = tl.scrollTrigger;
+  const stops = () => Object.keys(tl.labels).sort().map((k) => tl.labels[k] / tl.duration());
+  let moving = false;
+  const go = (y) => {
+    moving = true;
+    const done = () => { moving = false; };
+    if (lenis) lenis.scrollTo(y, { duration: 0.6, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: done, force: true });
+    else { scrollTo({ top: y, behavior: 'smooth' }); setTimeout(done, 650); }
+  };
+  ScrollTrigger.addEventListener('scrollEnd', () => {
+    if (moving || !st.isActive) return;
+    const ps = stops(), p = st.progress;
+    if (ps.some((x) => Math.abs(x - p) < 0.003)) return;
+    const t = st.direction > 0 ? ps.find((x) => x > p) : [...ps].reverse().find((x) => x < p);
+    if (t !== undefined) go(st.start + t * (st.end - st.start));
+  });
 }
 
 /* ---- price board: a photo follows the cursor over each row ---- */

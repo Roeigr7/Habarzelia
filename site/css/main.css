@@ -538,3 +538,4 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .site-footer a.credit::after{content:"";position:absolute;inset-inline:0;bottom:-3px;height:2px;background:linear-gradient(90deg,var(--ember),var(--flame));transform:scaleX(0);transform-origin:100% 50%;transition:transform .3s var(--ease)}
 .site-footer a.credit:hover,.site-footer a.credit:focus-visible{color:var(--flame)}
 .site-footer a.credit:hover::after,.site-footer a.credit:focus-visible::after{transform:scaleX(1)}
+@media (max-width:599px){.contact .btn[type=submit]{justify-self:stretch;width:100%;padding-inline:1em}}

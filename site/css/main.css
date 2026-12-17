@@ -474,7 +474,8 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .stages-wrap{position:relative;--H:100svh;timeline-scope:--s1,--s2,--s3}
 .stages__snap{position:absolute;inset-inline:0;top:calc(var(--i) * var(--H));height:var(--H);scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:-5.5rem;pointer-events:none}
 .stages{display:block}
-.stages .stage{height:var(--H);min-height:0}
+.stages .stage{height:100lvh;min-height:0}
+.stages .stage__text{padding-bottom:calc(var(--space-xl) + 100lvh - 100svh)}
 .stages .stage__media{inset:0;overflow:hidden}
 .stages__rail{position:absolute;inset-inline-end:clamp(.9rem,2.4vw,2rem);top:50%;height:min(42svh,320px);width:2px;transform:translateY(-50%);background:rgb(236 231 219/.16);z-index:2;pointer-events:none}
 .stages__fill{position:absolute;inset:0;background:linear-gradient(180deg,var(--ember),var(--flame));transform-origin:50% 0;transform:scaleY(var(--p))}
@@ -485,7 +486,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 @supports (animation-timeline:view()){
   .stages::after{content:"";display:block;height:calc(3 * var(--H))}
   .stages .stage{position:sticky;top:0}
-  .stages .stage + .stage{margin-top:calc(-1 * var(--H))}
+  .stages .stage + .stage{margin-top:-100lvh}
   .stages .stage:nth-child(2){animation:steps-in linear both;animation-timeline:--s1;animation-range:entry 45% entry 100%}
   .stages .stage:nth-child(3){animation:steps-in linear both;animation-timeline:--s2;animation-range:entry 45% entry 100%}
   .stages .stage:nth-child(4){animation:steps-in linear both;animation-timeline:--s3;animation-range:entry 45% entry 100%}

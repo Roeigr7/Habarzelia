@@ -148,11 +148,7 @@ function processStory() {
   list.classList.add('is-stack');
   // phones: native CSS scroll snap (one plate per swipe, the browser's own momentum, no JS fighting the finger)
   const touch = matchMedia('(pointer: coarse) and (max-width: 899px)').matches;
-  if (touch) {
-    document.documentElement.classList.add('snap-steps');
-    const pad = () => document.documentElement.style.setProperty('--hdr-pad', `${hdr()}px`);
-    pad(); ScrollTrigger.addEventListener('refreshInit', pad);
-  }
+  if (touch) document.documentElement.classList.add('snap-steps');
   list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
   stages.forEach((st, i) => {
     const media = st.querySelector('.stage__media');
@@ -172,73 +168,76 @@ function processStory() {
       gsap.to(dim, { opacity: 0.7, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
     }
   });
-  // each plate has its own resting point. When the scroll comes to rest inside the block, it
-  // settles on the next plate in the direction of travel, so any swipe or wheel flick moves one plate
-  if (touch) {
-    // phones: every swipe inside the block moves exactly one plate, the page glides there itself
-    const H = () => stages[0].offsetHeight;
-    const P0 = () => list.getBoundingClientRect().top + scrollY - hdr();
-    let y0 = 0, s0 = 0, inside = false, gliding = 0;
-    const go = (t) => {
-      t = Math.max(0, Math.min(n - 1, t));
-      clearTimeout(gliding);
-      scrollTo({ top: P0() + t * H(), behavior: 'smooth' });
-      gliding = setTimeout(() => { gliding = 0; }, 600);
-    };
-    addEventListener('touchstart', (e) => {
-      y0 = e.touches[0].clientY; s0 = scrollY;
-      const f = (s0 - P0()) / H();
-      inside = f > -0.5 && f < n - 1 + 0.02;
-    }, { passive: true });
-    addEventListener('touchend', (e) => {
-      if (!inside) return;
-      const dy = y0 - e.changedTouches[0].clientY; // > 0: finger moved up, page goes down
-      const f = (s0 - P0()) / H();
-      const from = Math.round(f);
-      if (Math.abs(dy) < 30) { if (Math.abs(f - from) > 0.01) go(from); return; }
-      const t = dy > 0 ? Math.floor(f + 0.02) + 1 : Math.ceil(f - 0.02) - 1;
-      // leaving past the first or last plate: let the page scroll on freely
-      if (t < 0 || t > n - 1) return;
-      go(t);
-    }, { passive: true });
-    // anything that comes to rest half way inside the block (a fling from outside) lands on the nearest plate
-    let idleT = 0;
-    addEventListener('scroll', () => {
-      clearTimeout(idleT);
-      idleT = setTimeout(() => {
-        if (gliding) return;
-        const f = (scrollY - P0()) / H();
-        if (f > -0.15 && f < n - 1 + 0.15 && Math.abs(f - Math.round(f)) > 0.01) go(Math.round(f));
-      }, 160);
-    }, { passive: true });
-    return;
-  }
-  const h = () => stages[0].offsetHeight;
-  const p0 = () => list.getBoundingClientRect().top + scrollY - hdr();
-  let idle = 0, lastY = scrollY, dir = 1, touching = false, snapping = false;
-  addEventListener('touchstart', () => { touching = true; }, { passive: true });
-  addEventListener('touchend', () => { touching = false; arm(); }, { passive: true });
-  const settle = () => {
-    if (touching || snapping) return;
-    const y = scrollY, H = h(), f = (y - p0()) / H;
-    if (f < -0.45 || f > n - 1 + 0.35) return; // outside the block: leave the page alone
-    const from = Math.round(f);
-    let t = dir > 0 ? Math.ceil(f - 0.06) : Math.floor(f + 0.06);
+  // one plate per gesture. Inside the block the page never drifts on its own momentum: each
+  // swipe, wheel flick or key press glides to the next plate with one constant ease, so there
+  // is no catch and no change of speed half way. Past the first or last plate the page is free.
+  const H = () => stages[0].offsetHeight;
+  const P0 = () => list.getBoundingClientRect().top + scrollY - hdr();
+  const pos = () => (scrollY - P0()) / H();
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  let busy = false, quietT = 0;
+  const go = (t) => {
     t = Math.max(0, Math.min(n - 1, t));
-    if (Math.abs(f - from) < 0.02 && t === from) return;
-    const to = p0() + t * H;
-    if (Math.abs(to - y) < 2) return;
-    snapping = true;
-    const done = () => { snapping = false; };
-    if (lenis) lenis.scrollTo(to, { duration: 0.5, easing: (k) => 1 - Math.pow(1 - k, 3), lock: true, onComplete: done });
-    else { scrollTo({ top: to, behavior: 'smooth' }); setTimeout(done, 550); }
+    const to = P0() + t * H();
+    busy = true;
+    const done = () => { busy = false; };
+    if (Math.abs(to - scrollY) < 2) { done(); return; }
+    if (lenis) { lenis.scrollTo(to, { duration: 0.8, easing: ease, lock: true, force: true, onComplete: done }); return; }
+    const y0 = scrollY, d = to - y0, t0 = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / 800);
+      window.scrollTo(0, y0 + d * ease(k));
+      if (k < 1) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
   };
-  const arm = () => { clearTimeout(idle); idle = setTimeout(settle, 110); };
+  // does a gesture in this direction belong to the block? (dir 1 = down the page)
+  const claims = (dir) => {
+    const f = pos();
+    if (f < -0.6 || f > n - 1 + 0.6) return false;
+    if (dir > 0 && f >= n - 1 - 0.02) return false; // last plate, going on down
+    if (dir < 0 && f <= 0.02) return false;          // first plate, going back up
+    return true;
+  };
+  const step = (dir) => {
+    const f = pos();
+    const t = dir > 0 ? Math.floor(f + 0.02) + 1 : Math.ceil(f - 0.02) - 1;
+    go(t);
+  };
+  // wheel and trackpad: one step per gesture; a trackpad fling's tail is swallowed until it goes quiet
+  addEventListener('wheel', (e) => {
+    const dir = e.deltaY > 0 ? 1 : -1;
+    const fresh = !busy && !quietT;
+    if (fresh && !claims(dir)) return;
+    e.preventDefault(); e.stopPropagation();
+    clearTimeout(quietT); quietT = setTimeout(() => { quietT = 0; }, 180);
+    if (fresh) step(dir);
+  }, { capture: true, passive: false });
+  // touch: the finger never drags the page inside the block; on release it glides one plate
+  let ty = 0, tdir = 0, own = false;
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tdir = 0; own = false; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    const dy = ty - e.touches[0].clientY;
+    if (!tdir && Math.abs(dy) > 6) { tdir = dy > 0 ? 1 : -1; own = busy || claims(tdir); }
+    if (own && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', () => { if (own && !busy && tdir) step(tdir); own = false; }, { passive: true });
+  // keyboard: arrows and page keys move one plate too
+  addEventListener('keydown', (e) => {
+    const k = e.key, dir = ['ArrowDown', 'PageDown', ' '].includes(k) ? 1 : ['ArrowUp', 'PageUp'].includes(k) ? -1 : 0;
+    if (!dir || e.target.closest?.('input,textarea,select,button,a,summary')) return;
+    if (busy) { e.preventDefault(); return; }
+    if (claims(dir)) { e.preventDefault(); step(dir); }
+  });
+  // anything that comes to rest half inside (a scrollbar drag, a fling from outside) lands on the nearest plate
+  let idle = 0;
   addEventListener('scroll', () => {
-    const y = scrollY;
-    if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
-    lastY = y;
-    arm();
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (busy) return;
+      const f = pos();
+      if (f > -0.15 && f < n - 1 + 0.15 && Math.abs(f - Math.round(f)) > 0.01) go(Math.round(f));
+    }, 180);
   }, { passive: true });
 }
 
@@ -277,11 +276,40 @@ const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.
 export async function initScroll() {
   await window.__barsReady;
   heroTitle();
-  for (const step of [smooth, processStory, worldDrift, dividers, heatHeadings, reel, parallax]) {
+  for (const step of [smooth, processStory, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
     await yieldTask();
     step();
   }
   await yieldTask();
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
+}
+
+/* ---- "book a workshop" links land with the whole contact block framed: a sliver of the
+   section before above it and a sliver of the footer below ---- */
+function contactLanding() {
+  const sec = document.getElementById('contact');
+  if (!sec) return;
+  const target = () => {
+    const hdr = document.querySelector('.site-header')?.offsetHeight || 0;
+    const r = sec.getBoundingClientRect(), top = r.top + scrollY;
+    const room = innerHeight - hdr - r.height;
+    return Math.max(0, top - hdr - Math.max(0, room / 2));
+  };
+  const land = (smooth) => {
+    const to = target();
+    if (lenis && smooth) lenis.scrollTo(to, { duration: 1.1, force: true });
+    else { lenis?.scrollTo(to, { immediate: true, force: true }); window.scrollTo(0, to); }
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href$="#contact"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+    const u = new URL(a.href, location.href);
+    if (u.pathname !== location.pathname) return;
+    e.preventDefault(); e.stopPropagation();
+    const mb = document.querySelector('.menu-btn[aria-expanded="true"]'); if (mb) mb.click();
+    land(true);
+    history.replaceState(null, '', '#contact');
+  }, true);
+  if (location.hash === '#contact') addEventListener('load', () => setTimeout(() => land(false), 60));
 }

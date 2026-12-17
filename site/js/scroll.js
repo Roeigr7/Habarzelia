@@ -149,10 +149,15 @@ function stepsSnap() {
   const check = () => {
     raf = 0;
     const r = wrap.getBoundingClientRect();
-    const inside = r.top <= HDR + TOL && r.bottom >= innerHeight - TOL;
-    if (inside === on) return;
-    on = inside;
-    if (on && lenis) lenis.scrollTo(scrollY, { immediate: true, force: true });
+    // on: a plate is nearly in place. off: only once an exit snap has fully landed (the next
+    // section under the header, or the heading above with the plates just below the screen),
+    // so the snap is never switched off half way through its own move.
+    let next = on;
+    if (!on && r.top <= HDR + TOL && r.bottom >= innerHeight - TOL) next = true;
+    else if (on && (r.bottom <= HDR + 16 || r.top >= innerHeight - 16)) next = false;
+    if (next === on) return;
+    on = next;
+    if (lenis) lenis.scrollTo(scrollY, { immediate: true, force: true });
     html.classList.toggle('steps-snap', on);
   };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });

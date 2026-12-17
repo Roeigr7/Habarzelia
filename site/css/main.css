@@ -113,10 +113,18 @@ a,button{-webkit-tap-highlight-color:transparent}
 .menu-btn[aria-expanded="true"] span::after{transform:translateY(-7px) rotate(-45deg)}
 @media (max-width:1060px){
   .menu-btn{display:inline-flex}.nav-cta{display:none}
-  .nav-list{position:fixed;inset:4.75rem 0 auto 0;flex-direction:column;align-items:stretch;padding:1rem var(--gutter) 1.5rem;background:var(--plate-2);border-bottom:1px solid var(--seam);transform:translateY(-120%);visibility:hidden;transition:transform .4s var(--ease),visibility 0s .4s}
-  .nav-list.is-open{transform:none;visibility:visible;transition:transform .4s var(--ease)}
-  .nav-list a{padding:.9rem .3rem;font:700 var(--s2)/1 var(--display);border-bottom:1px solid var(--plate-3)}
-  .nav-list .nav-list-cta{margin-top:1rem}.nav-list .nav-list-cta a{border:0;font:700 1.1rem var(--body)}
+  /* the open menu: a dark forge wall, lit from below by the fire */
+  .nav-list{position:fixed;inset:4.75rem 0 auto 0;height:calc(100dvh - 4.75rem);overflow-y:auto;flex-direction:column;align-items:stretch;padding:1.25rem var(--gutter) 2rem;background:radial-gradient(120% 55% at 50% 112%,rgb(255 90 31/.16),transparent 70%),#0d0c0b;border-top:1px solid var(--plate-3);clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .45s var(--ease),visibility 0s .45s}
+  .nav-list.is-open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .45s var(--ease)}
+  .nav-list a:not(.btn){position:relative;padding:.85rem 0;font:700 var(--s2)/1 var(--display);color:var(--chalk);border-bottom:1px solid rgb(65 71 76/.55);transition:color .25s,padding .3s var(--ease)}
+  /* a short bar of hot iron slides in beside the hovered or current page */
+  .nav-list a:not(.btn)::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:0;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,var(--ember),var(--flame));transition:width .3s var(--ease)}
+  .nav-list a:not(.btn):hover,.nav-list a:not(.btn)[aria-current="page"]{color:var(--flame);text-decoration:none;padding-inline-start:1.6rem}
+  .nav-list a:not(.btn):hover::before,.nav-list a:not(.btn)[aria-current="page"]::before{width:1rem}
+  .nav-list .nav-list-cta{margin-top:1.75rem}
+  .nav-list .nav-list-cta a.btn{display:inline-flex;width:auto;padding:.75em 2em;border:0;font:700 1.05rem var(--body);color:#fff}
+  /* while the menu is open the bar above it is solid, not see-through */
+  .site-header:has(.nav-list.is-open)::before{opacity:1;background:#0d0c0b;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media (min-width:1061px){.nav-list-cta{display:none}}
 

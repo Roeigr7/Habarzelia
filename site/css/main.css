@@ -160,7 +160,14 @@ html.intro-play body{overflow:hidden}
 @media (min-width:1000px){.hero__inner>.hero__title{width:auto}}
 .hero-wait .hero__title{opacity:0!important}
 .hero__title .ch{display:inline-block;will-change:transform}
-.hero__side .lead{font-size:var(--s1);margin-bottom:1.6rem;height:5lh}
+/* the lead reserves exactly its own line count (no font-swap shift), and the space under it
+   equals the space between title and lead */
+.hero{--hero-gap:1.5rem}
+.hero__inner{row-gap:var(--hero-gap)}
+.hero__side .lead{font-size:var(--s1);margin-bottom:var(--hero-gap);height:4lh}
+@media (max-width:339px){.hero__side .lead{height:5lh}}
+@media (min-width:430px) and (max-width:767px){.hero__side .lead{height:3lh}}
+@media (min-width:768px) and (max-width:999px){.hero__side .lead{height:2lh}}
 @media (min-width:1000px){.hero__side .lead{height:3lh}}
 .hero__side .btn-row{flex-wrap:nowrap}
 @media (max-width:420px){.hero__side .btn-row{gap:.5rem}.hero__side .btn{padding-inline:.9rem;font-size:.95rem}}
@@ -246,7 +253,7 @@ html.intro-play body{overflow:hidden}
 .stage__text p{margin:0;max-width:34ch;color:var(--ash);font-size:var(--s1)}
 @media (max-width:899px){.stage{min-height:84svh}.stage__media img{object-position:50% 35%}}
 /* scripted: the stages stack into one full screen that is pinned while they change */
-.stages.is-stack{display:block;position:relative;height:100svh;overflow:hidden;gap:0}
+.stages.is-stack{display:block;position:relative;height:100svh;overflow:hidden;gap:0;background:#0d0c0b}
 .stages.is-stack .stage{position:absolute;inset:0;min-height:0;will-change:transform}
 .stages.is-stack .stage__media{inset:0;will-change:transform}
 /* wide screens: the photo keeps its own 4:5 frame (no crop-zoom), the text sits beside it */
@@ -431,4 +438,4 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .carousel__btn:disabled{opacity:.3;cursor:default}
 .carousel__btn:disabled svg{transform:none}.carousel__btn--next:disabled svg{transform:scaleX(-1)}
 @media (max-width:899px){.slide{flex-basis:78vw}.carousel__btn{display:none}.carousel__progress{flex-basis:100%}}
-@media (max-width:999px){.hero:not(.page-hero){padding-bottom:3.25rem}.hero:not(.page-hero) .hero__media img{object-position:50% 30%}.hero:not(.page-hero) .hero__inner{row-gap:1.2rem}.hero:not(.page-hero) .hero__title .line{display:inline}.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.97) 0%,rgb(14 12 11/.9) 32%,rgb(14 12 11/.3) 48%,transparent 58%)}}
+@media (max-width:999px){.hero:not(.page-hero){padding-bottom:3.25rem}.hero:not(.page-hero) .hero__media img{object-position:50% 30%}.hero:not(.page-hero){--hero-gap:1.2rem}.hero:not(.page-hero) .hero__title .line{display:inline}.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.97) 0%,rgb(14 12 11/.9) 32%,rgb(14 12 11/.3) 48%,transparent 58%)}}

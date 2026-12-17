@@ -141,32 +141,55 @@ function processStory() {
   const stages = [...list.querySelectorAll('.stage')];
   const n = stages.length;
   if (n < 2) return;
-  // one stage fills the screen; a short scroll pushes the next one in from the side,
-  // like turning a hot bar over on the anvil: quick, time-based, no zoom
+  // one stage fills the screen; a short scroll brings the next one in like a forge door
+  // opening on hot iron: the frame opens from the middle while the photo cools from glowing
+  // orange to its true colours, with a small anvil-strike jolt. Time-based, so it never stalls.
   list.classList.add('is-stack');
   list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
-  const parts = stages.map((st) => ({ st, media: st.querySelector('.stage__media'), text: st.querySelectorAll('.stage__text > *') }));
-  parts.forEach((p, i) => gsap.set(p.st, { xPercent: i ? -100 : 0, zIndex: i ? 1 : 2 }));
-  let cur = 0;
+  const parts = stages.map((st) => ({ st, img: st.querySelector('.stage__media img'), text: st.querySelectorAll('.stage__text > *') }));
+  parts.forEach((p, i) => gsap.set(p.st, { autoAlpha: i ? 0 : 1, zIndex: i ? 1 : 2 }));
+  // the pinned block is exactly the visible screen (svh/lvh differ on phones as the bar moves)
+  const fit = () => { list.style.height = `${innerHeight}px`; };
+  fit();
+  ScrollTrigger.addEventListener('refreshInit', fit);
+  const HOT = 'brightness(1.7) sepia(.85) saturate(2.6) hue-rotate(-12deg)';
+  let cur = 0, tl = null, trig = null;
   const show = (i) => {
     if (i === cur) return;
-    const dir = i > cur ? 1 : -1;
+    if (tl) tl.progress(1).kill();
     const a = parts[cur], b = parts[i];
     cur = i;
-    gsap.killTweensOf([a.st, a.media, b.st, b.media, ...b.text]);
-    parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1 }));
-    gsap.fromTo(b.st, { xPercent: dir > 0 ? -100 : 100 }, { xPercent: 0, duration: 0.6, ease: 'power3.out' });
-    gsap.fromTo(b.media, { xPercent: dir > 0 ? 22 : -22 }, { xPercent: 0, duration: 0.6, ease: 'power3.out' });
-    gsap.to(a.st, { xPercent: dir > 0 ? 28 : -28, duration: 0.6, ease: 'power3.out', onComplete: () => gsap.set(a.st, { xPercent: dir > 0 ? 100 : -100 }) });
-    gsap.fromTo(b.text, { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.05, delay: 0.18, ease: 'power2.out' });
+    parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1, autoAlpha: p === b || p === a ? 1 : 0, clipPath: 'none', y: 0 }));
+    tl = gsap.timeline({ onComplete: () => { gsap.set(a.st, { autoAlpha: 0 }); gsap.set([a.img, b.img], { clearProps: 'filter' }); } });
+    tl.fromTo(b.st, { clipPath: 'inset(50% 0% 50% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.inOut' }, 0)
+      .to(b.st, { keyframes: [{ y: 7, duration: 0.06 }, { y: -3, duration: 0.07 }, { y: 0, duration: 0.12 }] }, 0.5)
+      .fromTo(b.img, { filter: HOT, scale: 1.06 }, { filter: 'brightness(1) sepia(0) saturate(1) hue-rotate(0deg)', scale: 1, duration: 1.1, ease: 'power2.out' }, 0)
+      .to(a.img, { filter: 'brightness(.35)', duration: 0.5, ease: 'power1.in' }, 0)
+      .fromTo(b.text, { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out' }, 0.3);
   };
-  ScrollTrigger.create({
-    trigger: list, start: 'top top', end: () => `+=${(n - 1) * innerHeight * 0.45}`,
+  // each stage has an exact scroll position; after every change the page is held for a beat
+  // (this also kills a phone's fling) and then set exactly on that stage, so it never overshoots
+  const posOf = (i) => Math.min(trig.end - 2, Math.max(trig.start + 2, trig.start + (trig.end - trig.start) * (i / (n - 1))));
+  let hold = 0;
+  const settle = (i) => {
+    clearTimeout(hold);
+    const html = document.documentElement;
+    html.style.overflow = 'hidden';
+    if (lenis) lenis.stop();
+    hold = setTimeout(() => {
+      html.style.overflow = '';
+      if (lenis) { lenis.start(); lenis.scrollTo(posOf(i), { immediate: true, force: true }); } else scrollTo(0, posOf(i));
+    }, 560);
+  };
+  trig = ScrollTrigger.create({
+    trigger: list, start: 'top top', end: () => `+=${(n - 1) * innerHeight * 0.6}`,
     pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+    onEnter: () => settle(0),
+    onEnterBack: () => settle(n - 1),
     onUpdate: (st) => {
       const f = st.progress * (n - 1);
-      const t = st.direction > 0 ? Math.ceil(f - 0.15) : Math.floor(f + 0.15);
-      show(Math.max(0, Math.min(n - 1, t)));
+      const t = Math.max(0, Math.min(n - 1, st.direction > 0 ? Math.ceil(f - 0.15) : Math.floor(f + 0.15)));
+      if (t !== cur) { show(t); settle(t); }
     },
   });
 }

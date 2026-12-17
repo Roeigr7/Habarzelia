@@ -117,13 +117,20 @@ a,button{-webkit-tap-highlight-color:transparent}
 .intro{position:fixed;inset:0;z-index:300;display:none;place-items:center;overflow:hidden}
 .intro-play .intro{display:grid}
 html.intro-play body{overflow:hidden}
-.intro__half{position:absolute;inset-inline:0;height:50.5%;background:var(--plate)}
+.intro__half{position:absolute;inset-inline:0;height:50.5%;background:var(--plate);overflow:hidden;will-change:transform}
 .intro__half--top{top:0;background:radial-gradient(120% 90% at 50% 100%,#2a2019,var(--plate) 60%)}
 .intro__half--bottom{bottom:0;background:radial-gradient(120% 90% at 50% 0%,#33200f,var(--plate) 60%)}
-.intro__glow{position:absolute;left:50%;top:55%;width:80vmin;height:50vmin;opacity:0;translate:-50% -50%;background:radial-gradient(closest-side,rgb(255 90 31/.35),transparent);filter:blur(10px)}
+.intro__anvil{will-change:transform,opacity;position:absolute;left:0;width:100%;height:100vh;height:100lvh;opacity:0;display:block}
+.intro__half--top .intro__anvil{top:0}
+.intro__half--bottom .intro__anvil{bottom:0}
+.intro__half::after{content:"";position:absolute;inset:0;pointer-events:none}
+.intro__half--top::after{background:linear-gradient(to bottom,rgb(8 8 9/.7),transparent 60%)}
+.intro__half--bottom::after{background:linear-gradient(to top,rgb(8 8 9/.75),transparent 55%)}
+.intro__hammer{position:absolute;left:46.4%;top:-48.6%;width:125%;aspect-ratio:1628/721;transform-origin:98% 55.5%;opacity:0;pointer-events:none;filter:drop-shadow(0 18px 22px rgb(0 0 0/.6))}
+.intro__glow{position:absolute;left:50%;top:52%;width:80vmin;height:50vmin;opacity:0;translate:-50% -50%;background:radial-gradient(closest-side,rgb(255 90 31/.35),transparent);filter:blur(10px)}
 .intro__stage{position:relative;width:min(64vmin,440px);aspect-ratio:1995/1501}
 .intro__logo{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.intro__flash{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 58%,rgb(255 244 214/.85),rgb(255 120 40/.25) 45%,transparent 75%);pointer-events:none;mix-blend-mode:screen}
+.intro__flash{position:absolute;inset:0;background:radial-gradient(55% 45% at 51% 44%,rgb(255 244 214/.85),rgb(255 120 40/.25) 45%,transparent 75%);pointer-events:none;mix-blend-mode:screen}
 .intro__seam{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#ffb15a 15%,#fff6dc 50%,#ffb15a 85%,transparent);box-shadow:0 0 24px 6px rgb(255 120 40/.75);transform:scaleX(0);opacity:0;z-index:2;pointer-events:none}
 .intro__hot{filter:drop-shadow(0 0 14px rgb(255 140 40/.9))}
 .intro__sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

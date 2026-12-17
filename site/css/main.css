@@ -449,3 +449,6 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 
 @media (max-width:899px){.world__media{display:none}.world{padding-block:var(--space-xl)}.photo--d{display:none}}
 @media (min-width:900px){.photo--m{display:none}}
+@media (pointer:coarse) and (max-width:899px){
+  .snap-steps .stages.is-stack .stage{position:relative;top:auto;height:calc(100dvh - var(--hdr))}
+}

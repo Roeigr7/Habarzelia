@@ -29,21 +29,26 @@ export function startHeroEmbers(hero) {
 
   const small = W < 700;
   const MAX = small ? 280 : 520;
-  // fire builds as the visitor scrolls into the page: gentle at rest, fuller on scroll
-  let fuel = 0.18;
-  // 0.45 at rest -> 3 by the time half the hero has scrolled away: more fire, faster, wilder
-  // calm at rest, peaks a third of the way through the hero, calms again as it leaves
-  const onScroll = () => {
-    const p = scrollY / Math.max(1, hero.offsetHeight);
-    // a little scroll lights it fast; it dies back once the photo is ~70-80% off screen
-    const up = Math.min(1, p / 0.07);
-    const down = p < 0.62 ? 1 : Math.max(0, 1 - (p - 0.62) / 0.18);
-    const f = up * up * (3 - 2 * up) * down;
-    fuel = 0.18 + 5.12 * f;
+  // a calm fire at rest. Each swipe or wheel flick sets off a boom: a big, fast burst
+  // that then slows and thins out over a few seconds
+  const BASE = 0.3;
+  let fuel = BASE, kick = 0, lastBoom = 0, lastY = scrollY;
+  const boom = () => {
+    const now = performance.now();
+    if (now - lastBoom < 700 || !on) return;
+    lastBoom = now;
+    kick = 1;
+    for (let i = 0; i < (small ? 60 : 160); i++) spawn(true, true);
   };
-  addEventListener('scroll', onScroll, { passive: true });
+  // smooth scrolling moves a few pixels per event, so measure from where this gesture began
+  let rest = 0;
+  addEventListener('scroll', () => {
+    if (Math.abs(scrollY - lastY) > 24) { boom(); lastY = scrollY; }
+    clearTimeout(rest); rest = setTimeout(() => { lastY = scrollY; }, 250);
+  }, { passive: true });
+  const title = hero.querySelector('.hero__title') || hero;
   const P = [];
-  const spawn = (burst) => {
+  const spawn = (burst, hot) => {
     // most rise from the floor, a few kick out fast like sparks off a struck bar
     const spark = burst || Math.random() < 0.3;
     // most stay in the lower part of the frame; about one in seven rides the heat to the top
@@ -60,21 +65,33 @@ export function startHeroEmbers(hero) {
     const stray = !burst && Math.random() < 0.4;
     // most strays gather in the upper right of the frame (beside Amnon, above the title) and drift outward
     const right = stray && Math.random() < 0.8;
+    // strays are born where the eye can't see them appear: behind the title, or behind Amnon's shoulder
+    let sx = x, sy = H + 24;
+    // a boom bursts out across the lower half of the frame at once, not only from the floor
+    if (hot) { sx = W * (-0.05 + Math.random() * 1.1); sy = H * (0.5 + Math.random() * 0.5); }
+    if (stray) {
+      const t = title.getBoundingClientRect(), o = box.getBoundingClientRect();
+      if (right || small) { sx = t.left - o.left + Math.random() * t.width; sy = t.top - o.top + Math.random() * t.height; }
+      else { sx = W * (0.36 + Math.random() * 0.1); sy = H * (0.38 + Math.random() * 0.14); }
+    }
+    const boost = hot ? 1.6 + Math.random() * 0.8 : 1;
     P.push({
-      x: stray ? W * (right ? 0.5 + Math.random() * 0.5 : 0.05 + Math.random() * 0.9) : x, y: stray ? H * (0.12 + Math.random() * 0.5) : H + 24,
-      vx: right ? 14 + Math.random() * 30 : side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1),
-      vy: stray ? -(0.18 + Math.random() * 0.2) * H / (max * 0.78) : -(reach * H) / (max * 0.78),
+      x: sx, y: sy,
+      vx: boost * (right ? 14 + Math.random() * 30 : side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1)),
+      vy: (stray ? -(0.4 + Math.random() * 0.3) * H / (max * 0.78) : -(reach * H) / (max * 0.78)) * boost,
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
       life: 0, max,
-      ph: Math.random() * 6.28, wob: 10 + Math.random() * 26, spark,
+      ph: Math.random() * 6.28, wob: stray ? 4 + Math.random() * 8 : 10 + Math.random() * 26, spark,
     });
   };
 
   let last = 0, raf = 0, on = false, acc = 0;
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
-    const pace = 0.6 + 0.6 * (fuel - 0.3); // time runs faster as the fire builds
     const raw = Math.min(0.05, (t - (last || t)) / 1000);
+    kick *= Math.exp(-raw / 1.4); // the boom dies back over a few seconds
+    fuel = BASE + 3.6 * kick;
+    const pace = 0.6 + 0.5 * (fuel - 0.3); // time runs faster while the fire is up
     const dt = raw * pace;
     last = t;
     acc += raw;

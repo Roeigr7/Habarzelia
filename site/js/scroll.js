@@ -146,6 +146,13 @@ function processStory() {
   setHdr();
   ScrollTrigger.addEventListener('refreshInit', setHdr);
   list.classList.add('is-stack');
+  // phones: native CSS scroll snap (one plate per swipe, the browser's own momentum, no JS fighting the finger)
+  const touch = matchMedia('(pointer: coarse) and (max-width: 899px)').matches;
+  if (touch) {
+    document.documentElement.classList.add('snap-steps');
+    const pad = () => document.documentElement.style.setProperty('--hdr-pad', `${hdr()}px`);
+    pad(); ScrollTrigger.addEventListener('refreshInit', pad);
+  }
   list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
   stages.forEach((st, i) => {
     const media = st.querySelector('.stage__media');
@@ -159,7 +166,7 @@ function processStory() {
       gsap.fromTo(heat, { opacity: 0.75 }, { opacity: 0, ease: 'power1.in', scrollTrigger: { trigger: st, start: 'top 85%', end: () => `top ${hdr()}`, scrub: true } });
       gsap.fromTo(st.querySelectorAll('.stage__text > *'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, ease: 'power2.out', scrollTrigger: { trigger: st, start: 'top 45%', end: 'top 15%', scrub: true } });
     }
-    if (next) {
+    if (next && !touch) {
       // covered: pressed back into the dark as the next plate lands on it
       gsap.to(st, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
       gsap.to(dim, { opacity: 0.7, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
@@ -167,6 +174,45 @@ function processStory() {
   });
   // each plate has its own resting point. When the scroll comes to rest inside the block, it
   // settles on the next plate in the direction of travel, so any swipe or wheel flick moves one plate
+  if (touch) {
+    // phones: every swipe inside the block moves exactly one plate, the page glides there itself
+    const H = () => stages[0].offsetHeight;
+    const P0 = () => list.getBoundingClientRect().top + scrollY - hdr();
+    let y0 = 0, s0 = 0, inside = false, gliding = 0;
+    const go = (t) => {
+      t = Math.max(0, Math.min(n - 1, t));
+      clearTimeout(gliding);
+      scrollTo({ top: P0() + t * H(), behavior: 'smooth' });
+      gliding = setTimeout(() => { gliding = 0; }, 600);
+    };
+    addEventListener('touchstart', (e) => {
+      y0 = e.touches[0].clientY; s0 = scrollY;
+      const f = (s0 - P0()) / H();
+      inside = f > -0.5 && f < n - 1 + 0.02;
+    }, { passive: true });
+    addEventListener('touchend', (e) => {
+      if (!inside) return;
+      const dy = y0 - e.changedTouches[0].clientY; // > 0: finger moved up, page goes down
+      const f = (s0 - P0()) / H();
+      const from = Math.round(f);
+      if (Math.abs(dy) < 30) { if (Math.abs(f - from) > 0.01) go(from); return; }
+      const t = dy > 0 ? Math.floor(f + 0.02) + 1 : Math.ceil(f - 0.02) - 1;
+      // leaving past the first or last plate: let the page scroll on freely
+      if (t < 0 || t > n - 1) return;
+      go(t);
+    }, { passive: true });
+    // anything that comes to rest half way inside the block (a fling from outside) lands on the nearest plate
+    let idleT = 0;
+    addEventListener('scroll', () => {
+      clearTimeout(idleT);
+      idleT = setTimeout(() => {
+        if (gliding) return;
+        const f = (scrollY - P0()) / H();
+        if (f > -0.15 && f < n - 1 + 0.15 && Math.abs(f - Math.round(f)) > 0.01) go(Math.round(f));
+      }, 160);
+    }, { passive: true });
+    return;
+  }
   const h = () => stages[0].offsetHeight;
   const p0 = () => list.getBoundingClientRect().top + scrollY - hdr();
   let idle = 0, lastY = scrollY, dir = 1, touching = false, snapping = false;

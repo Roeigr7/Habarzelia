@@ -534,3 +534,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .slide__img{cursor:zoom-in}
 .slide__img:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
 .lightbox p{text-align:center;margin:.8rem 0 0;font:700 var(--s1) var(--display);color:var(--chalk)}
+.site-footer a.credit{position:relative;color:inherit;text-decoration:none;transition:color .25s}
+.site-footer a.credit::after{content:"";position:absolute;inset-inline:0;bottom:-3px;height:2px;background:linear-gradient(90deg,var(--ember),var(--flame));transform:scaleX(0);transform-origin:100% 50%;transition:transform .3s var(--ease)}
+.site-footer a.credit:hover,.site-footer a.credit:focus-visible{color:var(--flame)}
+.site-footer a.credit:hover::after,.site-footer a.credit:focus-visible::after{transform:scaleX(1)}

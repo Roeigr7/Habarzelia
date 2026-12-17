@@ -38,7 +38,7 @@ export function startHeroEmbers(hero) {
     if (now - lastBoom < 700 || !on) return;
     lastBoom = now;
     kick = 1;
-    for (let i = 0; i < (small ? 60 : 160); i++) spawn(true, true);
+    for (let i = 0; i < (small ? 95 : 240); i++) spawn(true, true);
   };
   // smooth scrolling moves a few pixels per event, so measure from where this gesture began
   let rest = 0;
@@ -62,7 +62,7 @@ export function startHeroEmbers(hero) {
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     // about one in five is a stray ember already floating higher up the frame, so the upper
     // part of the photo glows too, not only the floor
-    const stray = !burst && Math.random() < 0.22;
+    const stray = !burst && Math.random() < 0.32;
     // most strays gather in the upper right of the frame (beside Amnon, above the title) and drift outward
     const right = stray && Math.random() < 0.8;
     // strays are born where the eye can't see them appear: behind the title, or behind Amnon's shoulder
@@ -75,12 +75,13 @@ export function startHeroEmbers(hero) {
       else { sx = W * (0.36 + Math.random() * 0.1); sy = H * (0.38 + Math.random() * 0.14); }
     }
     const boost = hot ? 1.05 + Math.random() * 0.3 : 1;
+    const lift = hot ? 1.7 + Math.random() * 0.6 : 1; // a boom throws them higher
     P.push({
       x: sx, y: sy,
       vx: boost * (right ? 14 + Math.random() * 30 : side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1)),
-      vy: (stray ? -(0.4 + Math.random() * 0.3) * H / (max * 0.78) : -(reach * H) / (max * 0.78)) * boost,
+      vy: (stray ? -(0.4 + Math.random() * 0.3) * H / (max * 0.78) : -(reach * H) / (max * 0.78)) * boost * lift,
       r: stray ? 0.6 + Math.random() * 0.6 : spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
-      life: 0, max: hot ? max * 0.45 : max,
+      life: 0, max: hot ? max * 0.3 : max,
       ph: Math.random() * 6.28, wob: stray ? 4 + Math.random() * 8 : 10 + Math.random() * 26, spark,
     });
   };

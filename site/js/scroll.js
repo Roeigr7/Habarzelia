@@ -135,97 +135,6 @@ function worldDrift() {
 }
 
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
-function processStory() {
-  // The four steps sit in one screen that holds still while the page scrolls past it:
-  // scrolling down slides the plates sideways one after another, and only after the last
-  // plate does the page move on. It rides the page's own scroll (sticky + scroll position),
-  // nothing intercepts the finger or the wheel. When the scroll comes to rest between two
-  // plates it eases onto the nearer one. A vertical bar on the side shows how far along.
-  const list = document.querySelector('.stages');
-  if (!list) return;
-  const slides = [...list.querySelectorAll('.stage')];
-  const n = slides.length;
-  if (n < 2) return;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const track = document.createElement('div');
-  track.className = 'stages-track';
-  track.style.setProperty('--n', n);
-  const pin = document.createElement('div');
-  pin.className = 'stages-pin';
-  list.before(track);
-  track.append(pin);
-  pin.append(list);
-  list.classList.add('is-pinned');
-  const rail = document.createElement('div');
-  rail.className = 'stages__rail';
-  rail.setAttribute('aria-hidden', 'true');
-  rail.innerHTML = '<span class="stages__fill"></span>' + slides.map((_, i) => `<i style="--k:${i / (n - 1)}"></i>`).join('');
-  pin.append(rail);
-  const fill = rail.querySelector('.stages__fill');
-  const ticks = [...rail.querySelectorAll('i')];
-  const range = () => track.offsetHeight - pin.offsetHeight;
-  const startY = () => track.getBoundingClientRect().top + scrollY;
-  let last = -1;
-  const render = () => {
-    const r = range();
-    const t = r > 0 ? Math.max(0, Math.min(1, (scrollY - startY()) / r)) : 0;
-    const p = t * (n - 1);
-    if (Math.abs(p - last) < 0.0005) return;
-    last = p;
-    list.style.transform = `translate3d(${p * 100}%,0,0)`;
-    fill.style.transform = `scaleY(${t})`;
-    ticks.forEach((tk, i) => tk.classList.toggle('is-on', p >= i - 0.5));
-    slides.forEach((s, i) => {
-      const d = Math.max(-1, Math.min(1, i - p));
-      s.classList.toggle('is-current', Math.abs(d) < 0.5);
-      if (reduce) return;
-      const img = s.querySelector('.stage__media img');
-      if (img) { img.style.transform = `translate3d(${d * 22}%,0,0) scale(1.12)`; img.style.filter = `brightness(${1 - Math.abs(d) * 0.55})`; }
-      const tx = s.querySelector('.stage__text');
-      if (tx) { tx.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 1.6)); tx.style.transform = `translate3d(${d * 8}%,0,0)`; }
-    });
-  };
-  gsap.ticker.add(render);
-  addEventListener('resize', () => { last = -1; }, { passive: true });
-  // when the scroll comes to rest between two plates, finish the move: a nudge of more than a
-  // sliver past the current plate carries on to the next one in that direction, anything
-  // less falls back. So each small swipe or wheel flick turns exactly one plate.
-  let cur = 0, timer = 0, gliding = false;
-  const coarse = matchMedia('(pointer:coarse)');
-  const settle = () => {
-    const r = range(), y0 = startY(), y = scrollY;
-    if (r <= 0) return;
-    const step = r / (n - 1), pos = (y - y0) / step;
-    if (pos <= 0.002) { cur = 0; return; }
-    if (pos >= n - 1.002) { cur = n - 1; return; }
-    const dlt = pos - cur;
-    let to = cur;
-    if (dlt > 0.08) to = Math.min(n - 1, Math.max(cur + 1, Math.floor(pos + 0.92)));
-    else if (dlt < -0.08) to = Math.max(0, Math.min(cur - 1, Math.ceil(pos - 0.92)));
-    cur = to;
-    const ty = y0 + to * step;
-    if (Math.abs(ty - y) < 2) return;
-    gliding = true;
-    const done = () => { gliding = false; };
-    if (lenis && !coarse.matches) lenis.scrollTo(ty, { duration: 0.6, easing: (k) => 1 - Math.pow(1 - k, 3), lock: true });
-    else window.scrollTo({ top: ty, behavior: reduce ? 'auto' : 'smooth' });
-    setTimeout(done, 720);
-  };
-  addEventListener('scroll', () => {
-    if (gliding) return;
-    clearTimeout(timer);
-    // wheel (Lenis): turn the plate as soon as the flick shows its direction, no waiting for
-    // the smoothing to run out. Touch keeps its own momentum and is finished once at rest.
-    if (lenis && !coarse.matches) {
-      const r = range(), pos = (scrollY - startY()) / (r / (n - 1));
-      if (pos > 0.002 && pos < n - 1.002 && Math.abs(pos - cur) > 0.08) { settle(); return; }
-    }
-    timer = setTimeout(settle, 140);
-  }, { passive: true });
-  render();
-}
-
-
 /* ---- parallax on hero media ---- */
 function reel() {
   const sec = document.querySelector('.reel');
@@ -260,7 +169,7 @@ const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.
 export async function initScroll() {
   await window.__barsReady;
   heroTitle();
-  for (const step of [smooth, processStory, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
+  for (const step of [smooth, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
     await yieldTask();
     step();
   }

@@ -8,7 +8,7 @@
 <meta property="og:title" content="הברזליה | מרכז ללימוד נפחות וחישול בברזל, קיבוץ רוחמה">
 <meta property="og:description" content="חשלו ברזל לוהט במו ידיכם. סדנאות, קורס והדגמות בנפחייה אותנטית בצפון הנגב.">
 <meta property="og:url" content="https://habarzelia.com/">
-<link rel="preload" as="image" type="image/avif" imagesrcset="/img/hero-forge-480.avif 480w, /img/hero-forge-960.avif 960w, /img/hero-forge-1600.avif 1600w, /img/hero-forge-2400.avif 2400w" imagesizes="(min-width:1000px) 115vw, 300vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="/img/hero-grinder-480.avif 480w, /img/hero-grinder-960.avif 960w, /img/hero-grinder-1600.avif 1600w, /img/hero-grinder-2400.avif 2400w" imagesizes="(max-width:999px) 107vh, (min-aspect-ratio:16/9) 100vw, 178vh" fetchpriority="high">
 <script>
 (function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
 </script>
@@ -41,9 +41,9 @@
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__media">
-      <pic name="hero-forge" alt="הנפח אמנון גרינשפן מחשל סלסול ברזל לוהט על הסדן" sizes="(min-width:1000px) 115vw, 300vw" eager>
+      <pic name="hero-grinder" alt="הנפח אמנון גרינשפן משחיז ברזל בנפחייה, מטר ניצוצות עף מהמשחזת" sizes="(max-width:999px) 107vh, (min-aspect-ratio:16/9) 100vw, 178vh" eager>
     </div>
-    <div class="hero__heat" aria-hidden="true"></div>
+    <div class="hero__fx" aria-hidden="true"><span class="hero__forge"></span><span class="hero__wheel"></span></div>
     <div class="wrap hero__inner">
       <h1 id="hero-title" class="hero__title"><span class="line">בית ספר</span> <span class="line">לנפחות</span></h1>
       <div class="hero__side">
@@ -93,33 +93,51 @@
     </div>
   </section>
 
-  <section class="process" data-process aria-labelledby="process-title">
-    <div class="process__stage">
-      <div class="process__frames" aria-hidden="true">
-        <div class="process__frame" data-frame="1"><pic name="step-1" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
-        <div class="process__frame" data-frame="2"><pic name="step-2" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
-        <div class="process__frame" data-frame="3"><pic name="step-3" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
-        <div class="process__frame" data-frame="4"><pic name="step-4" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
-      </div>
-      <div class="process__shade" aria-hidden="true"></div>
-      <div class="wrap process__text">
-        <!-- include:fh-twist -->
-        <h2 id="process-title" class="heat">מהאש אל הסדן</h2>
-        <ol class="process__steps">
-          <li class="is-active"><h3><span class="process__n">01</span>חימום</h3><p>הברזל נכנס למפוחת הפחמים עד שהוא מאדים, מצהיב ומתרכך.</p></li>
-          <li><h3><span class="process__n">02</span>חישול</h3><p>פטיש וסדן. כל מכה מזיזה את החומר, והקצב הוא חצי מהעבודה.</p></li>
-          <li><h3><span class="process__n">03</span>עיצוב</h3><p>על קרן הסדן מסלסלים, מכופפים ומפצלים. כך מפיחים חיים בחומר.</p></li>
-          <li><h3><span class="process__n">04</span>קירור</h3><p>טבילה במים, ענן אדים, והצורה מתקבעת.</p></li>
-        </ol>
-        <div class="process__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      </div>
+  <section class="section process" data-process aria-labelledby="process-title">
+    <div class="wrap section-head">
+      <!-- include:fh-twist -->
+      <h2 id="process-title" class="heat">מהאש אל הסדן</h2>
     </div>
+    <ol class="stages">
+      <li class="stage">
+        <div class="stage__media" aria-hidden="true"><pic name="step-1" alt="" sizes="100vw"></div>
+        <div class="wrap stage__text">
+          <span class="stage__n">01</span>
+          <h3>חימום</h3>
+          <p>הברזל נכנס למפוחת הפחמים עד שהוא מאדים, מצהיב ומתרכך.</p>
+        </div>
+      </li>
+      <li class="stage">
+        <div class="stage__media" aria-hidden="true"><pic name="step-2" alt="" sizes="100vw"></div>
+        <div class="wrap stage__text">
+          <span class="stage__n">02</span>
+          <h3>חישול</h3>
+          <p>פטיש וסדן. כל מכה מזיזה את החומר, והקצב הוא חצי מהעבודה.</p>
+        </div>
+      </li>
+      <li class="stage">
+        <div class="stage__media" aria-hidden="true"><pic name="step-3" alt="" sizes="100vw"></div>
+        <div class="wrap stage__text">
+          <span class="stage__n">03</span>
+          <h3>עיצוב</h3>
+          <p>על קרן הסדן מסלסלים, מכופפים ומפצלים. כך מפיחים חיים בחומר.</p>
+        </div>
+      </li>
+      <li class="stage">
+        <div class="stage__media" aria-hidden="true"><pic name="step-4" alt="" sizes="100vw"></div>
+        <div class="wrap stage__text">
+          <span class="stage__n">04</span>
+          <h3>קירור</h3>
+          <p>טבילה במים, ענן אדים, והצורה מתקבעת.</p>
+        </div>
+      </li>
+    </ol>
   </section>
 
-  <section class="section plate" aria-labelledby="world-title">
-    <div class="wrap split split--wide-media">
-      <figure class="photo"><pic name="hammer-hot-iron" alt="פטיש נפחים מעל ברזל לוהט על הסדן" sizes="(min-width:900px) 55vw, 100vw"></figure>
-      <div>
+  <section class="world" aria-labelledby="world-title">
+    <div class="world__media" aria-hidden="true"><pic name="hammer-hot-iron" alt="" sizes="100vw"></div>
+    <div class="wrap world__inner">
+      <div class="world__text">
         <!-- include:fh-leaf -->
         <h2 id="world-title" class="heat">עולם הנפחות</h2>
         <p>נפחות היא אחד מתחומי היצירה העתיקים ביותר. ראשיתה מוערכת בכ-1500 שנה לפני הספירה, במזרח התיכון, עם התפתחות תקופת הברזל.</p>
@@ -154,7 +172,7 @@
         <p>המפגש הראשון שלו עם חישול בברזל היה בנפחייה קטנה באוסטרליה בשנת 2000. מאז השתתף בתחרויות בינלאומיות בבריטניה ובאיטליה, ואחת מעבודותיו נבחרה לתצוגה במוזיאון המקומי באיטליה.</p>
         <a class="link link--arrow" href="/about/">קראו עוד עליי<!-- include:icon-arrow --></a>
       </div>
-      <figure class="photo"><pic name="amnon-portrait" alt="אמנון גרינשפן, נפח אומן, בנפחייה בקיבוץ רוחמה" sizes="(min-width:900px) 45vw, 100vw"></figure>
+      <figure class="photo photo--wide"><pic name="amnon-duo" alt="אמנון גרינשפן ותלמיד מחשלים יחד בפטישים בנפחייה בקיבוץ רוחמה" sizes="(min-width:900px) 45vw, 100vw"></figure>
     </div>
   </section>
 
@@ -164,19 +182,27 @@
       <h2 id="works-title" class="heat">עבודות שלי</h2>
       <a class="link link--arrow" href="/gallery/">למעבר לגלריית העבודות<!-- include:icon-arrow --></a>
     </div>
-    <div class="works-wall" data-wall>
-      <div class="works-wall__col">
-        <figure><div class="shot"><pic name="work-heron" alt="פסל אנפה מברזל מחושל" sizes="(min-width:900px) 30vw, 48vw"></div><figcaption>אנפה</figcaption></figure>
-        <figure><div class="shot"><pic name="work-dragon" alt="דרקון מברזל מחושל" sizes="(min-width:900px) 30vw, 48vw"></div><figcaption>דרקון</figcaption></figure>
-        <figure><div class="shot"><pic name="work-railing" alt="מעקה מדרגות מברזל מחושל" sizes="(min-width:900px) 30vw, 48vw"></div><figcaption>מעקה מדרגות</figcaption></figure>
-      </div>
-      <div class="works-wall__col">
-        <figure><div class="shot"><pic name="work-red-flower" alt="פרח מברזל בזמן חישול, עלי הכותרת עדיין לוהטים" sizes="(min-width:900px) 30vw, 48vw"></div><figcaption>פרח לוהט</figcaption></figure>
-        <figure><div class="shot"><pic name="work-flower-anvil" alt="פרח ברזל גדול מונח על סדן" sizes="(min-width:900px) 30vw, 48vw"></div><figcaption>פרח על הסדן</figcaption></figure>
-      </div>
-      <div class="works-wall__col">
-        <figure><div class="shot"><pic name="work-horse" alt="פסל סוס מתרומם מברזל מחושל" sizes="(min-width:900px) 30vw, 48vw"></div><figcaption>סוס</figcaption></figure>
-        <figure><div class="shot"><pic name="work-birds-pair" alt="זוג ציפורים מברזל" sizes="(min-width:900px) 30vw, 48vw"></div><figcaption>זוג ציפורים</figcaption></figure>
+    <div class="carousel" data-carousel>
+      <ul class="carousel__track" tabindex="0" aria-label="עבודות נבחרות, גללו הצידה">
+        <li class="slide"><figure><div class="slide__img"><pic name="work-heron" alt="אנפה, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>אנפה</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-dragon" alt="דרקון, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>דרקון</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-horse" alt="סוס, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>סוס</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-owls" alt="ינשופים, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>ינשופים</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-swan" alt="ברבור, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>ברבור</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-flowers" alt="זר פרחים, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>זר פרחים</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-gold-bird" alt="ציפור זהב, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>ציפור זהב</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-birds-pair" alt="זוג ציפורים, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>זוג ציפורים</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-flower-anvil" alt="פרח על הסדן, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>פרח על הסדן</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-railing" alt="מעקה מדרגות, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>מעקה מדרגות</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-hedgehogs" alt="קיפודים, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>קיפודים</figcaption></figure></li>
+        <li class="slide"><figure><div class="slide__img"><pic name="work-gate" alt="מסגרת עם ענפים, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>מסגרת עם ענפים</figcaption></figure></li>
+      </ul>
+      <div class="wrap carousel__ui">
+        <div class="carousel__progress" aria-hidden="true"><span></span></div>
+        <div class="carousel__nav">
+          <button type="button" class="carousel__btn" data-dir="prev" aria-label="לעבודה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="carousel__btn" data-dir="next" aria-label="לעבודה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M15 5l-7 7 7 7"/></svg></button>
+        </div>
       </div>
     </div>
   </section>

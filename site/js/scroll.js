@@ -128,60 +128,20 @@ function spark(svg, x, y, ember) {
   });
 }
 
-/* ---- pinned forging process: full-bleed stages wipe up with parallax, the text travels with them ---- */
-function processStory() {
-  const sec = document.querySelector('[data-process]');
-  if (!sec) return;
-  const stage = sec.querySelector('.process__stage');
-  const frames = [...sec.querySelectorAll('.process__frame')];
-  const imgs = frames.map((f) => f.querySelector('img'));
-  const steps = [...sec.querySelectorAll('.process__steps li')];
-  const ticks = [...sec.querySelectorAll('.process__ticks i')];
-  const n = frames.length;
-  // the later stages sit under a clip, so fetch them now instead of when they'd be "visible"
-  imgs.forEach((img) => { img.loading = 'eager'; img.decoding = 'async'; });
-
-  gsap.set(imgs, { scale: 1.08 });
-  gsap.set(imgs.slice(1), { yPercent: 18 });
-  gsap.set(steps.slice(1), { autoAlpha: 0, yPercent: 60 });
-
-  const tl = gsap.timeline({ defaults: { ease: 'none' } });
-  // the first stage settles slowly while you read it
-  tl.to(ticks[0], { '--p': 1, duration: 1 }, 0);
-  tl.to(imgs[0], { scale: 1, duration: 1 }, 0);
-  for (let k = 1; k < n; k++) {
-    const t = k; // each stage owns one unit of the timeline
-    // next stage rises over the last; the old one sinks back a little and darkens
-    tl.fromTo(frames[k], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power2.inOut' }, t);
-    tl.to(imgs[k], { yPercent: 0, duration: 0.55, ease: 'power2.out' }, t);
-    tl.to(imgs[k], { scale: 1, duration: 1 }, t);
-    tl.fromTo(imgs[k - 1], { filter: 'brightness(1)' }, { yPercent: -10, filter: 'brightness(0.45)', duration: 0.55, ease: 'power2.inOut', immediateRender: false }, t);
-    // text: the old stage lifts away, the new one comes up from below
-    tl.to(steps[k - 1], { autoAlpha: 0, yPercent: -60, duration: 0.3, ease: 'power2.in' }, t);
-    tl.to(steps[k], { autoAlpha: 1, yPercent: 0, duration: 0.35, ease: 'power2.out' }, t + 0.25);
-    tl.to(ticks[k], { '--p': 1, duration: 1 }, t);
-  }
-
-  ScrollTrigger.create({
-    trigger: sec, start: 'top top', end: `+=${n * 90}%`, pin: stage, scrub: 0.7, animation: tl,
-    onUpdate: (st) => steps.forEach((li, i) => li.classList.toggle('is-active', i === Math.min(n - 1, Math.floor(st.progress * n + 0.15)))),
-  });
+function worldDrift() {
+  const m = document.querySelector('.world__media');
+  if (m) gsap.fromTo(m, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.world', start: 'top bottom', end: 'bottom top', scrub: true } });
 }
 
-/* ---- works wall: columns drift at different speeds, each piece is uncovered like cooling metal ---- */
-function worksWall() {
-  const wall = document.querySelector('[data-wall]');
-  if (!wall) return;
-  wall.querySelectorAll('.shot').forEach((shot) => {
-    const img = shot.querySelector('img');
-    gsap.fromTo(shot, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: shot, start: 'top 98%', end: 'top 55%', scrub: 0.6 } });
-    gsap.fromTo(img, { scale: 1.25, filter: 'brightness(1.8) sepia(.6) saturate(2.2)' }, { scale: 1, filter: 'brightness(1) sepia(0) saturate(1)', ease: 'none', scrollTrigger: { trigger: shot, start: 'top 98%', end: 'top 40%', scrub: 0.6 } });
-  });
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 900px)', () => {
-    const cols = wall.querySelectorAll('.works-wall__col');
-    [-40, 50, -10].forEach((y, i) => {
-      if (cols[i]) gsap.fromTo(cols[i], { y: -y }, { y, ease: 'none', scrollTrigger: { trigger: wall, start: 'top bottom', end: 'bottom top', scrub: true } });
+/* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
+function processStory() {
+  document.querySelectorAll('.stage').forEach((st) => {
+    const media = st.querySelector('.stage__media');
+    const text = st.querySelectorAll('.stage__text > *');
+    gsap.fromTo(media, { yPercent: -9 }, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: st, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo(text, { y: 48, autoAlpha: 0 }, {
+      y: 0, autoAlpha: 1, stagger: 0.08, ease: 'none',
+      scrollTrigger: { trigger: st, start: 'top 75%', end: 'top 25%', scrub: 0.6 },
     });
   });
 }
@@ -244,7 +204,7 @@ function parallax() {
 const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 export async function initScroll() {
   heroTitle();
-  for (const step of [smooth, processStory, dividers, heatHeadings, worksWall, boardFollow, reel, parallax]) {
+  for (const step of [smooth, processStory, worldDrift, dividers, heatHeadings, boardFollow, reel, parallax]) {
     await yieldTask();
     step();
   }

@@ -136,17 +136,11 @@ async function motion() {
   else addEventListener('load', startReelVideo, { once: true });
   if (reduce) return;
   const hero = document.querySelector('.hero');
-  if (hero) import('./embers.js').then((m) => {
-    const c = document.createElement('canvas');
-    c.className = 'hero__embers';
-    c.setAttribute('aria-hidden', 'true');
-    c.style.visibility = 'hidden';
-    hero.querySelector('.hero__media').after(c);
-    m.startEmbers(c);
-    setTimeout(() => { c.style.visibility = ''; }, 400);
-  });
+  if (hero) import('./hero-fx.js').then((m) => m.startHeroFx(hero));
   const m = await import('./scroll.js');
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 200)));
   m.initScroll();
 }
+const carousel = document.querySelector('[data-carousel]');
+if (carousel) import('./carousel.js').then((m) => m.initCarousel(carousel, reduce));
 motion();

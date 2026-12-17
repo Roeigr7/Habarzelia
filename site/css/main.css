@@ -470,8 +470,8 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 html.steps-snap{scroll-snap-type:y mandatory}
 .process .section-head{scroll-snap-align:end}
 .process + *{scroll-snap-align:start}
-.stages-wrap{position:relative;--H:calc(100svh - 5.5rem);timeline-scope:--s1,--s2,--s3}
-.stages__snap{position:absolute;inset-inline:0;top:calc(var(--i) * var(--H));height:var(--H);scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
+.stages-wrap{position:relative;--H:100svh;timeline-scope:--s1,--s2,--s3}
+.stages__snap{position:absolute;inset-inline:0;top:calc(var(--i) * var(--H));height:var(--H);scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:-5.5rem;pointer-events:none}
 .stages{display:block}
 .stages .stage{height:var(--H);min-height:0}
 .stages .stage__media{inset:0;overflow:hidden}
@@ -483,7 +483,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
    as its snap point arrives: the screen stays still, only the picture changes */
 @supports (animation-timeline:view()){
   .stages::after{content:"";display:block;height:calc(3 * var(--H))}
-  .stages .stage{position:sticky;top:5.5rem}
+  .stages .stage{position:sticky;top:0}
   .stages .stage + .stage{margin-top:calc(-1 * var(--H))}
   .stages .stage:nth-child(2){animation:steps-in linear both;animation-timeline:--s1;animation-range:entry 45% entry 100%}
   .stages .stage:nth-child(3){animation:steps-in linear both;animation-timeline:--s2;animation-range:entry 45% entry 100%}

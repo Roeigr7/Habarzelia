@@ -31,7 +31,7 @@ export function startHeroEmbers(hero) {
   const MAX = small ? 280 : 520;
   // a calm fire at rest. Each swipe or wheel flick sets off a boom: a big, fast burst
   // that then slows and thins out over a few seconds
-  const BASE = 0.3;
+  const BASE = 0.5;
   let fuel = BASE, kick = 0, lastBoom = 0, lastY = scrollY;
   const boom = () => {
     const now = performance.now();
@@ -62,7 +62,7 @@ export function startHeroEmbers(hero) {
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     // about one in five is a stray ember already floating higher up the frame, so the upper
     // part of the photo glows too, not only the floor
-    const stray = !burst && Math.random() < 0.4;
+    const stray = !burst && Math.random() < 0.22;
     // most strays gather in the upper right of the frame (beside Amnon, above the title) and drift outward
     const right = stray && Math.random() < 0.8;
     // strays are born where the eye can't see them appear: behind the title, or behind Amnon's shoulder
@@ -74,13 +74,13 @@ export function startHeroEmbers(hero) {
       if (right || small) { sx = t.left - o.left + Math.random() * t.width; sy = t.top - o.top + Math.random() * t.height; }
       else { sx = W * (0.36 + Math.random() * 0.1); sy = H * (0.38 + Math.random() * 0.14); }
     }
-    const boost = hot ? 1.6 + Math.random() * 0.8 : 1;
+    const boost = hot ? 1.05 + Math.random() * 0.3 : 1;
     P.push({
       x: sx, y: sy,
       vx: boost * (right ? 14 + Math.random() * 30 : side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1)),
       vy: (stray ? -(0.4 + Math.random() * 0.3) * H / (max * 0.78) : -(reach * H) / (max * 0.78)) * boost,
-      r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
-      life: 0, max,
+      r: stray ? 0.6 + Math.random() * 0.6 : spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
+      life: 0, max: hot ? max * 0.45 : max,
       ph: Math.random() * 6.28, wob: stray ? 4 + Math.random() * 8 : 10 + Math.random() * 26, spark,
     });
   };
@@ -89,9 +89,9 @@ export function startHeroEmbers(hero) {
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
     const raw = Math.min(0.05, (t - (last || t)) / 1000);
-    kick *= Math.exp(-raw / 1.4); // the boom dies back over a few seconds
+    kick *= Math.exp(-raw / 0.5); // the boom dies back over a few seconds
     fuel = BASE + 3.6 * kick;
-    const pace = 0.6 + 0.5 * (fuel - 0.3); // time runs faster while the fire is up
+    const pace = 0.62 + 0.12 * (fuel - BASE); // time runs faster while the fire is up
     const dt = raw * pace;
     last = t;
     acc += raw;

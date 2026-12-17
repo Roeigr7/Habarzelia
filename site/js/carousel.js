@@ -27,10 +27,9 @@ export function initCarousel(root, reduce) {
       const d = Math.max(-1, Math.min(1, (b.left + b.width / 2 - mid) / (r.width / 2 + b.width / 2)));
       const a = Math.abs(d);
       const box = s.firstElementChild.firstElementChild; // figure > .slide__img
-      box.style.transform = `scale(${1 - a * 0.06})`;
       const img = box.querySelector('img');
       if (img) {
-        img.style.transform = `translateX(${d * -6}%) scale(1.14)`;
+        img.style.transform = `translateX(${d * -4}%) scale(1.1)`;
         img.style.filter = `brightness(${1 - a * 0.35})`;
       }
     }

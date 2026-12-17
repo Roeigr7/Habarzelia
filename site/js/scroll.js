@@ -139,89 +139,38 @@ function processStory() {
   const list = document.querySelector('.stages');
   if (!list) return;
   const stages = [...list.querySelectorAll('.stage')];
-  if (stages.length < 2) return;
-  // one stage fills the screen; a short swipe draws a white-hot seam across it and the
-  // next stage is forged in behind the seam while the previous one cools to black
+  const n = stages.length;
+  if (n < 2) return;
+  // one stage fills the screen; a short scroll pushes the next one in from the side,
+  // like turning a hot bar over on the anvil: quick, time-based, no zoom
   list.classList.add('is-stack');
-  // stages sit behind each other now, so fetch their photos ahead of the first swipe
   list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
-  const seam = document.createElement('span');
-  seam.className = 'stages__seam';
-  seam.setAttribute('aria-hidden', 'true');
-  list.append(seam);
   const parts = stages.map((st) => ({ st, media: st.querySelector('.stage__media'), text: st.querySelectorAll('.stage__text > *') }));
-  parts.forEach((p, i) => {
-    gsap.set(p.st, { zIndex: i + 1, clipPath: i ? 'inset(0% 0% 0% 100%)' : 'inset(0% 0% 0% 0%)' });
-    if (i) gsap.set(p.text, { y: 34, autoAlpha: 0 });
-  });
-  gsap.set(seam, { autoAlpha: 0 });
-  const span = () => list.clientWidth;
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: list, start: 'top top', end: () => `+=${(stages.length - 1) * innerHeight * 0.6}`,
-      pin: true, scrub: 0.35, anticipatePin: 1, invalidateOnRefresh: true,
+  parts.forEach((p, i) => gsap.set(p.st, { xPercent: i ? -100 : 0, zIndex: i ? 1 : 2 }));
+  let cur = 0;
+  const show = (i) => {
+    if (i === cur) return;
+    const dir = i > cur ? 1 : -1;
+    const a = parts[cur], b = parts[i];
+    cur = i;
+    gsap.killTweensOf([a.st, a.media, b.st, b.media, ...b.text]);
+    parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1 }));
+    gsap.fromTo(b.st, { xPercent: dir > 0 ? -100 : 100 }, { xPercent: 0, duration: 0.6, ease: 'power3.out' });
+    gsap.fromTo(b.media, { xPercent: dir > 0 ? 22 : -22 }, { xPercent: 0, duration: 0.6, ease: 'power3.out' });
+    gsap.to(a.st, { xPercent: dir > 0 ? 28 : -28, duration: 0.6, ease: 'power3.out', onComplete: () => gsap.set(a.st, { xPercent: dir > 0 ? 100 : -100 }) });
+    gsap.fromTo(b.text, { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.05, delay: 0.18, ease: 'power2.out' });
+  };
+  ScrollTrigger.create({
+    trigger: list, start: 'top top', end: () => `+=${(n - 1) * innerHeight * 0.45}`,
+    pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+    onUpdate: (st) => {
+      const f = st.progress * (n - 1);
+      const t = st.direction > 0 ? Math.ceil(f - 0.15) : Math.floor(f + 0.15);
+      show(Math.max(0, Math.min(n - 1, t)));
     },
   });
-  tl.addLabel('s0');
-  for (let i = 1; i < parts.length; i++) {
-    const a = parts[i - 1], b = parts[i];
-    const at = tl.duration() + 0.08;
-    tl.to(a.text, { y: -24, autoAlpha: 0, duration: 0.25 }, at)
-      .to(a.media, { xPercent: -10, filter: 'brightness(.5) saturate(.7)', duration: 1, ease: 'power2.inOut' }, at)
-      .fromTo(b.st, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' }, at)
-      .fromTo(b.media, { xPercent: 12, scale: 1.06, filter: 'brightness(1.6) saturate(1.3)' }, { xPercent: 0, scale: 1, filter: 'brightness(1) saturate(1)', duration: 1, ease: 'power2.out' }, at)
-      .fromTo(seam, { x: () => span(), autoAlpha: 1 }, { x: 0, duration: 1, ease: 'power2.inOut', immediateRender: false }, at)
-      .to(seam, { autoAlpha: 0, duration: 0.12 }, at + 0.88)
-      .to(b.text, { y: 0, autoAlpha: 1, stagger: 0.05, duration: 0.35 }, at + 0.55)
-      .addLabel(`s${i}`, at + 1);
-  }
-  tl.to({}, { duration: 0.08 });
-
-  // swipe behaviour: any small scroll inside the pinned stretch carries on to the next
-  // (or previous) stage, so one flick of the wheel or finger changes exactly one stage
-  const st = tl.scrollTrigger;
-  const stops = () => Object.keys(tl.labels).sort().map((k) => tl.labels[k] / tl.duration());
-  let moving = false;
-  const go = (y) => {
-    moving = true;
-    const done = () => { moving = false; };
-    if (lenis) lenis.scrollTo(y, { duration: 0.6, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: done, force: true });
-    else { scrollTo({ top: y, behavior: 'smooth' }); setTimeout(done, 650); }
-  };
-  ScrollTrigger.addEventListener('scrollEnd', () => {
-    if (moving || !st.isActive) return;
-    const ps = stops(), p = st.progress;
-    if (ps.some((x) => Math.abs(x - p) < 0.003)) return;
-    const t = st.direction > 0 ? ps.find((x) => x > p) : [...ps].reverse().find((x) => x < p);
-    if (t !== undefined) go(st.start + t * (st.end - st.start));
-  });
 }
 
-/* ---- price board: a photo follows the cursor over each row ---- */
-function boardFollow() {
-  const board = document.querySelector('[data-board]');
-  const box = document.querySelector('.board__follow');
-  if (!board || !box || !matchMedia('(hover: hover) and (min-width: 900px)').matches) return;
-  const img = box.querySelector('img');
-  const xTo = gsap.quickTo(box, 'x', { duration: 0.6, ease: 'power3' });
-  const yTo = gsap.quickTo(box, 'y', { duration: 0.6, ease: 'power3' });
-  const rTo = gsap.quickTo(box, 'rotate', { duration: 0.8, ease: 'power3' });
-  let lastX = 0;
-  board.addEventListener('pointermove', (e) => {
-    xTo(e.clientX + 30); yTo(e.clientY - box.offsetHeight / 2);
-    rTo(Math.max(-8, Math.min(8, (e.clientX - lastX) * 0.4)));
-    lastX = e.clientX;
-  });
-  board.querySelectorAll('a[data-img]').forEach((a) => {
-    a.addEventListener('pointerenter', () => {
-      if (img.getAttribute('src') !== a.dataset.img) img.src = a.dataset.img;
-      gsap.to(box, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' });
-    });
-  });
-  board.addEventListener('pointerleave', () => gsap.to(box, { opacity: 0, scale: 0.9, duration: 0.3 }));
-  gsap.set(box, { scale: 0.9 });
-}
 
 /* ---- parallax on hero media ---- */
 function reel() {
@@ -257,7 +206,7 @@ const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.
 export async function initScroll() {
   await window.__barsReady;
   heroTitle();
-  for (const step of [smooth, processStory, worldDrift, dividers, heatHeadings, boardFollow, reel, parallax]) {
+  for (const step of [smooth, processStory, worldDrift, dividers, heatHeadings, reel, parallax]) {
     await yieldTask();
     step();
   }

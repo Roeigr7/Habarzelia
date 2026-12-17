@@ -62,6 +62,7 @@
         <h2 id="services-title" class="heat">בואו להרגיש את החומר בידיים</h2>
         <p class="lead">אם אתם אוהבים את תהליך היצירה והאומנות, רוצים לקחת חלק במסורת עתיקת יומין, להרגיש את החומר בידיים ולתת לו חיים, אנחנו מזמינים אתכם להגיע אלינו לסדנת הנפחות, "הברזליה" שבקיבוץ רוחמה.</p>
       </div>
+      <div class="board-wrap">
       <ul class="board" data-board>
         <li class="board__row">
           <a href="/workshops/" data-img="/img/ws-couple-3-960.webp">
@@ -88,7 +89,12 @@
           </a>
         </li>
       </ul>
-      <div class="board__follow" aria-hidden="true"><img alt="" src="/img/ws-couple-3-480.webp" width="480" height="320"></div>
+      <div class="board__panel" aria-hidden="true">
+        <img class="is-on" src="/img/ws-couple-3-960.webp" alt="" width="960" height="1200" loading="lazy" decoding="async">
+        <img src="/img/course-7-960.webp" alt="" width="960" height="1200" loading="lazy" decoding="async">
+        <img src="/img/demo-flame-960.webp" alt="" width="960" height="1200" loading="lazy" decoding="async">
+      </div>
+      </div>
     </div>
   </section>
 
@@ -197,11 +203,9 @@
         <li class="slide"><figure><div class="slide__img"><pic name="work-gate" alt="מסגרת עם ענפים, עבודת ברזל מחושל של אמנון גרינשפן" sizes="(min-width:900px) 30vw, 78vw"></div><figcaption>מסגרת עם ענפים</figcaption></figure></li>
       </ul>
       <div class="wrap carousel__ui">
+        <button type="button" class="carousel__btn" data-dir="prev" aria-label="לעבודה הקודמת"><svg viewBox="0 0 64 24" aria-hidden="true" focusable="false"><path d="M4 11.2h33.5l2.2-1.4h3.3l-2.6-6.3L61 12 40.4 20.5l2.6-6.3h-3.3l-2.2-1.4H4z"/><path d="M27 8.6h2.4v6.8H27zM31.4 8.6h2.4v6.8h-2.4z"/></svg></button>
         <div class="carousel__progress" aria-hidden="true"><span></span></div>
-        <div class="carousel__nav">
-          <button type="button" class="carousel__btn" data-dir="prev" aria-label="לעבודה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>
-          <button type="button" class="carousel__btn" data-dir="next" aria-label="לעבודה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M15 5l-7 7 7 7"/></svg></button>
-        </div>
+        <button type="button" class="carousel__btn carousel__btn--next" data-dir="next" aria-label="לעבודה הבאה"><svg viewBox="0 0 64 24" aria-hidden="true" focusable="false"><path d="M4 11.2h33.5l2.2-1.4h3.3l-2.6-6.3L61 12 40.4 20.5l2.6-6.3h-3.3l-2.2-1.4H4z"/><path d="M27 8.6h2.4v6.8H27zM31.4 8.6h2.4v6.8h-2.4z"/></svg></button>
       </div>
     </div>
   </section>

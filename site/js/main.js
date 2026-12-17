@@ -160,6 +160,22 @@ async function motion() {
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 200)));
   m.initScroll();
 }
+/* ---------- price board: the photo beside the list follows the row in focus ---------- */
+const board = document.querySelector('[data-board]');
+const panel = document.querySelector('.board__panel');
+if (board && panel) {
+  const rows = [...board.querySelectorAll('.board__row')];
+  const imgs = [...panel.querySelectorAll('img')];
+  const pick = (i) => {
+    rows.forEach((r, k) => r.classList.toggle('is-on', k === i));
+    imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
+  };
+  rows.forEach((r, i) => {
+    r.addEventListener('pointerenter', () => pick(i));
+    r.addEventListener('focusin', () => pick(i));
+  });
+  pick(0);
+}
 const carousel = document.querySelector('[data-carousel]');
 if (carousel) import('./carousel.js').then((m) => m.initCarousel(carousel, reduce));
 motion();

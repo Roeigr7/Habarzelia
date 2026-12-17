@@ -34,12 +34,12 @@ export function startHeroEmbers(hero) {
     // most rise from the floor, a few kick out fast like sparks off a struck bar
     const spark = burst || Math.random() < 0.3;
     // most stay in the lower part of the frame; about one in seven rides the heat to the top
-    const tall = Math.random() < 0.14;
+    const tall = Math.random() < 0.22;
     const x = W * (-0.05 + Math.random() * 1.1);
     const side = x < W / 2 ? -1 : 1;
     // and a rare few fly further out and clear the top of the frame
     const far = tall && Math.random() < 0.45;
-    const reach = far ? 1.05 + Math.random() * 0.3 : tall ? 0.75 + Math.random() * 0.3 : 0.18 + Math.random() * 0.24; // share of H
+    const reach = far ? 1.05 + Math.random() * 0.3 : tall ? 0.75 + Math.random() * 0.3 : 0.3 + Math.random() * 0.3; // share of H
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     P.push({
       x, y: H + 6,

@@ -1,10 +1,13 @@
 import { createSparks } from './sparks.js';
-import { buildBars } from './forge-bars.js';
+import { buildBar } from './forge-bars.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- forged bars above the headings (static geometry; scroll.js heats them) ---------- */
-buildBars();
+const pause = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
+window.__barsReady = (async () => {
+  for (const svg of document.querySelectorAll('[data-forge]')) { await pause(); buildBar(svg); }
+})();
 
 /* ---------- header, nav ---------- */
 const header = document.querySelector('.site-header');

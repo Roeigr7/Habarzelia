@@ -203,6 +203,7 @@ function parallax() {
 
 const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 export async function initScroll() {
+  await window.__barsReady;
   heroTitle();
   for (const step of [smooth, processStory, worldDrift, dividers, heatHeadings, boardFollow, reel, parallax]) {
     await yieldTask();

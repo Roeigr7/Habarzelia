@@ -367,6 +367,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 /* FAQ */
 .faq{display:grid;max-width:900px}
 .faq details{border:0}
+.faq details:not(:last-child){border-bottom:1px solid rgb(65 71 76/.55)}
 .faq summary{cursor:pointer;list-style:none;padding:1.15rem 0;font-weight:700;font-size:var(--s1);color:var(--chalk);display:flex;justify-content:space-between;gap:1rem;align-items:center}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary{transition:color .3s}

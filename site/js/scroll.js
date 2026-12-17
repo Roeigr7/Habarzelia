@@ -138,11 +138,25 @@ function worldDrift() {
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
 /* ---- steps: turn page snapping on only while the plates hold the middle of the screen ---- */
 function stepsSnap() {
-  const list = document.querySelector('.stages-wrap');
-  if (!list) return;
+  // Snap turns on only once the first (or, coming back up, the last) plate is already almost
+  // in place, so switching it on never makes the page jump; it turns off again as soon as the
+  // plates no longer fill the screen.
+  const wrap = document.querySelector('.stages-wrap');
+  if (!wrap) return;
   const html = document.documentElement;
-  new IntersectionObserver(([e]) => html.classList.toggle('steps-snap', e.isIntersecting),
-    { rootMargin: '-45% 0px -45% 0px' }).observe(list);
+  const HDR = 77, TOL = 90;
+  let on = false, raf = 0;
+  const check = () => {
+    raf = 0;
+    const r = wrap.getBoundingClientRect();
+    const inside = r.top <= HDR + TOL && r.bottom >= innerHeight - TOL;
+    if (inside === on) return;
+    on = inside;
+    if (on && lenis) lenis.scrollTo(scrollY, { immediate: true, force: true });
+    html.classList.toggle('steps-snap', on);
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+  check();
 }
 
 /* ---- parallax on hero media ---- */

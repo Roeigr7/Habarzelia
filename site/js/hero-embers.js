@@ -53,10 +53,12 @@ export function startHeroEmbers(hero) {
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     // about one in five is a stray ember already floating higher up the frame, so the upper
     // part of the photo glows too, not only the floor
-    const stray = !burst && Math.random() < 0.2;
+    const stray = !burst && Math.random() < 0.32;
+    // most strays gather in the upper right of the frame (beside Amnon, above the title) and drift outward
+    const right = stray && Math.random() < 0.65;
     P.push({
-      x: stray ? W * (0.05 + Math.random() * 0.9) : x, y: stray ? H * (0.12 + Math.random() * 0.5) : H + 24,
-      vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1),
+      x: stray ? W * (right ? 0.5 + Math.random() * 0.5 : 0.05 + Math.random() * 0.9) : x, y: stray ? H * (0.12 + Math.random() * 0.5) : H + 24,
+      vx: right ? 14 + Math.random() * 30 : side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1),
       vy: stray ? -(0.18 + Math.random() * 0.2) * H / (max * 0.78) : -(reach * H) / (max * 0.78),
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
       life: 0, max,

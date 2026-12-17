@@ -23,6 +23,9 @@ export function runIntro() {
     const finish = () => {
       if (done) return;
       done = true;
+      // silence at once, before the fade
+      video.muted = true;
+      video.volume = 0;
       try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
       cancelAnimationFrame(raf);
       intro.style.transition = 'opacity .7s ease';
@@ -78,17 +81,22 @@ export function runIntro() {
     // a real swipe (not a short brush) up or sideways leaves the film for the site
     let sx = 0, sy = 0;
     intro.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    intro.addEventListener('touchend', (e) => {
-      const t = e.changedTouches[0];
-      const dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dy) > 70 || Math.abs(dx) > 90) finish();
-    }, { passive: true });
+    intro.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (Math.abs(t.clientY - sy) > 60 || Math.abs(t.clientX - sx) > 80) finish();
+    }, { passive: false });
+    // on a computer, a firm scroll does the same
+    let wheel = 0;
+    intro.addEventListener('wheel', (e) => { e.preventDefault(); wheel += Math.abs(e.deltaY); if (wheel > 120) finish(); }, { passive: false });
     // sound is the default: if the browser started the film muted, the first touch or click on
     // it turns the sound on (that touch is what browsers wait for); the button then mutes it
-    intro.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || !video.muted || soundTouched) return;
-      soundTouched = true; video.muted = false; label();
-    });
+    const wake = (e) => {
+      if (done || (e.target.closest && e.target.closest('button')) || !video.muted || soundTouched) return;
+      soundTouched = true; video.muted = false; video.volume = 1; label();
+      if (video.paused) video.play().catch(() => {});
+    };
+    ['pointerup', 'touchend', 'keydown'].forEach((t) => addEventListener(t, wake, { capture: true }));
     addEventListener('keydown', function onKey(e) {
       if (e.key === 'Escape') { removeEventListener('keydown', onKey); finish(); }
     });

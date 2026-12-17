@@ -135,9 +135,9 @@ export function buildBar(svg, rect) {
 
   const defs = el('defs', {}, svg);
   const heat = el('linearGradient', { id: `${id}h`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: W, y2: 0 }, defs);
-  [[0, '#ffc04d'], [0.025, '#ffb03a'], [0.09, '#ff9d2e'], [0.28, '#ff5a1f'], [0.7, '#c2401a'], [1, '#8a2c12']].forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, heat));
+  [[0, '#ffd27a'], [0.025, '#ffc25a'], [0.09, '#ff9d2e'], [0.28, '#ff5a1f'], [0.7, '#c2401a'], [1, '#8a2c12']].forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, heat));
   const hotGlow = el('radialGradient', { id: `${id}g` }, defs);
-  [[0, '#ffb340', 1], [0.35, '#ff9a2e', 0.85], [1, '#ff7a1f', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, hotGlow));
+  [[0, '#ffd070', 1], [0.35, '#ffaa3c', 0.85], [1, '#ff7a1f', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, hotGlow));
   const mask = el('mask', { id: `${id}m`, maskUnits: 'userSpaceOnUse', x: 0, y: -100, width: W, height: BAR_H + 200 }, defs);
   const reveal = el('path', { d: centre, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask);
   const blobs = (term.blobs || []).map((b) => el('circle', { cx: b.cx, cy: b.cy, r: b.r + 3, fill: '#fff', opacity: 0 }, mask));

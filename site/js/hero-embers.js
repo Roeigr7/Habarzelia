@@ -30,13 +30,16 @@ export function startHeroEmbers(hero) {
   const small = W < 700;
   const MAX = small ? 280 : 520;
   // fire builds as the visitor scrolls into the page: gentle at rest, fuller on scroll
-  let fuel = 0.3;
+  let fuel = 0.18;
   // 0.45 at rest -> 3 by the time half the hero has scrolled away: more fire, faster, wilder
   // calm at rest, peaks a third of the way through the hero, calms again as it leaves
   const onScroll = () => {
     const p = scrollY / Math.max(1, hero.offsetHeight);
-    const f = p < 0.3 ? p / 0.3 : Math.max(0, 1 - (p - 0.3) / 0.55);
-    fuel = 0.3 + 5 * f;
+    // a little scroll lights it fast; it dies back once the photo is ~70-80% off screen
+    const up = Math.min(1, p / 0.07);
+    const down = p < 0.62 ? 1 : Math.max(0, 1 - (p - 0.62) / 0.18);
+    const f = up * up * (3 - 2 * up) * down;
+    fuel = 0.18 + 5.12 * f;
   };
   addEventListener('scroll', onScroll, { passive: true });
   const P = [];

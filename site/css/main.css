@@ -461,3 +461,20 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 @media (max-width:899px){.world__media{display:none}.world{padding-block:var(--space-xl)}.photo--d{display:none}}
 @media (min-width:900px){.photo--m{display:none}}
 @media (max-width:899px){.wa-float{width:46px;height:46px;bottom:.85rem;left:.85rem}.wa-float svg{width:24px;height:24px}}
+
+/* ===== Steps slider (native scroll-snap) ===== */
+.stages.is-slides{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;background:#0d0c0b;outline:none}
+.stages.is-slides::-webkit-scrollbar{display:none}
+.stages.is-slides.is-drag{scroll-snap-type:none;cursor:grabbing}
+.stages.is-slides .stage{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;min-height:min(84svh,800px);height:auto}
+.stages.is-slides .stage__media{inset:0}
+.stages.is-slides .stage__media img{will-change:transform;transform:scale(1.12)}
+.stages.is-slides .stage__text{will-change:opacity,transform}
+.stages.is-slides:focus-visible{box-shadow:inset 0 0 0 2px var(--flame)}
+.stages__ui{margin-top:var(--space-m)}
+@media (min-width:900px){
+  .stages.is-slides .stage{align-items:center}
+  .stages.is-slides .stage__media{inset:0 auto 0 0;width:min(58%,80svh);overflow:hidden}
+  .stages.is-slides .stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to left,#0d0c0b 0%,#0d0c0b calc(100% - min(58%,80svh)),rgb(13 12 11/0) calc(100% - min(58%,80svh) + 18%))}
+  .stages.is-slides .stage__text{padding-block:0}
+}

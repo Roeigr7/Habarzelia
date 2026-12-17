@@ -136,14 +136,78 @@ function worldDrift() {
 
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
 function processStory() {
-  // plain on purpose: the plates sit one under the other and scroll like the rest of the page.
-  // No pinning, no snapping, no touch or wheel handling. Only the text fades in once.
+  // The four steps are a sideways slider on the browser's own scroll-snap: one swipe, one
+  // plate, with the browser's own momentum, so it cannot stick or jump. The page's vertical
+  // scroll is never touched. While a plate slides, its photo drifts against the motion and
+  // dims at the edge, and the text eases out, so the change reads as one camera move.
   const list = document.querySelector('.stages');
   if (!list) return;
-  list.classList.add('is-stack');
-  list.querySelectorAll('.stage').forEach((st) => {
-    gsap.from(st.querySelectorAll('.stage__text > *'), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.07, ease: 'power2.out', scrollTrigger: { trigger: st, start: 'top 70%', once: true } });
+  const slides = [...list.querySelectorAll('.stage')];
+  if (slides.length < 2) return;
+  list.classList.add('is-slides');
+  list.setAttribute('tabindex', '0');
+  list.setAttribute('aria-label', 'ארבעת שלבי העבודה, החליקו הצידה');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const arrow = '<svg viewBox="0 0 64 24" aria-hidden="true" focusable="false"><path d="M4 11.2h33.5l2.2-1.4h3.3l-2.6-6.3L61 12 40.4 20.5l2.6-6.3h-3.3l-2.2-1.4H4z"/><path d="M27 8.6h2.4v6.8H27zM31.4 8.6h2.4v6.8h-2.4z"/></svg>';
+  const ui = document.createElement('div');
+  ui.className = 'wrap carousel__ui stages__ui';
+  ui.innerHTML = `<button type="button" class="carousel__btn" data-dir="prev" aria-label="לשלב הקודם">${arrow}</button><div class="carousel__progress" aria-hidden="true"><span></span></div><button type="button" class="carousel__btn carousel__btn--next" data-dir="next" aria-label="לשלב הבא">${arrow}</button>`;
+  list.after(ui);
+  const bar = ui.querySelector('.carousel__progress span');
+  const [prev, next] = ui.querySelectorAll('button');
+  const W = () => list.clientWidth;
+  const idx = () => Math.round(Math.abs(list.scrollLeft) / W());
+  let raf = 0;
+  const render = () => {
+    raf = 0;
+    const w = W(), x = Math.abs(list.scrollLeft), n = slides.length;
+    bar.style.transform = `scaleX(${Math.max(0.06, (x / w + 1) / n)})`;
+    prev.disabled = x < 4; next.disabled = x > w * (n - 1) - 4;
+    if (reduce) return;
+    slides.forEach((s, i) => {
+      const d = Math.max(-1, Math.min(1, i - x / w)); // 0 = centred, ±1 = one plate away
+      const img = s.querySelector('.stage__media img');
+      if (img) { img.style.transform = `translateX(${d * 22}%) scale(1.12)`; img.style.filter = `brightness(${1 - Math.abs(d) * 0.55})`; }
+      const t = s.querySelector('.stage__text');
+      if (t) { t.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 1.6)); t.style.transform = `translateX(${d * 8}%)`; }
+    });
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
+  list.addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue, { passive: true });
+  // RTL: the next plate lies to the left, scrollLeft runs negative
+  const goTo = (i) => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    list.scrollTo({ left: -i * W(), behavior: reduce ? 'auto' : 'smooth' });
+  };
+  prev.addEventListener('click', () => goTo(idx() - 1));
+  next.addEventListener('click', () => goTo(idx() + 1));
+  list.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(idx() + 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(idx() - 1); }
   });
+  // mouse drag on desktop (touch already swipes natively)
+  let down = false, sx = 0, sl = 0, moved = false;
+  list.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = true; moved = false; sx = e.clientX; sl = list.scrollLeft;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 5) { moved = true; list.classList.add('is-drag'); }
+    if (moved) list.scrollLeft = sl - dx;
+  });
+  addEventListener('pointerup', (e) => {
+    if (!down) return;
+    down = false;
+    if (!moved) return;
+    list.classList.remove('is-drag');
+    const dx = e.clientX - sx, from = Math.round(Math.abs(sl) / W());
+    goTo(Math.abs(dx) > 40 ? from + (dx > 0 ? 1 : -1) : from);
+  });
+  list.addEventListener('dragstart', (e) => e.preventDefault());
+  render();
 }
 
 

@@ -154,7 +154,7 @@ html.intro-play body{overflow:hidden}
 .hero__inner{display:grid;gap:1.5rem 3rem;align-items:end}
 @media (min-width:1000px){.hero{align-items:center}.hero__inner{justify-items:start}.hero__inner>*{width:min(100%,31rem)}}
 .hero__title{margin:0;font-size:var(--s4);line-height:.9;white-space:nowrap}
-.hero__title .line{display:inline-block;white-space:nowrap}
+.hero__title .line{display:block;white-space:nowrap}
 @media (min-width:1000px){.hero__inner>.hero__title{width:auto}}
 .hero-wait .hero__title{opacity:0!important}
 .hero__title .ch{display:inline-block;will-change:transform}

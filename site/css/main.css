@@ -256,6 +256,7 @@ html.intro-play body{overflow:hidden}
 .stages.is-stack{display:block;position:relative;height:100svh;overflow:hidden;gap:0;background:#0d0c0b}
 .stages.is-stack .stage{position:absolute;inset:0;min-height:0;will-change:transform}
 .stages.is-stack .stage__media{inset:0;will-change:transform}
+.stage__heat{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(80% 70% at 50% 85%,rgb(255 120 30/.75),rgb(200 60 10/.45) 55%,rgb(120 30 5/.2));mix-blend-mode:screen}
 /* wide screens: the photo keeps its own 4:5 frame (no crop-zoom), the text sits beside it */
 @media (min-width:900px){
   .stages.is-stack .stage{align-items:center}

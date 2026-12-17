@@ -149,23 +149,28 @@ function processStory() {
   const parts = stages.map((st) => ({ st, img: st.querySelector('.stage__media img'), text: st.querySelectorAll('.stage__text > *') }));
   parts.forEach((p, i) => gsap.set(p.st, { autoAlpha: i ? 0 : 1, zIndex: i ? 1 : 2 }));
   // the pinned block is exactly the visible screen (svh/lvh differ on phones as the bar moves)
-  const fit = () => { list.style.height = `${innerHeight}px`; };
+  // pinned just under the fixed header, so the whole photo is in view
+  const hdr = () => (document.querySelector('.site-header')?.offsetHeight || 0);
+  const fit = () => { list.style.height = `${innerHeight - hdr()}px`; };
   fit();
   ScrollTrigger.addEventListener('refreshInit', fit);
-  const HOT = 'brightness(1.7) sepia(.85) saturate(2.6) hue-rotate(-12deg)';
+  // a warm glow layer per stage: the incoming photo arrives hot and cools (opacity only, no filters)
+  parts.forEach((p) => { const g = document.createElement('span'); g.className = 'stage__heat'; g.setAttribute('aria-hidden', 'true'); p.st.querySelector('.stage__media').append(g); p.heat = g; });
   let cur = 0, tl = null, trig = null;
   const show = (i) => {
     if (i === cur) return;
     if (tl) tl.progress(1).kill();
+    const dir = i > cur ? 1 : -1;
     const a = parts[cur], b = parts[i];
     cur = i;
-    parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1, autoAlpha: p === b || p === a ? 1 : 0, clipPath: 'none', y: 0 }));
-    tl = gsap.timeline({ onComplete: () => { gsap.set(a.st, { autoAlpha: 0 }); gsap.set([a.img, b.img], { clearProps: 'filter' }); } });
-    tl.fromTo(b.st, { clipPath: 'inset(50% 0% 50% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.inOut' }, 0)
-      .to(b.st, { keyframes: [{ y: 7, duration: 0.06 }, { y: -3, duration: 0.07 }, { y: 0, duration: 0.12 }] }, 0.5)
-      .fromTo(b.img, { filter: HOT, scale: 1.06 }, { filter: 'brightness(1) sepia(0) saturate(1) hue-rotate(0deg)', scale: 1, duration: 1.1, ease: 'power2.out' }, 0)
-      .to(a.img, { filter: 'brightness(.35)', duration: 0.5, ease: 'power1.in' }, 0)
-      .fromTo(b.text, { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out' }, 0.3);
+    parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1, autoAlpha: p === b || p === a ? 1 : 0, yPercent: 0 }));
+    // like a bar drawn out of the fire: the next stage rises in, glowing, and settles as it cools
+    tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => gsap.set(a.st, { autoAlpha: 0 }) });
+    tl.fromTo(b.st, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.7, ease: 'power3.inOut' }, 0)
+      .fromTo(b.img, { yPercent: -30 * dir, scale: 1.08 }, { yPercent: 0, scale: 1, duration: 0.9 }, 0)
+      .to(a.st, { yPercent: -35 * dir, duration: 0.7, ease: 'power3.inOut' }, 0)
+      .fromTo(b.heat, { opacity: 0.85 }, { opacity: 0, duration: 1.2, ease: 'power2.out' }, 0.15)
+      .fromTo(b.text, { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.06 }, 0.4);
   };
   // each stage has an exact scroll position; after every change the page is held for a beat
   // (this also kills a phone's fling) and then set exactly on that stage, so it never overshoots
@@ -173,16 +178,19 @@ function processStory() {
   let hold = 0;
   const settle = (i) => {
     clearTimeout(hold);
+    // touch screens: freezing overflow kills the fling (phones have no scrollbar to jump);
+    // mouse/trackpad: Lenis is paused instead, so the scrollbar never disappears
     const html = document.documentElement;
-    html.style.overflow = 'hidden';
+    const touch = matchMedia('(pointer: coarse)').matches;
+    if (touch) html.style.overflow = 'hidden';
     if (lenis) lenis.stop();
     hold = setTimeout(() => {
-      html.style.overflow = '';
+      if (touch) html.style.overflow = '';
       if (lenis) { lenis.start(); lenis.scrollTo(posOf(i), { immediate: true, force: true }); } else scrollTo(0, posOf(i));
     }, 560);
   };
   trig = ScrollTrigger.create({
-    trigger: list, start: 'top top', end: () => `+=${(n - 1) * innerHeight * 0.6}`,
+    trigger: list, start: () => `top ${hdr()}`, end: () => `+=${(n - 1) * innerHeight * 0.6}`,
     pin: true, anticipatePin: 1, invalidateOnRefresh: true,
     onEnter: () => settle(0),
     onEnterBack: () => settle(n - 1),

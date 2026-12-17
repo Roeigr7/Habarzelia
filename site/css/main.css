@@ -320,7 +320,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .vdialog video{width:100%;height:auto;max-height:86vh;background:#000}
 
 /* Horizontal works */
-.works{position:relative;padding-block:var(--space-xl)}
+.works{position:relative;padding-block:var(--space-xl);background:#17181a}
 .works__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--space-s);margin-bottom:var(--space-l)}
 .works__head h2{margin:0}
 
@@ -506,7 +506,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
   .stages .stage__text{padding-block:0}
 }
 /* ===== Contact: darker forge floor, fields like iron bars that heat up on focus ===== */
-.contact{background:radial-gradient(90% 45% at 50% 112%,rgb(255 90 31/.12),transparent 70%),#18191b;border-top:1px solid #2a2d30}
+.contact{background:radial-gradient(90% 45% at 50% 112%,rgb(255 90 31/.12),transparent 70%),#121314;border-top:1px solid #2a2d30}
 .contact .form{background:transparent;border:0;padding:0;gap:1.35rem}
 .contact .field label{color:var(--ash);font-weight:700;letter-spacing:.01em}
 .contact .field input,.contact .field select,.contact .field textarea{background:#151413;border:0;border-bottom:2px solid #3a3631;border-radius:0;transition:border-color .25s,background-color .25s}

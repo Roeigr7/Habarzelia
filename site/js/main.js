@@ -1,6 +1,10 @@
 import { createSparks } from './sparks.js';
+import { buildBars } from './forge-bars.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- forged bars above the headings (static geometry; scroll.js heats them) ---------- */
+buildBars();
 
 /* ---------- header, nav ---------- */
 const header = document.querySelector('.site-header');

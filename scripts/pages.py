@@ -42,11 +42,11 @@ def page(path, title, desc, h1, eyebrow, lead, hero_img, hero_alt, body, crumb, 
     os.makedirs(os.path.dirname(out),exist_ok=True)
     # a forged bar (each with its own end shape) sits right above every section heading
     import re as _re
-    _shapes=['flower','heart','spiral','scroll','ring','leaf','wave']
+    _shapes=['scroll','leaf','twist','sscroll','snail','penny']
     _n=[len(path)]
     def _rep(m):
         _n[0]+=1
-        return f'{m.group(1)}<!-- include:fh-{_shapes[_n[0]%7]} -->\n{m.group(1)}<h2 '
+        return f'{m.group(1)}<!-- include:fh-{_shapes[_n[0]%6]} -->\n{m.group(1)}<h2 '
     html=_re.sub(r'(?m)^( +)<h2 (?=id=)',_rep,html)
     html=_re.sub(r'<h2 (id="[^"]+")>',r'<h2 \1 class="heat">',html)
     open(out,'w').write(html)

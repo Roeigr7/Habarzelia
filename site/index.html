@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://habarzelia.com/">
 <link rel="preload" as="image" type="image/avif" imagesrcset="/img/hero-forge-480.avif 480w, /img/hero-forge-960.avif 960w, /img/hero-forge-1600.avif 1600w, /img/hero-forge-2400.avif 2400w" imagesizes="(min-width:1000px) 115vw, 300vw" fetchpriority="high">
 <script>
-(function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');var a=innerWidth/innerHeight<.8?'m':innerWidth>1100?'1672':'960';window.__anvil='/img/intro-anvil-'+a+'.webp';['/img/intro-anvil-'+a+'.webp','/img/intro-hammer.webp'].forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;document.head.appendChild(l)});window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
+(function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
 </script>
 <script type="application/ld+json">
 {
@@ -26,21 +26,14 @@
 </head>
 <body>
 
-<div class="intro" data-intro>
-  <div class="intro__half intro__half--top" aria-hidden="true"><canvas class="intro__anvil"></canvas></div>
-  <div class="intro__half intro__half--bottom" aria-hidden="true"><canvas class="intro__anvil"></canvas></div>
-  <div class="intro__glow" aria-hidden="true"></div>
-  <div class="intro__flash" aria-hidden="true"></div>
-  <div class="intro__seam" aria-hidden="true"></div>
-  <canvas class="intro__sparks" aria-hidden="true"></canvas>
-  <div class="intro__stage" aria-hidden="true">
-    <svg class="intro__logo" viewBox="396 576 1995 1501">
-      <path class="intro__cold" fill="#ffb000" fill-rule="evenodd" d="%LOGO_PATH%"/>
-      <path class="intro__hot" fill="#fff3cf" fill-rule="evenodd" d="%LOGO_PATH%"/>
-    </svg>
-    <canvas class="intro__hammer"></canvas>
+<div class="intro" data-intro role="dialog" aria-label="סרטון פתיחה">
+  <video class="intro__video" muted playsinline preload="none" aria-hidden="true"></video>
+  <div class="intro__shade" aria-hidden="true"></div>
+  <div class="intro__bar" aria-hidden="true"><span></span></div>
+  <div class="intro__controls">
+    <button class="intro__sound" type="button" aria-pressed="false">הפעלת סאונד</button>
+    <button class="intro__skip" type="button">דלגו לאתר</button>
   </div>
-  <button class="intro__skip" type="button">דלגו</button>
 </div>
 
 <!-- include:header -->
@@ -50,6 +43,7 @@
     <div class="hero__media">
       <pic name="hero-forge" alt="הנפח אמנון גרינשפן מחשל סלסול ברזל לוהט על הסדן" sizes="(min-width:1000px) 115vw, 300vw" eager>
     </div>
+    <div class="hero__heat" aria-hidden="true"></div>
     <div class="wrap hero__inner">
       <h1 id="hero-title" class="hero__title"><span class="line">בית ספר</span> <span class="line">לנפחות</span></h1>
       <div class="hero__side">
@@ -65,7 +59,7 @@
   <section class="section" id="services" aria-labelledby="services-title">
     <div class="wrap">
       <div class="section-head">
-        <!-- include:fh-flower -->
+        <!-- include:fh-scroll -->
         <h2 id="services-title" class="heat">בואו להרגיש את החומר בידיים</h2>
         <p class="lead">אם אתם אוהבים את תהליך היצירה והאומנות, רוצים לקחת חלק במסורת עתיקת יומין, להרגיש את החומר בידיים ולתת לו חיים, אנחנו מזמינים אתכם להגיע אלינו לסדנת הנפחות, "הברזליה" שבקיבוץ רוחמה.</p>
       </div>
@@ -100,23 +94,24 @@
   </section>
 
   <section class="process" data-process aria-labelledby="process-title">
-    <div class="wrap process__inner">
-      <div>
-        <!-- include:fh-spiral -->
+    <div class="process__stage">
+      <div class="process__frames" aria-hidden="true">
+        <div class="process__frame" data-frame="1"><pic name="step-1" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
+        <div class="process__frame" data-frame="2"><pic name="step-2" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
+        <div class="process__frame" data-frame="3"><pic name="step-3" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
+        <div class="process__frame" data-frame="4"><pic name="step-4" alt="" sizes="(max-aspect-ratio:4/5) 85vh, 100vw"></div>
+      </div>
+      <div class="process__shade" aria-hidden="true"></div>
+      <div class="wrap process__text">
+        <!-- include:fh-twist -->
         <h2 id="process-title" class="heat">מהאש אל הסדן</h2>
         <ol class="process__steps">
-          <li class="is-active"><h3>חימום</h3><p>הברזל נכנס למפוחת הפחמים עד שהוא מאדים, מצהיב ומתרכך.</p></li>
-          <li><h3>חישול</h3><p>פטיש וסדן. כל מכה מזיזה את החומר, והקצב הוא חצי מהעבודה.</p></li>
-          <li><h3>עיצוב</h3><p>על קרן הסדן מסלסלים, מכופפים ומפצלים. כך מפיחים חיים בחומר.</p></li>
-          <li><h3>קירור</h3><p>טבילה במים, ענן אדים, והצורה מתקבעת.</p></li>
+          <li class="is-active"><h3><span class="process__n">01</span>חימום</h3><p>הברזל נכנס למפוחת הפחמים עד שהוא מאדים, מצהיב ומתרכך.</p></li>
+          <li><h3><span class="process__n">02</span>חישול</h3><p>פטיש וסדן. כל מכה מזיזה את החומר, והקצב הוא חצי מהעבודה.</p></li>
+          <li><h3><span class="process__n">03</span>עיצוב</h3><p>על קרן הסדן מסלסלים, מכופפים ומפצלים. כך מפיחים חיים בחומר.</p></li>
+          <li><h3><span class="process__n">04</span>קירור</h3><p>טבילה במים, ענן אדים, והצורה מתקבעת.</p></li>
         </ol>
-      </div>
-      <div class="process__visual" aria-hidden="true">
-        <div class="process__frame" data-frame="1"><pic name="step-1" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
-        <div class="process__frame" data-frame="2"><pic name="step-2" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
-        <div class="process__frame" data-frame="3"><pic name="step-3" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
-        <div class="process__frame" data-frame="4"><pic name="step-4" alt="" sizes="(min-width:900px) 460px, 92vw"></div>
-        <span class="process__seam"></span>
+        <div class="process__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
     </div>
   </section>
@@ -125,7 +120,7 @@
     <div class="wrap split split--wide-media">
       <figure class="photo"><pic name="hammer-hot-iron" alt="פטיש נפחים מעל ברזל לוהט על הסדן" sizes="(min-width:900px) 55vw, 100vw"></figure>
       <div>
-        <!-- include:fh-heart -->
+        <!-- include:fh-leaf -->
         <h2 id="world-title" class="heat">עולם הנפחות</h2>
         <p>נפחות היא אחד מתחומי היצירה העתיקים ביותר. ראשיתה מוערכת בכ-1500 שנה לפני הספירה, במזרח התיכון, עם התפתחות תקופת הברזל.</p>
         <p>הנפח המודרני הקלאסי מחשל ברזל קשה לרך יותר על ידי חימומו במפוחת פחמים, ומעצב אותו בכלים בסיסיים ביותר: פטיש, סדן וכלי עזר שונים. כך הוא מפיח חיים בחומר.</p>
@@ -153,7 +148,7 @@
   <section class="section" aria-labelledby="about-title">
     <div class="wrap split">
       <div>
-        <!-- include:fh-scroll -->
+        <!-- include:fh-sscroll -->
         <h2 id="about-title" class="heat">על המקום ועליי</h2>
         <p>סדנת הנפחות "הברזליה" ממוקמת בקיבוץ רוחמה שבצפון הנגב, במבנה אותנטי עם היסטוריה ייחודית. הנפחייה מנוהלת על ידי אמנון גרינשפן, נפח אומן, בעל ניסיון של למעלה מ-20 שנה בנפחות המסורתית והמודרנית.</p>
         <p>המפגש הראשון שלו עם חישול בברזל היה בנפחייה קטנה באוסטרליה בשנת 2000. מאז השתתף בתחרויות בינלאומיות בבריטניה ובאיטליה, ואחת מעבודותיו נבחרה לתצוגה במוזיאון המקומי באיטליה.</p>
@@ -165,7 +160,7 @@
 
   <section class="works" aria-labelledby="works-title">
     <div class="works__head wrap">
-      <!-- include:fh-ring -->
+      <!-- include:fh-snail -->
       <h2 id="works-title" class="heat">עבודות שלי</h2>
       <a class="link link--arrow" href="/gallery/">למעבר לגלריית העבודות<!-- include:icon-arrow --></a>
     </div>
@@ -189,7 +184,7 @@
   <section class="section section--iron" aria-labelledby="faq-title">
     <div class="wrap">
       <div class="section-head">
-        <!-- include:fh-leaf -->
+        <!-- include:fh-penny -->
         <h2 id="faq-title" class="heat">לפני שמגיעים</h2>
       </div>
       <div class="faq">

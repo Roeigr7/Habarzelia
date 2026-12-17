@@ -3,7 +3,7 @@
 export function startEmbers(canvas) {
   const ctx = canvas.getContext('2d');
   let w, h, dpr, raf = 0, running = false;
-  const N = innerWidth < 700 ? 10 : 18;
+  const N = innerWidth < 700 ? 16 : 30;
   const pts = [];
 
   function resize() {
@@ -14,12 +14,12 @@ export function startEmbers(canvas) {
   }
   const spawn = (p, initial) => {
     // biased to the smith's side of the photo (left), rising slowly and dimming fast
-    p.x = w * (0.05 + Math.pow(Math.random(), 1.6) * 0.6);
+    p.x = innerWidth < 1000 ? w * (0.15 + Math.random() * 0.7) : w * (0.95 - Math.pow(Math.random(), 1.4) * 0.5);
     p.y = initial ? h * (0.45 + Math.random() * 0.55) : h + 6;
     p.r = 0.5 + Math.random() * 0.9;
     p.vy = 0.18 + Math.random() * 0.4;
     p.sway = Math.random() * Math.PI * 2;
-    p.life = 0.25 + Math.random() * 0.35;
+    p.life = 0.3 + Math.random() * 0.45;
     p.fl = Math.random() * 6;
     return p;
   };

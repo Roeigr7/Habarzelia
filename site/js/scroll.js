@@ -1,4 +1,5 @@
 // Scroll-driven forging. Lenis smooth scroll + GSAP ScrollTrigger.
+import { buildBar } from './forge-bars.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -8,7 +9,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const STOPS = [
   [0, [59, 54, 50]],
   [0.35, [122, 42, 16]],
@@ -46,21 +46,24 @@ function heroTitle() {
   gsap.set(lines, { clipPath: 'inset(-40% -8% -6% -8%)' });
   const tl = gsap.timeline({ onComplete: () => gsap.set(lines, { clearProps: 'clipPath' }) });
   tl.call(() => document.documentElement.classList.remove('hero-wait'), null, 0);
+  const all = [...h.querySelectorAll('.ch')];
+  // the finished title holds a gradient across the letters, white-gold to ember
+  const tone = (k) => gsap.utils.interpolate(['#ffd8a0', '#ffb04a', '#ff8a2a', '#ff5a1f'], k);
   lines.forEach((line, i) => {
     const chars = line.querySelectorAll('.ch');
     tl.fromTo(chars,
-      { yPercent: 118, rotate: 6, opacity: 1, color: '#ffc46b' },
-      { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, i * 0.16)
-      .to(chars, { color: '#ece7db', duration: 1.6, ease: 'power2.inOut', stagger: 0.035 }, i * 0.16 + 0.5);
+      { yPercent: 118, rotate: 6, opacity: 1, color: '#ece7db' },
+      { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, i * 0.16);
+  });
+  // a wave of heat runs through the letters in reading order (right → left)
+  all.forEach((c, k) => {
+    const at = 0.75 + k * 0.06;
+    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: tone(k / Math.max(1, all.length - 1)), duration: 0.7 }], ease: 'power2.out' }, at);
   });
   return split;
 }
 
-/* ---- headings start chalk-white and fill with forge colour as you scroll; they never cool back ---- */
-const heatTo = (el, v) => {
-  const cur = +el.style.getPropertyValue('--heat') || 0;
-  if (v > cur) el.style.setProperty('--heat', v.toFixed(3));
-};
+/* ---- headings fill from chalk-white to forge colour with the scroll, and empty again going up ---- */
 function heatHeadings() {
   document.querySelectorAll('.heat').forEach((el) => {
     if (el.dataset.forged) return; // driven by the bar above it
@@ -69,143 +72,99 @@ function heatHeadings() {
       gsap.to(el, { '--heat': 1, duration: 1.6, ease: 'power2.inOut', delay: 0.5 });
       return;
     }
-    ScrollTrigger.create({ trigger: el, start: 'top 92%', end: 'top 45%', onUpdate: (st) => heatTo(el, st.progress) });
+    ScrollTrigger.create({ trigger: el, start: 'top 92%', end: 'top 45%', scrub: 0.5, onUpdate: (st) => el.style.setProperty('--heat', st.progress.toFixed(3)) });
   });
 }
 
-/* ---- forged bars: drawn hot along the scroll, the heading below fills with it ---- */
-let gid = 0;
-const BAR_H = 120;
+/* ---- forged bars: heated along the scroll, the heading below takes the heat with it ---- */
 function dividers() {
-  const NS = 'http://www.w3.org/2000/svg';
   document.querySelectorAll('[data-forge]').forEach((svg) => {
-    const cold = svg.querySelector('.bar-cold');
-    const hot = svg.querySelector('.bar-hot');
-    const d0 = hot.getAttribute('d');
-    const head = svg.parentElement.querySelector(':scope > h2.heat') || svg.nextElementSibling;
-    const h2 = head && head.matches('h2.heat') ? head : null;
+    let bar = svg.__bar || buildBar(svg);
+    const next = svg.nextElementSibling;
+    const h2 = next && next.matches('h2.heat') ? next : null;
     if (h2) { h2.dataset.forged = '1'; h2.style.setProperty('--heat', 0); }
-
-    const id = `hg${gid++}`;
-    const grad = document.createElementNS(NS, 'linearGradient');
-    grad.id = id;
-    grad.setAttribute('gradientUnits', 'userSpaceOnUse');
-    grad.setAttribute('y1', 0); grad.setAttribute('y2', 0);
-    // white-hot at the tip, settling into a forge orange that stays
-    [[0, '#fff6dc'], [0.03, '#ffd27a'], [0.1, '#ff9d2e'], [0.3, '#ff5a1f'], [1, '#c2401a']].forEach(([o, c]) => {
-      const st = document.createElementNS(NS, 'stop');
-      st.setAttribute('offset', o); st.setAttribute('stop-color', c);
-      grad.append(st);
-    });
-    svg.querySelector('defs').append(grad);
-    hot.setAttribute('stroke', `url(#${id})`);
-    hot.style.filter = 'drop-shadow(0 0 4px rgba(255,120,40,.55))';
-    const tip = document.createElementNS(NS, 'circle');
-    tip.setAttribute('r', 7);
-    tip.setAttribute('fill', '#fff6dc');
-    tip.style.filter = 'drop-shadow(0 0 6px #ffb000) drop-shadow(0 0 14px #ff5a1f)';
-    svg.append(tip);
-
-    // the straight run stretches to the column width; the forged end keeps its shape
-    let L = 0, W = 1200;
-    const fit = () => {
-      const r = svg.getBoundingClientRect();
-      W = r.height ? Math.max(420, Math.round((r.width / r.height) * BAR_H)) : 1200;
-      svg.setAttribute('viewBox', `0 0 ${W} ${BAR_H}`);
-      const d = d0.replace(/^M1190 60/, `M${W - 10} 60`);
-      cold.setAttribute('d', d); hot.setAttribute('d', d);
-      L = hot.getTotalLength();
-      hot.style.strokeDasharray = `${L} ${L}`;
-      render(best, true);
-    };
-    let best = 0, last = 0;
-    function render(pr, force) {
-      if (!force && pr <= best) return;
-      best = pr;
+    let cur = 0, last = 0, w = svg.clientWidth;
+    const render = (pr) => {
+      cur = pr;
+      const { L, reveal, heat, core, halo, W } = bar;
       const at = Math.max(0.001, pr * L);
-      hot.style.strokeDashoffset = L - at;
-      const pt = hot.getPointAtLength(at);
-      // the bar runs right → left, so the heat trails to the right of the tip
-      grad.setAttribute('x1', pt.x); grad.setAttribute('x2', pt.x + W * 0.9);
-      tip.setAttribute('cx', pt.x); tip.setAttribute('cy', pt.y);
-      tip.style.opacity = pr <= 0.001 || pr >= 0.999 ? 0 : 1;
-      if (!force && pr - last > 0.01 && pr < 0.999) spark(svg, pt.x, pt.y);
+      reveal.style.strokeDashoffset = L - at;
+      const pt = reveal.getPointAtLength(at);
+      // white heat at the tip, cooling to forge orange behind it (the bar runs right → left)
+      heat.setAttribute('x1', pt.x); heat.setAttribute('x2', pt.x + W * 0.9);
+      const live = pr > 0.004 && pr < 0.996 ? 1 : 0;
+      core.setAttribute('cx', pt.x); core.setAttribute('cy', pt.y); core.setAttribute('opacity', live);
+      halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y); halo.setAttribute('opacity', live * 0.85);
+      if (live && pr - last > 0.006) {
+        spark(svg, pt.x, pt.y);
+        if (Math.random() > 0.5) spark(svg, pt.x, pt.y, true);
+      }
       last = pr;
-      if (h2) h2.style.setProperty('--heat', Math.min(1, pr * 1.05).toFixed(3));
-    }
-    fit();
-    ScrollTrigger.addEventListener('refreshInit', fit);
+      if (h2) h2.style.setProperty('--heat', Math.min(1, pr).toFixed(3));
+    };
+    render(0);
+    ScrollTrigger.addEventListener('refreshInit', () => {
+      if (svg.clientWidth === w) return;
+      w = svg.clientWidth;
+      bar = buildBar(svg);
+      render(cur);
+    });
     ScrollTrigger.create({ trigger: svg, start: 'top 92%', end: 'top 38%', scrub: 0.6, onUpdate: (st) => render(st.progress) });
   });
 }
-function spark(svg, x, y) {
+function spark(svg, x, y, ember) {
   const NS = 'http://www.w3.org/2000/svg';
   const c = document.createElementNS(NS, 'circle');
-  c.setAttribute('r', 1.6 + Math.random() * 1.6);
+  c.setAttribute('r', ember ? 1.2 + Math.random() : 1.6 + Math.random() * 1.8);
   c.setAttribute('fill', Math.random() > 0.5 ? '#ffd27a' : '#ff8a2a');
   c.setAttribute('cx', x); c.setAttribute('cy', y);
   svg.append(c);
+  const to = ember
+    ? { cx: x + (Math.random() - 0.5) * 30, cy: y - 30 - Math.random() * 50 }
+    : { cx: x + (Math.random() - 0.25) * 80, cy: y + 18 + Math.random() * 46 };
   gsap.to(c, {
-    attr: { cx: x + (Math.random() - 0.3) * 60, cy: y + 20 + Math.random() * 40 },
-    opacity: 0, duration: 0.6 + Math.random() * 0.5, ease: 'power1.in', onComplete: () => c.remove(),
+    attr: to, opacity: 0, duration: ember ? 1 + Math.random() * 0.6 : 0.5 + Math.random() * 0.5,
+    ease: ember ? 'power1.out' : 'power1.in', onComplete: () => c.remove(),
   });
 }
 
-/* ---- pinned forging process ---- */
+/* ---- pinned forging process: full-bleed stages wipe up with parallax, the text travels with them ---- */
 function processStory() {
   const sec = document.querySelector('[data-process]');
   if (!sec) return;
+  const stage = sec.querySelector('.process__stage');
   const frames = [...sec.querySelectorAll('.process__frame')];
   const imgs = frames.map((f) => f.querySelector('img'));
-  const seam = sec.querySelector('.process__seam');
   const steps = [...sec.querySelectorAll('.process__steps li')];
+  const ticks = [...sec.querySelectorAll('.process__ticks i')];
+  const n = frames.length;
+  // the later stages sit under a clip, so fetch them now instead of when they'd be "visible"
+  imgs.forEach((img) => { img.loading = 'eager'; img.decoding = 'async'; });
 
-  let lastStep = -1;
-  function render(p) {
+  gsap.set(imgs, { scale: 1.08 });
+  gsap.set(imgs.slice(1), { yPercent: 18 });
+  gsap.set(steps.slice(1), { autoAlpha: 0, yPercent: 60 });
 
-    // each next photo wipes up from the bottom like rising heat, with a glowing seam on the edge
-    let seamY = null;
-    for (let k = 1; k < frames.length; k++) {
-      const r = clamp01((p - (k * 0.25 - 0.07)) / 0.14);
-      const e = r * r * (3 - 2 * r);
-      frames[k].style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`;
-      imgs[k].style.transform = `scale(${(1.12 - 0.12 * e).toFixed(4)})`;
-      if (r > 0 && r < 1) seamY = (1 - e) * 100;
-    }
-    imgs[0].style.transform = `scale(${(1 + 0.06 * clamp01(p / 0.25)).toFixed(4)})`;
-    seam.style.top = seamY === null ? '100%' : `${seamY.toFixed(2)}%`;
-    seam.style.opacity = seamY === null ? 0 : 1;
-
-
-    const step = Math.min(3, Math.floor(p * 4 + 0.02));
-    if (step !== lastStep) {
-      steps.forEach((li, i) => li.classList.toggle('is-active', i === step));
-      lastStep = step;
-    }
+  const tl = gsap.timeline({ defaults: { ease: 'none' } });
+  // the first stage settles slowly while you read it
+  tl.to(ticks[0], { '--p': 1, duration: 1 }, 0);
+  tl.to(imgs[0], { scale: 1, duration: 1 }, 0);
+  for (let k = 1; k < n; k++) {
+    const t = k; // each stage owns one unit of the timeline
+    // next stage rises over the last; the old one sinks back a little and darkens
+    tl.fromTo(frames[k], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power2.inOut' }, t);
+    tl.to(imgs[k], { yPercent: 0, duration: 0.55, ease: 'power2.out' }, t);
+    tl.to(imgs[k], { scale: 1, duration: 1 }, t);
+    tl.fromTo(imgs[k - 1], { filter: 'brightness(1)' }, { yPercent: -10, filter: 'brightness(0.45)', duration: 0.55, ease: 'power2.inOut', immediateRender: false }, t);
+    // text: the old stage lifts away, the new one comes up from below
+    tl.to(steps[k - 1], { autoAlpha: 0, yPercent: -60, duration: 0.3, ease: 'power2.in' }, t);
+    tl.to(steps[k], { autoAlpha: 1, yPercent: 0, duration: 0.35, ease: 'power2.out' }, t + 0.25);
+    tl.to(ticks[k], { '--p': 1, duration: 1 }, t);
   }
-  render(0);
 
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 900px)', () => {
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top top',
-      end: '+=220%',
-      pin: true,
-      scrub: 0.8,
-      onUpdate: (st) => render(st.progress),
-    });
-  });
-  mm.add('(max-width: 899px)', () => {
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top top',
-      end: '+=260%',
-      pin: true,
-      pinSpacing: true,
-      scrub: 0.6,
-      onUpdate: (st) => render(st.progress),
-    });
+  ScrollTrigger.create({
+    trigger: sec, start: 'top top', end: `+=${n * 90}%`, pin: stage, scrub: 0.7, animation: tl,
+    onUpdate: (st) => steps.forEach((li, i) => li.classList.toggle('is-active', i === Math.min(n - 1, Math.floor(st.progress * n + 0.15)))),
   });
 }
 

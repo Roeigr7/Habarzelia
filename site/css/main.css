@@ -81,10 +81,10 @@ a,button{-webkit-tap-highlight-color:transparent}
 .btn--ghost::before{background:linear-gradient(90deg,#3a1a0c,var(--rust) 40%,#b4471b 100%);background-size:100% 100%}
 .btn--ghost:hover,.btn--ghost:focus-visible{color:var(--whitehot)}
 .btn--ghost svg{color:var(--flame)}
-.btn--wa{--glow:#3cc48f;background:#34c08a;color:#062619}
-.btn--wa::before{background:linear-gradient(90deg,#4fd8a2,#7be8bd);background-size:100% 100%}
-.btn--wa:hover,.btn--wa:focus-visible{color:#04180f}
-.btn--wa:focus-visible{box-shadow:inset 0 0 0 3px #062619}
+.btn--wa{--glow:#4fa88a;background:#2c6a56;color:#f3f7f4}
+.btn--wa::before{background:linear-gradient(90deg,#1f4d3f,#2f7560 60%,#3a8670);background-size:100% 100%}
+.btn--wa:hover,.btn--wa:focus-visible{color:#fff}
+.btn--wa:focus-visible{box-shadow:inset 0 0 0 3px #f3f7f4}
 @media (prefers-reduced-motion:reduce){.btn::before,.btn::after,.btn svg{transition:none;animation:none}}
 .btn-row{display:flex;flex-wrap:wrap;gap:.75rem}
 
@@ -399,9 +399,9 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .site-footer a:hover{color:var(--flame)}
 .footer-bottom{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--plate-3);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:var(--s-2)}
 
-.wa-float{position:fixed;bottom:1rem;left:1rem;z-index:90;width:58px;height:58px;border-radius:50%;background:#34c08a;color:#062619;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
+.wa-float{position:fixed;bottom:1rem;left:1rem;z-index:90;width:58px;height:58px;border-radius:50%;background:#2c6a56;color:#f3f7f4;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
 .wa-float svg{width:30px;height:30px}
-.wa-float:hover,.wa-float:focus-visible{color:#04180f;background:#4fd8a2}
+.wa-float:hover,.wa-float:focus-visible{color:#fff;background:#367f68}
 .spark-layer{position:fixed;inset:0;pointer-events:none;z-index:250;width:100%;height:100%}
 
 /* Hold above-the-fold text until fonts are ready (prevents CLS) */

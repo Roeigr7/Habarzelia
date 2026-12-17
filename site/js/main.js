@@ -5,8 +5,13 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- forged bars above the headings (static geometry; scroll.js heats them) ---------- */
 const pause = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
+// after load and an idle moment: measure every bar in one layout pass, then build them in small chunks
 window.__barsReady = (async () => {
-  for (const svg of document.querySelectorAll('[data-forge]')) { await pause(); buildBar(svg); }
+  if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
+  await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 300)));
+  const svgs = [...document.querySelectorAll('[data-forge]')];
+  const rects = svgs.map((s) => s.getBoundingClientRect());
+  for (let i = 0; i < svgs.length; i++) { await pause(); buildBar(svgs[i], rects[i]); }
 })();
 
 /* ---------- header, nav ---------- */

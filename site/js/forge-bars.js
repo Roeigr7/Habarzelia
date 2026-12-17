@@ -69,10 +69,10 @@ const el = (tag, attrs, parent) => {
 };
 
 // builds (or rebuilds for a new width) one bar; returns the parts the scroll animation drives
-export function buildBar(svg) {
+export function buildBar(svg, rect) {
   const raw = ALIAS[svg.dataset.forge] || svg.dataset.forge;
   const kind = raw in TERMINALS ? raw : 'curl';
-  const r = svg.getBoundingClientRect();
+  const r = rect || svg.getBoundingClientRect();
   const W = r.height ? Math.max(460, Math.round((r.width / r.height) * BAR_H)) : 1200;
   svg.setAttribute('viewBox', `0 0 ${W} ${BAR_H}`);
   svg.textContent = '';

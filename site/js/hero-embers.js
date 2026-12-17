@@ -35,17 +35,17 @@ export function startHeroEmbers(hero) {
     const spark = burst || Math.random() < 0.3;
     // most stay in the lower part of the frame; about one in seven rides the heat to the top
     const tall = Math.random() < 0.14;
-    const x = W * (0.05 + Math.random() * 0.9);
+    const x = W * (-0.05 + Math.random() * 1.1);
     const side = x < W / 2 ? -1 : 1;
     const reach = tall ? 0.75 + Math.random() * 0.3 : 0.18 + Math.random() * 0.24; // share of H
-    const max = spark ? (tall ? 2.6 : 1.7) + Math.random() * 0.9 : (tall ? 6.5 : 3.6) + Math.random() * 2.2;
+    const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     P.push({
       x, y: H + 6,
-      vx: side * (spark ? 40 + Math.random() * 90 : 6 + Math.random() * 26) * (Math.random() < 0.25 ? -1 : 1),
+      vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (Math.random() < 0.25 ? -1 : 1),
       vy: -(reach * H) / (max * 0.78),
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
       life: 0, max,
-      ph: Math.random() * 6.28, wob: 8 + Math.random() * 22, spark,
+      ph: Math.random() * 6.28, wob: 10 + Math.random() * 26, spark,
     });
   };
 
@@ -55,7 +55,7 @@ export function startHeroEmbers(hero) {
     const dt = Math.min(0.05, (t - (last || t)) / 1000);
     last = t;
     acc += dt;
-    while (acc > 0.045 && P.length < MAX) { acc -= 0.045; spawn(false); }
+    while (acc > 0.065 && P.length < MAX) { acc -= 0.065; spawn(false); }
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     for (let i = P.length - 1; i >= 0; i--) {
@@ -65,7 +65,7 @@ export function startHeroEmbers(hero) {
       if (u >= 1 || p.y < -10) { P.splice(i, 1); continue; }
       // rising air: slows a little, wanders side to side, spreads outward
       p.vy *= 1 - 0.35 * dt;
-      p.vx += Math.sin(p.ph + p.life * 2.2) * p.wob * dt;
+      p.vx += Math.sin(p.ph + p.life * 1.5) * p.wob * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const [r, g, b] = heat(u * 1.1);
       const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85);
@@ -73,9 +73,9 @@ export function startHeroEmbers(hero) {
       // drawn as a small tongue of flame along its path, flickering, never a round dot
       const sp = Math.hypot(p.vx, p.vy) || 1;
       const ux = p.vx / sp, uy = p.vy / sp;
-      const len = p.spark ? 5 + sp * 0.03 : p.r * (4 + 2 * Math.sin(p.life * 13 + p.ph));
+      const len = p.spark ? 5 + sp * 0.03 : p.r * (4 + 2 * Math.sin(p.life * 8 + p.ph));
       const w = p.spark ? p.r * 0.7 : p.r * (1 - u * 0.45);
-      const fl = 0.75 + 0.25 * Math.sin(p.life * 17 + p.ph * 3);
+      const fl = 0.75 + 0.25 * Math.sin(p.life * 10 + p.ph * 3);
       ctx.globalAlpha = fl;
       ctx.beginPath();
       ctx.moveTo(p.x + ux * w, p.y + uy * w);
@@ -92,7 +92,7 @@ export function startHeroEmbers(hero) {
     if (v) { last = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
   };
   // every few seconds a burst, like a blow on the anvil
-  setInterval(() => { if (on) for (let i = 0; i < (small ? 7 : 14); i++) spawn(true); }, 3200);
+  setInterval(() => { if (on) for (let i = 0; i < (small ? 7 : 14); i++) spawn(true); }, 4600);
   let seen = true;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen && !document.hidden); }).observe(hero);
   document.addEventListener('visibilitychange', () => run(seen && !document.hidden));

@@ -5,6 +5,7 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -36,24 +37,32 @@ function smooth() {
   gsap.ticker.lagSmoothing(0);
 }
 
-/* ---- hero title: letters stamped in hot, cooling to chalk ---- */
+/* ---- hero title: each line is drawn up out of the dark, letters glowing then cooling ---- */
 function heroTitle() {
   const h = document.querySelector('.hero__title');
   if (!h) return;
-  const split = SplitText.create(h, { type: 'words,chars', charsClass: 'ch' });
-  gsap.fromTo(split.chars,
-    { yPercent: 40, opacity: 0, color: '#fff1c9', textShadow: '0 0 18px rgba(255,140,40,.95), 0 0 42px rgba(255,90,31,.7)' },
-    { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out', stagger: { each: 0.028, from: 'start' } });
-  gsap.to(split.chars, { color: '#ece7db', textShadow: '0 0 0 rgba(255,90,31,0), 0 0 0 rgba(255,90,31,0)', duration: 1.6, ease: 'power2.inOut', stagger: { each: 0.028, from: 'start' }, delay: 0.35 });
-  // side copy stays put: it is the LCP text, so it must not be re-hidden
+  const lines = [...h.querySelectorAll('.line')];
+  const split = SplitText.create(lines, { type: 'chars', charsClass: 'ch' });
+  gsap.set(lines, { clipPath: 'inset(-40% -8% -6% -8%)' });
+  const tl = gsap.timeline({ onComplete: () => gsap.set(lines, { clearProps: 'clipPath' }) });
+  tl.call(() => document.documentElement.classList.remove('hero-wait'), null, 0);
+  lines.forEach((line, i) => {
+    const chars = line.querySelectorAll('.ch');
+    tl.fromTo(chars,
+      { yPercent: 118, rotate: 6, opacity: 1, color: '#fff1c9', textShadow: '0 0 22px rgba(255,150,50,.95), 0 0 60px rgba(255,90,31,.6)' },
+      { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, i * 0.16)
+      .to(chars, { color: '#ece7db', textShadow: '0 0 0 rgba(255,150,50,0), 0 0 0 rgba(255,90,31,0)', duration: 1.8, ease: 'power2.inOut', stagger: 0.035 }, i * 0.16 + 0.55);
+  });
+  return split;
 }
 
-/* ---- headings cool down as they rise through the viewport ---- */
+/* ---- headings start chalk-white and take on forge colour once, as they scroll in ---- */
 function heatHeadings() {
   document.querySelectorAll('.heat').forEach((el) => {
-    if (el.closest('.hero')) return;
-    el.style.setProperty('--heat', 1);
-    gsap.to(el, { '--heat': 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 30%', scrub: 0.8 } });
+    el.style.setProperty('--heat', 0);
+    const ignite = () => gsap.to(el, { '--heat': 1, duration: 1.6, ease: 'power2.inOut' });
+    if (el.closest('.page-hero, .hero')) { gsap.delayedCall(0.5, ignite); return; }
+    ScrollTrigger.create({ trigger: el, start: 'top 82%', once: true, onEnter: ignite });
   });
 }
 
@@ -125,15 +134,9 @@ function processStory() {
   const imgs = frames.map((f) => f.querySelector('img'));
   const seam = sec.querySelector('.process__seam');
   const steps = [...sec.querySelectorAll('.process__steps li')];
-  const needle = sec.querySelector('.temp__needle');
-  const out = sec.querySelector('.temp output');
 
   let lastStep = -1;
   function render(p) {
-    const heatP = clamp01(p / 0.22);
-    const shapeP = clamp01((p - 0.5) / 0.25);
-    const quenchP = clamp01((p - 0.77) / 0.2);
-    const heat = Math.max(0, heatP * (1 - shapeP * 0.15) - quenchP * 0.85) * (quenchP >= 1 ? 0 : 1);
 
     // each next photo wipes up from the bottom like rising heat, with a glowing seam on the edge
     let seamY = null;
@@ -148,9 +151,6 @@ function processStory() {
     seam.style.top = seamY === null ? '100%' : `${seamY.toFixed(2)}%`;
     seam.style.opacity = seamY === null ? 0 : 1;
 
-    const temp = Math.round(20 + heat * 1180);
-    if (out) out.textContent = `${temp}°C`;
-    if (needle) needle.style.insetInlineStart = `${(heat * 100).toFixed(1)}%`;
 
     const step = Math.min(3, Math.floor(p * 4 + 0.02));
     if (step !== lastStep) {
@@ -173,30 +173,31 @@ function processStory() {
   });
   mm.add('(max-width: 899px)', () => {
     ScrollTrigger.create({
-      trigger: sec.querySelector('.process__visual'),
-      start: 'top 85%',
-      end: 'bottom 5%',
-      scrub: 0.8,
+      trigger: sec,
+      start: 'top top',
+      end: '+=260%',
+      pin: true,
+      pinSpacing: true,
+      scrub: 0.6,
       onUpdate: (st) => render(st.progress),
     });
   });
 }
 
-/* ---- horizontal works strip (desktop): pinned, slides sideways ---- */
-function hscroll() {
-  const sec = document.querySelector('[data-hscroll]');
-  if (!sec) return;
-  const track = sec.querySelector('[data-track]');
+/* ---- works wall: columns drift at different speeds, each piece is uncovered like cooling metal ---- */
+function worksWall() {
+  const wall = document.querySelector('[data-wall]');
+  if (!wall) return;
+  wall.querySelectorAll('.shot').forEach((shot) => {
+    const img = shot.querySelector('img');
+    gsap.fromTo(shot, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: shot, start: 'top 98%', end: 'top 55%', scrub: 0.6 } });
+    gsap.fromTo(img, { scale: 1.25, filter: 'brightness(1.8) sepia(.6) saturate(2.2)' }, { scale: 1, filter: 'brightness(1) sepia(0) saturate(1)', ease: 'none', scrollTrigger: { trigger: shot, start: 'top 98%', end: 'top 40%', scrub: 0.6 } });
+  });
   const mm = gsap.matchMedia();
   mm.add('(min-width: 900px)', () => {
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    gsap.to(track, {
-      x: () => dist(),
-      ease: 'none',
-      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
-    });
-    track.querySelectorAll('img').forEach((img) => {
-      gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${dist()}`, scrub: true } });
+    const cols = wall.querySelectorAll('.works-wall__col');
+    [-40, 50, -10].forEach((y, i) => {
+      if (cols[i]) gsap.fromTo(cols[i], { y: -y }, { y, ease: 'none', scrollTrigger: { trigger: wall, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
   });
 }
@@ -259,7 +260,7 @@ function parallax() {
 const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 export async function initScroll() {
   heroTitle();
-  for (const step of [smooth, heatHeadings, dividers, processStory, hscroll, boardFollow, reel, parallax]) {
+  for (const step of [smooth, heatHeadings, dividers, processStory, worksWall, boardFollow, reel, parallax]) {
     await yieldTask();
     step();
   }

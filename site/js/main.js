@@ -51,7 +51,7 @@ document.addEventListener('click', (e) => {
   const dlg = document.createElement('dialog');
   dlg.className = 'vdialog';
   dlg.setAttribute('aria-label', b.dataset.videoTitle || 'סרטון');
-  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה">×</button><video src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="/img/promo-poster-1600.webp"></video>`;
+  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><video src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="/img/promo-poster-1600.webp"></video>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });
@@ -71,6 +71,31 @@ function startReelVideo() {
   }, { rootMargin: '300px 0px' }).observe(v);
 }
 
+/* ---------- FAQ: answer opens downward in step with the icon turn ---------- */
+document.querySelectorAll('.faq details').forEach((d) => {
+  const sum = d.querySelector('summary');
+  const body = d.querySelector('.faq__a');
+  if (d.open) d.classList.add('is-open');
+  let anim;
+  sum.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (anim) anim.cancel();
+    const opening = !d.classList.contains('is-open');
+    const dur = reduce ? 0 : 450;
+    if (opening) {
+      d.open = true;
+      d.classList.add('is-open');
+      const h = body.scrollHeight;
+      anim = body.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: dur, easing: 'cubic-bezier(.22,1,.36,1)' });
+    } else {
+      d.classList.remove('is-open');
+      const h = body.offsetHeight;
+      anim = body.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.22,1,.36,1)' });
+      anim.onfinish = () => { d.open = false; };
+    }
+  });
+});
+
 /* ---------- lightbox ---------- */
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-full]');
@@ -78,7 +103,7 @@ document.addEventListener('click', (e) => {
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
   const cap = btn.getAttribute('data-caption') || '';
-  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה">×</button><img src="${btn.dataset.full}" alt="${cap}"><p>${cap}</p>`;
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img src="${btn.dataset.full}" alt="${cap}"><p>${cap}</p>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.lightbox__close')) dlg.close(); });

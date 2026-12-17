@@ -30,7 +30,6 @@ def page(path, title, desc, h1, eyebrow, lead, hero_img, hero_alt, body, crumb, 
       <p class="lead">{lead}</p>
     </div>
   </section>
-  <!-- include:divider -->
 {body}
 {'<!-- include:contact -->' if contact else ''}
 </main>
@@ -41,6 +40,12 @@ def page(path, title, desc, h1, eyebrow, lead, hero_img, hero_alt, body, crumb, 
 '''
     out=os.path.join(ROOT,path.strip('/'),'index.html') if path!='/404' else os.path.join(ROOT,'404.html')
     os.makedirs(os.path.dirname(out),exist_ok=True)
+    _n=[0]
+    def _rep(m):
+        _n[0]+=1
+        return m.group(0)+f'\n  <!-- include:divider-{(_n[0]+len(path))%6+1} -->\n'
+    import re as _re
+    html=_re.sub(r'(?m)^  </section>\n',_rep,html)
     open(out,'w').write(html)
 
 def wa(text): 

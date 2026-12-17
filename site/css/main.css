@@ -378,5 +378,5 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .vdialog__close svg,.lightbox__close svg{width:22px;height:22px;transition:transform .45s var(--ease),color .3s}
 .vdialog__close:hover svg,.lightbox__close:hover svg,.vdialog__close:focus-visible svg,.lightbox__close:focus-visible svg{transform:rotate(90deg);color:var(--flame)}
 .menu-btn span,.menu-btn span::before,.menu-btn span::after{border-radius:0}
-.menu-btn span{width:22px}.menu-btn span::before{inset-inline-end:auto;width:16px}.menu-btn span::after{inset-inline-end:auto;width:19px}
+.menu-btn span{width:22px}.menu-btn span::before{inset-inline-start:auto;inset-inline-end:0;width:16px}.menu-btn span::after{inset-inline-start:auto;inset-inline-end:0;width:19px}
 .menu-btn[aria-expanded="true"] span::before,.menu-btn[aria-expanded="true"] span::after{width:22px}

@@ -164,40 +164,54 @@ function processStory() {
     const a = parts[cur], b = parts[i];
     cur = i;
     parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1, autoAlpha: p === b || p === a ? 1 : 0, yPercent: 0 }));
-    // like a bar drawn out of the fire: the next stage rises in, glowing, and settles as it cools
-    tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => gsap.set(a.st, { autoAlpha: 0 }) });
-    tl.fromTo(b.st, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.7, ease: 'power3.inOut' }, 0)
-      .fromTo(b.img, { yPercent: -30 * dir, scale: 1.08 }, { yPercent: 0, scale: 1, duration: 0.9 }, 0)
-      .to(a.st, { yPercent: -35 * dir, duration: 0.7, ease: 'power3.inOut' }, 0)
-      .fromTo(b.heat, { opacity: 0.85 }, { opacity: 0, duration: 1.2, ease: 'power2.out' }, 0.15)
-      .fromTo(b.text, { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.06 }, 0.4);
+    // a hammer blow: the next stage drives in fast, its photo lands from a slight zoom with a
+    // flash of heat, while the last one is knocked back into the dark
+    tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => gsap.set(a.st, { autoAlpha: 0, scale: 1 }) });
+    tl.fromTo(b.st, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.45 }, 0)
+      .fromTo(b.img, { scale: 1.22 }, { scale: 1, duration: 0.6 }, 0)
+      .to(a.st, { yPercent: -18 * dir, scale: 0.9, duration: 0.45 }, 0)
+      .fromTo(b.heat, { opacity: 0.9 }, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 0.08)
+      .fromTo(b.text, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.04 }, 0.2);
   };
-  // each stage has an exact scroll position; after every change the page is held for a beat
-  // (this also kills a phone's fling) and then set exactly on that stage, so it never overshoots
+  // inside the block every wheel notch or small swipe moves exactly one stage. The scroll position
+  // is kept on that stage's spot (inside the pin, so nothing on screen moves), and past the first
+  // or last stage the page simply scrolls on. No anticipatePin: with smooth scroll it caused a jump.
   const posOf = (i) => Math.min(trig.end - 2, Math.max(trig.start + 2, trig.start + (trig.end - trig.start) * (i / (n - 1))));
-  let hold = 0;
-  const settle = (i) => {
-    clearTimeout(hold);
-    // touch screens: freezing overflow kills the fling (phones have no scrollbar to jump);
-    // mouse/trackpad: Lenis is paused instead, so the scrollbar never disappears
-    const html = document.documentElement;
-    const touch = matchMedia('(pointer: coarse)').matches;
-    if (touch) html.style.overflow = 'hidden';
-    if (lenis) lenis.stop();
-    hold = setTimeout(() => {
-      if (touch) html.style.overflow = '';
-      if (lenis) { lenis.start(); lenis.scrollTo(posOf(i), { immediate: true, force: true }); } else scrollTo(0, posOf(i));
-    }, 560);
+  let lock = 0;
+  const park = (i) => { if (lenis) lenis.scrollTo(posOf(i), { immediate: true, force: true }); else scrollTo(0, posOf(i)); };
+  const step = (dir) => {
+    const t = cur + dir;
+    if (t < 0 || t > n - 1) return false; // let the page leave the block
+    if (performance.now() > lock) { lock = performance.now() + 380; show(t); park(t); }
+    return true;
   };
+  const inside = () => trig.isActive;
+  addEventListener('wheel', (e) => {
+    if (!inside() || Math.abs(e.deltaY) < 2) return;
+    if (step(e.deltaY > 0 ? 1 : -1) || performance.now() < lock) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, { capture: true, passive: false });
+  let ty = null;
+  addEventListener('touchstart', (e) => { ty = inside() ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (ty === null || !inside()) return;
+    const dy = ty - e.touches[0].clientY;
+    const dir = dy > 0 ? 1 : -1;
+    const leaving = (dir > 0 && cur === n - 1) || (dir < 0 && cur === 0);
+    if (leaving) return;
+    e.preventDefault();
+    if (Math.abs(dy) > 14) { step(dir); ty = null; }
+  }, { passive: false });
   trig = ScrollTrigger.create({
     trigger: list, start: () => `top ${hdr()}`, end: () => `+=${(n - 1) * innerHeight * 0.6}`,
-    pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-    onEnter: () => settle(0),
-    onEnterBack: () => settle(n - 1),
+    pin: true, invalidateOnRefresh: true,
+    // arriving with momentum: stop right on the first (or, from below, the last) stage
+    onEnter: () => { show(0); park(0); },
+    onEnterBack: () => { show(n - 1); park(n - 1); },
     onUpdate: (st) => {
-      const f = st.progress * (n - 1);
-      const t = Math.max(0, Math.min(n - 1, st.direction > 0 ? Math.ceil(f - 0.15) : Math.floor(f + 0.15)));
-      if (t !== cur) { show(t); settle(t); }
+      // dragging the scrollbar still works: follow the position
+      if (performance.now() < lock) return;
+      const t = Math.round(st.progress * (n - 1));
+      if (t !== cur) show(t);
     },
   });
 }

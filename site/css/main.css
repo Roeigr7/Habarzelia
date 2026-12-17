@@ -470,19 +470,32 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 html.steps-snap{scroll-snap-type:y mandatory}
 .process .section-head{scroll-snap-align:end}
 .process + *{scroll-snap-align:start}
+.stages-wrap{position:relative;--H:calc(100svh - 5.5rem);timeline-scope:--s1,--s2,--s3}
+.stages__snap{position:absolute;inset-inline:0;top:calc(var(--i) * var(--H));height:var(--H);scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
 .stages{display:block}
-.stages .stage{height:calc(100svh - 5.5rem);min-height:0;scroll-snap-align:start;scroll-snap-stop:always}
+.stages .stage{height:var(--H);min-height:0}
 .stages .stage__media{inset:0;overflow:hidden}
 .stages__rail{position:absolute;inset-inline-end:clamp(.9rem,2.4vw,2rem);top:50%;height:min(42svh,320px);width:2px;transform:translateY(-50%);background:rgb(236 231 219/.16);z-index:2;pointer-events:none}
 .stages__fill{position:absolute;inset:0;background:linear-gradient(180deg,var(--ember),var(--flame));transform-origin:50% 0;transform:scaleY(var(--p))}
 .stages__rail i{position:absolute;left:50%;top:calc(var(--k) * 100%);width:8px;height:8px;margin:-4px 0 0 -4px;background:#3a3631;transform:rotate(45deg)}
 .stages__rail i[style*="--k:0"],.stages__rail[style*="--p:.3333"] i[style*="--k:.3333"],.stages__rail[style*="--p:.6667"] i:is([style*="--k:.3333"],[style*="--k:.6667"]),.stages__rail[style*="--p:1"] i{background:var(--flame)}
+/* the plates all sit in one place, held under the header, and each one fades in over the last
+   as its snap point arrives: the screen stays still, only the picture changes */
 @supports (animation-timeline:view()){
-  @media (prefers-reduced-motion:no-preference){
-    .stages .stage__media img{animation:steps-drift linear both;animation-timeline:view(y)}
-  }
+  .stages::after{content:"";display:block;height:calc(3 * var(--H))}
+  .stages .stage{position:sticky;top:5.5rem}
+  .stages .stage + .stage{margin-top:calc(-1 * var(--H))}
+  .stages .stage:nth-child(2){animation:steps-in linear both;animation-timeline:--s1;animation-range:entry 45% entry 100%}
+  .stages .stage:nth-child(3){animation:steps-in linear both;animation-timeline:--s2;animation-range:entry 45% entry 100%}
+  .stages .stage:nth-child(4){animation:steps-in linear both;animation-timeline:--s3;animation-range:entry 45% entry 100%}
+  .stages .stage:nth-child(n+2) .stage__media img{animation:steps-settle linear both;animation-range:entry 30% entry 100%}
+  .stages .stage:nth-child(2) .stage__media img{animation-timeline:--s1}
+  .stages .stage:nth-child(3) .stage__media img{animation-timeline:--s2}
+  .stages .stage:nth-child(4) .stage__media img{animation-timeline:--s3}
 }
-@keyframes steps-drift{from{transform:translateY(-10%) scale(1.15)}to{transform:translateY(10%) scale(1.15)}}
+@keyframes steps-in{from{opacity:0}to{opacity:1}}
+@keyframes steps-settle{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.stages .stage:nth-child(n+2) .stage__media img{animation:none}}
 @media (min-width:900px){
   .stages .stage{align-items:center}
   .stages .stage__media{inset:0 auto 0 0;width:min(58%,80svh)}

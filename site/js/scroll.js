@@ -138,7 +138,7 @@ function worldDrift() {
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
 /* ---- steps: turn page snapping on only while the plates hold the middle of the screen ---- */
 function stepsSnap() {
-  const list = document.querySelector('.stages');
+  const list = document.querySelector('.stages-wrap');
   if (!list) return;
   const html = document.documentElement;
   new IntersectionObserver(([e]) => html.classList.toggle('steps-snap', e.isIntersecting),

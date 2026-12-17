@@ -52,7 +52,7 @@ export function startHeroEmbers(hero) {
     const reach = (far ? 1.1 + Math.random() * 0.3 : tall ? 0.85 + Math.random() * 0.3 : 0.4 + Math.random() * 0.35) * 1.15 * (1 + 0.12 * (fuel - 0.3)); // share of H
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     P.push({
-      x, y: H + 6,
+      x, y: H + 24,
       vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1),
       vy: -(reach * H) / (max * 0.78),
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
@@ -84,7 +84,9 @@ export function startHeroEmbers(hero) {
       p.vx += Math.sin(p.ph + p.life * (1.5 + fuel)) * p.wob * fuel * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const [r, g, b] = heat(u * 1.1);
-      const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85);
+      // born below the frame and faded in by height, so none sit glowing on the bottom edge
+      const rise = Math.min(1, Math.max(0, (H - p.y) / 70));
+      const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85) * rise;
       ctx.strokeStyle = ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`;
       // drawn as a small tongue of flame along its path, flickering, never a round dot
       const sp = Math.hypot(p.vx, p.vy) || 1;

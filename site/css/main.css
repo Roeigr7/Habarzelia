@@ -140,7 +140,7 @@ html.intro-play body{overflow:hidden}
 .hero__media picture,.hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 /* the photograph sits wider than the screen and slides left, so the smith stays clear of the text */
 /* home hero: photo on the left, text on a clean plate on the right (title never on the photo) */
-@media (min-width:1000px){.hero:not(.page-hero) .hero__media img{width:140%;max-width:none;right:auto;left:-38%;object-position:50% 50%}}
+@media (min-width:1000px){.hero:not(.page-hero) .hero__media img{width:132%;max-width:none;right:auto;left:-32%;object-position:50% 12%}}
 /* hero fire: embers canvas plus a low forge glow breathing at the floor */
 .hero__fire{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .hero__fire canvas{position:absolute;inset:0;width:100%;height:100%}

@@ -131,7 +131,7 @@ function spark(svg, x, y, ember) {
 
 function worldDrift() {
   const m = document.querySelector('.world__media');
-  if (m) gsap.fromTo(m, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.world', start: 'top bottom', end: 'bottom top', scrub: true } });
+  if (m && matchMedia('(min-width: 900px)').matches) gsap.fromTo(m, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.world', start: 'top bottom', end: 'bottom top', scrub: true } });
 }
 
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */

@@ -1,6 +1,6 @@
 // Hero fire: embers and sparks rise off the forge floor, drifting up and out to both
 // sides as they cool from white-yellow to dark red. One canvas, capped DPR, paused off-screen.
-const COOL = [[255, 244, 214], [255, 200, 110], [255, 140, 46], [235, 80, 24], [150, 40, 14]];
+const COOL = [[255, 196, 96], [255, 150, 52], [246, 104, 30], [214, 66, 20], [130, 34, 12]];
 const heat = (t) => {
   const f = Math.min(0.999, Math.max(0, t)) * (COOL.length - 1);
   const i = Math.floor(f), k = f - i, a = COOL[i], b = COOL[i + 1];
@@ -38,7 +38,7 @@ export function startHeroEmbers(hero) {
     const x = W * (0.05 + Math.random() * 0.9);
     const side = x < W / 2 ? -1 : 1;
     const reach = tall ? 0.75 + Math.random() * 0.3 : 0.18 + Math.random() * 0.24; // share of H
-    const max = spark ? (tall ? 1.8 : 1.1) + Math.random() * 0.7 : (tall ? 4.5 : 2.4) + Math.random() * 1.6;
+    const max = spark ? (tall ? 2.6 : 1.7) + Math.random() * 0.9 : (tall ? 6.5 : 3.6) + Math.random() * 2.2;
     P.push({
       x, y: H + 6,
       vx: side * (spark ? 40 + Math.random() * 90 : 6 + Math.random() * 26) * (Math.random() < 0.25 ? -1 : 1),
@@ -70,12 +70,19 @@ export function startHeroEmbers(hero) {
       const [r, g, b] = heat(u * 1.1);
       const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85);
       ctx.strokeStyle = ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`;
-      if (p.spark) {
-        ctx.lineWidth = p.r;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke();
-      } else {
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - u * 0.5), 0, 6.283); ctx.fill();
-      }
+      // drawn as a small tongue of flame along its path, flickering, never a round dot
+      const sp = Math.hypot(p.vx, p.vy) || 1;
+      const ux = p.vx / sp, uy = p.vy / sp;
+      const len = p.spark ? 5 + sp * 0.03 : p.r * (4 + 2 * Math.sin(p.life * 13 + p.ph));
+      const w = p.spark ? p.r * 0.7 : p.r * (1 - u * 0.45);
+      const fl = 0.75 + 0.25 * Math.sin(p.life * 17 + p.ph * 3);
+      ctx.globalAlpha = fl;
+      ctx.beginPath();
+      ctx.moveTo(p.x + ux * w, p.y + uy * w);
+      ctx.quadraticCurveTo(p.x - uy * w, p.y + ux * w, p.x - ux * len, p.y - uy * len);
+      ctx.quadraticCurveTo(p.x + uy * w, p.y - ux * w, p.x + ux * w, p.y + uy * w);
+      ctx.fill();
+      ctx.globalAlpha = 1;
     }
     ctx.globalCompositeOperation = 'source-over';
   };

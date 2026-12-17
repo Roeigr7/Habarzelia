@@ -121,7 +121,8 @@ a,button{-webkit-tap-highlight-color:transparent}
   .nav-list a:not(.btn)::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:0;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,var(--ember),var(--flame));transition:width .3s var(--ease)}
   .nav-list a:not(.btn):hover,.nav-list a:not(.btn)[aria-current="page"]{color:var(--flame);text-decoration:none;padding-inline-start:1.6rem}
   .nav-list a:not(.btn):hover::before,.nav-list a:not(.btn)[aria-current="page"]::before{width:1rem}
-  .nav-list .nav-list-cta{margin-top:1.75rem}
+  .nav-list li:nth-last-child(2) a:not(.btn){border-bottom:0}
+  .nav-list .nav-list-cta{margin-top:2.25rem;display:flex;justify-content:center}
   .nav-list .nav-list-cta a.btn{display:inline-flex;width:auto;padding:.75em 2em;border:0;font:700 1.05rem var(--body);color:#fff}
   /* while the menu is open the bar above it is solid, not see-through */
   .site-header:has(.nav-list.is-open)::before{opacity:1;background:#0d0c0b;-webkit-backdrop-filter:none;backdrop-filter:none}

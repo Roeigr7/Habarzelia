@@ -158,7 +158,7 @@ html.intro-play body{overflow:hidden}
 .hero__glow{position:absolute;left:-10%;right:-10%;bottom:-30%;height:60%;background:radial-gradient(50% 50% at 50% 100%,rgb(255 110 30/.36),rgb(255 80 20/.14) 45%,transparent 70%);animation:hero-breathe 5s ease-in-out infinite alternate}
 @keyframes hero-breathe{from{opacity:.55}to{opacity:1}}
 /* one slow cinematic settle of the photograph, nothing else moves */
-.hero:not(.page-hero) .hero__media img{animation:hero-settle 2.8s cubic-bezier(.2,.7,.1,1) .2s both;transform-origin:30% 40%;will-change:transform}
+.hero:not(.page-hero) .hero__media img{animation:hero-settle 2.8s cubic-bezier(.2,.7,.1,1) .2s both;transform-origin:30% 40%;will-change:transform;filter:brightness(1.14)}
 /* while the film plays the photo waits, then settles as the film fades */
 .intro-play .hero:not(.page-hero) .hero__media img{animation:none}
 @keyframes hero-settle{from{transform:scale(1.07)}to{transform:scale(1)}}
@@ -267,7 +267,7 @@ html.intro-play body{overflow:hidden}
 /* scripted: the stages stack like plates on the anvil. Each one is sticky under the header, the next
    slides up over it with the scroll itself (so it follows the finger exactly) and snaps into place */
 .stages.is-stack{display:block;gap:0;background:#0d0c0b;--hdr:76px}
-.stages.is-stack .stage{position:sticky;top:var(--hdr);height:calc(100svh - var(--hdr));min-height:0;transform-origin:50% 0}
+.stages.is-stack .stage{position:relative;height:auto;min-height:min(88svh,820px)}
 .stages.is-stack .stage__media{inset:0}
 .stage__dim{position:absolute;inset:0;z-index:4;background:#0a0908;opacity:0;pointer-events:none}
 .stage__forge{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
@@ -460,7 +460,4 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 
 @media (max-width:899px){.world__media{display:none}.world{padding-block:var(--space-xl)}.photo--d{display:none}}
 @media (min-width:900px){.photo--m{display:none}}
-@media (pointer:coarse) and (max-width:899px){
-  .snap-steps .stages.is-stack .stage{position:relative;top:auto;height:calc(100dvh - var(--hdr))}
-}
 @media (max-width:899px){.wa-float{width:46px;height:46px;bottom:.85rem;left:.85rem}.wa-float svg{width:24px;height:24px}}

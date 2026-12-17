@@ -136,99 +136,14 @@ function worldDrift() {
 
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
 function processStory() {
+  // plain on purpose: the plates sit one under the other and scroll like the rest of the page.
+  // No pinning, no snapping, no touch or wheel handling. Only the text fades in once.
   const list = document.querySelector('.stages');
   if (!list) return;
-  const stages = [...list.querySelectorAll('.stage')];
-  const n = stages.length;
-  if (n < 2) return;
-  const hdr = () => (document.querySelector('.site-header')?.offsetHeight || 0);
-  const setHdr = () => list.style.setProperty('--hdr', `${hdr()}px`);
-  setHdr();
-  ScrollTrigger.addEventListener('refreshInit', setHdr);
   list.classList.add('is-stack');
-  // phones: native CSS scroll snap (one plate per swipe, the browser's own momentum, no JS fighting the finger)
-  const touch = matchMedia('(pointer: coarse) and (max-width: 899px)').matches;
-  if (touch) document.documentElement.classList.add('snap-steps');
-  list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
-  // kept deliberately plain: the plates themselves move, nothing inside them zooms or shifts.
-  // On desktop the covered plate only darkens a little as the next one slides over it.
-  stages.forEach((st, i) => {
-    const next = stages[i + 1];
-    if (!next || touch) return;
-    const dim = document.createElement('span'); dim.className = 'stage__dim'; dim.setAttribute('aria-hidden', 'true'); st.append(dim);
-    gsap.to(dim, { opacity: 0.55, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
+  list.querySelectorAll('.stage').forEach((st) => {
+    gsap.from(st.querySelectorAll('.stage__text > *'), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.07, ease: 'power2.out', scrollTrigger: { trigger: st, start: 'top 70%', once: true } });
   });
-  // one plate per gesture. Inside the block the page never drifts on its own momentum: each
-  // swipe, wheel flick or key press glides to the next plate with one constant ease, so there
-  // is no catch and no change of speed half way. Past the first or last plate the page is free.
-  const H = () => stages[0].offsetHeight;
-  const P0 = () => list.getBoundingClientRect().top + scrollY - hdr();
-  const pos = () => (scrollY - P0()) / H();
-  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-  let busy = false, quietT = 0;
-  const go = (t) => {
-    t = Math.max(0, Math.min(n - 1, t));
-    const to = P0() + t * H();
-    busy = true;
-    const done = () => { busy = false; };
-    if (Math.abs(to - scrollY) < 2) { done(); return; }
-    if (lenis) { lenis.scrollTo(to, { duration: 0.8, easing: ease, lock: true, force: true, onComplete: done }); return; }
-    const y0 = scrollY, d = to - y0, t0 = performance.now();
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / 800);
-      window.scrollTo(0, y0 + d * ease(k));
-      if (k < 1) requestAnimationFrame(tick); else done();
-    };
-    requestAnimationFrame(tick);
-  };
-  // does a gesture in this direction belong to the block? (dir 1 = down the page)
-  const claims = (dir) => {
-    const f = pos();
-    if (f < -0.6 || f > n - 1 + 0.6) return false;
-    if (dir > 0 && f >= n - 1 - 0.02) return false; // last plate, going on down
-    if (dir < 0 && f <= 0.02) return false;          // first plate, going back up
-    return true;
-  };
-  const step = (dir) => {
-    const f = pos();
-    const t = dir > 0 ? Math.floor(f + 0.02) + 1 : Math.ceil(f - 0.02) - 1;
-    go(t);
-  };
-  // wheel and trackpad: one step per gesture; a trackpad fling's tail is swallowed until it goes quiet
-  addEventListener('wheel', (e) => {
-    const dir = e.deltaY > 0 ? 1 : -1;
-    const fresh = !busy && !quietT;
-    if (fresh && !claims(dir)) return;
-    e.preventDefault(); e.stopPropagation();
-    clearTimeout(quietT); quietT = setTimeout(() => { quietT = 0; }, 180);
-    if (fresh) step(dir);
-  }, { capture: true, passive: false });
-  // touch: the finger never drags the page inside the block; on release it glides one plate
-  let ty = 0, tdir = 0, own = false;
-  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tdir = 0; own = false; }, { passive: true });
-  addEventListener('touchmove', (e) => {
-    const dy = ty - e.touches[0].clientY;
-    if (!tdir && Math.abs(dy) > 6) { tdir = dy > 0 ? 1 : -1; own = busy || claims(tdir); }
-    if (own && e.cancelable) e.preventDefault();
-  }, { passive: false });
-  addEventListener('touchend', () => { if (own && !busy && tdir) step(tdir); own = false; }, { passive: true });
-  // keyboard: arrows and page keys move one plate too
-  addEventListener('keydown', (e) => {
-    const k = e.key, dir = ['ArrowDown', 'PageDown', ' '].includes(k) ? 1 : ['ArrowUp', 'PageUp'].includes(k) ? -1 : 0;
-    if (!dir || e.target.closest?.('input,textarea,select,button,a,summary')) return;
-    if (busy) { e.preventDefault(); return; }
-    if (claims(dir)) { e.preventDefault(); step(dir); }
-  });
-  // anything that comes to rest half inside (a scrollbar drag, a fling from outside) lands on the nearest plate
-  let idle = 0;
-  addEventListener('scroll', () => {
-    clearTimeout(idle);
-    idle = setTimeout(() => {
-      if (busy) return;
-      const f = pos();
-      if (f > -0.15 && f < n - 1 + 0.15 && Math.abs(f - Math.round(f)) > 0.01) go(Math.round(f));
-    }, 180);
-  }, { passive: true });
 }
 
 

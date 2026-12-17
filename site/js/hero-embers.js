@@ -37,11 +37,13 @@ export function startHeroEmbers(hero) {
     const tall = Math.random() < 0.14;
     const x = W * (-0.05 + Math.random() * 1.1);
     const side = x < W / 2 ? -1 : 1;
-    const reach = tall ? 0.75 + Math.random() * 0.3 : 0.18 + Math.random() * 0.24; // share of H
+    // and a rare few fly further out and clear the top of the frame
+    const far = tall && Math.random() < 0.45;
+    const reach = far ? 1.05 + Math.random() * 0.3 : tall ? 0.75 + Math.random() * 0.3 : 0.18 + Math.random() * 0.24; // share of H
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     P.push({
       x, y: H + 6,
-      vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (Math.random() < 0.25 ? -1 : 1),
+      vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * (Math.random() < 0.25 ? -1 : 1),
       vy: -(reach * H) / (max * 0.78),
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
       life: 0, max,

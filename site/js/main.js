@@ -138,8 +138,14 @@ async function motion() {
   if (document.readyState === 'complete') startReelVideo();
   else addEventListener('load', startReelVideo, { once: true });
   if (reduce) return;
-  const hero = document.querySelector('.hero');
-  if (hero) import('./hero-fx.js').then((m) => m.startHeroFx(hero));
+  // Inner pages have nothing animated above the fold: load the scroll engine on first interaction.
+  if (!document.querySelector('.hero__title')) {
+    await new Promise((r) => {
+      const ev = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
+      const go = () => { ev.forEach((e) => removeEventListener(e, go)); r(); };
+      ev.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
+    });
+  }
   const m = await import('./scroll.js');
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 200)));
   m.initScroll();

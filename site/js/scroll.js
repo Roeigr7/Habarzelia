@@ -135,15 +135,37 @@ function worldDrift() {
 
 /* ---- forging process: each stage's photo drifts against the scroll; its words rise in with it ---- */
 function processStory() {
-  document.querySelectorAll('.stage').forEach((st) => {
-    const media = st.querySelector('.stage__media');
-    const text = st.querySelectorAll('.stage__text > *');
-    gsap.fromTo(media, { yPercent: -9 }, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: st, start: 'top bottom', end: 'bottom top', scrub: true } });
-    gsap.fromTo(text, { y: 48, autoAlpha: 0 }, {
-      y: 0, autoAlpha: 1, stagger: 0.08, ease: 'none',
-      scrollTrigger: { trigger: st, start: 'top 75%', end: 'top 25%', scrub: 0.6 },
-    });
+  const list = document.querySelector('.stages');
+  if (!list) return;
+  const stages = [...list.querySelectorAll('.stage')];
+  if (stages.length < 2) return;
+  // one stage fills the screen at a time; scrolling forges the next one in over it
+  list.classList.add('is-stack');
+  const parts = stages.map((st) => ({ st, media: st.querySelector('.stage__media'), text: st.querySelectorAll('.stage__text > *') }));
+  parts.forEach((p, i) => {
+    gsap.set(p.st, { zIndex: i + 1, clipPath: i ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 0%)' });
+    if (i) gsap.set(p.text, { y: 70, autoAlpha: 0 });
   });
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: list, start: 'top top', end: () => `+=${(stages.length - 1) * innerHeight * 1.1}`,
+      pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true,
+      snap: { snapTo: 'labels', duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
+    },
+  });
+  tl.addLabel('s0');
+  for (let i = 1; i < parts.length; i++) {
+    const a = parts[i - 1], b = parts[i];
+    const at = tl.duration() + 0.15; // a short hold on each stage
+    tl.to(a.text, { y: -60, autoAlpha: 0, stagger: 0.04, duration: 0.35 }, at)
+      .to(a.media, { yPercent: -10, scale: 1.04, filter: 'brightness(.35)', duration: 1 }, at)
+      .fromTo(b.st, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power1.inOut' }, at)
+      .fromTo(b.media, { yPercent: 14, scale: 1.12, filter: 'brightness(1)' }, { yPercent: 0, scale: 1, duration: 1 }, at)
+      .to(b.text, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.4 }, at + 0.6)
+      .addLabel(`s${i}`, at + 1.05);
+  }
+  tl.to({}, { duration: 0.15 });
 }
 
 /* ---- price board: a photo follows the cursor over each row ---- */

@@ -1,10 +1,10 @@
-// Forged bars: a clean steel line across the column ending in a small finial
-// (curl, under-curl, eye, leaf, spear, ball). Built as a filled outline so the finial can
-// taper; the bar itself stays one even thickness.
+// Forged bars: a clean steel line across the column ending in a scroll-family finial
+// (C-scroll, under-scroll, S-scroll, hook, spear and scroll after a twisted section). Built as a
+// filled outline so the finial can taper; the bar itself stays one even thickness.
 const NS = 'http://www.w3.org/2000/svg';
 export const BAR_H = 120;
 const Y = 60;
-const BAR_W = 7;
+const BAR_W = 8;
 
 // walk a centreline by arc length: k(s) is the curvature, w(s) the width
 function walk(x, y, heading, steps, ds, k, w) {
@@ -22,22 +22,26 @@ function walk(x, y, heading, steps, ds, k, w) {
 const lerp = (a, b, t) => a + (b - a) * t;
 const LEFT = Math.PI;
 
-// small, clean finials: each starts at (x0, Y) heading left and stays close to the line
+// scroll-family finials with open, generous turns that still sit close to the line
+const sc = (k0, k1, pw) => (s) => k0 + k1 * Math.pow(s, pw);
+const taper = (to, pw) => (s) => lerp(BAR_W, to, Math.pow(s, pw));
 const TERMINALS = {
-  // a tight scroll rolled up over the bar
-  curl: (x0) => walk(x0, Y, LEFT, 90, 1.25, (s) => 0.03 + 0.17 * Math.pow(s, 1.5), (s) => lerp(BAR_W, 3, Math.pow(s, 1.4))),
+  // C-scroll rolled up over the bar
+  curl: (x0) => walk(x0, Y, LEFT, 120, 2.2, sc(0.006, 0.062, 1.5), taper(2.6, 1.3)),
   // the same scroll rolled under
-  under: (x0) => walk(x0, Y, LEFT, 90, 1.25, (s) => -(0.03 + 0.17 * Math.pow(s, 1.5)), (s) => lerp(BAR_W, 3, Math.pow(s, 1.4))),
-  // a small closed eye
-  eye: (x0) => walk(x0, Y, LEFT, 72, (2 * Math.PI * 11) / 72, () => 1 / 11, () => BAR_W - 1),
-  // a short forged leaf
-  leaf: (x0) => walk(x0, Y, LEFT, 40, 1.3, () => 0, (s) => (s < 0.2 ? lerp(BAR_W, 3.5, s / 0.2) : 3.5 + 11 * Math.sin(Math.PI * (s - 0.2) / 0.8) * (1 - (s - 0.2) * 0.4))),
-  // a spear point
+  under: (x0) => walk(x0, Y, LEFT, 120, 2.2, (s) => -sc(0.006, 0.062, 1.5)(s), taper(2.6, 1.3)),
+  // S-scroll: a soft dip, then rolls up
+  eye: (x0) => walk(x0, Y, LEFT, 140, 2.1, (s) => (s < 0.3 ? -0.022 * Math.sin((s / 0.3) * Math.PI) : 0.004 + 0.07 * Math.pow((s - 0.3) / 0.7, 1.5)), taper(2.6, 1.4)),
+  // an open hook turned down, thinning to a point
+  leaf: (x0) => walk(x0, Y, LEFT, 80, 2, (s) => -(0.01 + 0.04 * s), taper(2.8, 1.2)),
+  // diamond spear point
   spear: (x0) => walk(x0, Y, LEFT, 40, 1.2, () => 0, (s) => (s < 0.3 ? lerp(BAR_W, 4, s / 0.3) : s < 0.55 ? lerp(4, 17, (s - 0.3) / 0.25) : lerp(17, 0.8, (s - 0.55) / 0.45))),
-  // a ball end
-  ball: (x0) => walk(x0, Y, LEFT, 16, 1.4, () => 0, (s) => lerp(BAR_W, 5, s)),
+  // twisted bar finished with a scroll
+  ball: (x0) => walk(x0, Y, LEFT, 120, 2.2, sc(0.006, 0.062, 1.5), taper(2.6, 1.3)),
 };
-const START = { curl: 70, under: 70, eye: 60, leaf: 80, spear: 70, ball: 50 };
+const START = { curl: 150, under: 150, eye: 190, leaf: 120, spear: 70, ball: 150 };
+// a twisted section forged in just before the finial
+const TWIST = { spear: 150, curl: 0, under: 0, eye: 0, leaf: 0, ball: 130 };
 const ALIAS = { scroll: 'curl', snail: 'under', sscroll: 'eye', twist: 'spear', penny: 'ball' };
 
 function outline(pts) {
@@ -75,12 +79,23 @@ export function buildBar(svg) {
   const id = `fb${uid++}`;
   const x0 = START[kind];
   const run = [];
-  for (let x = W - 6; x > x0; x -= 12) run.push([x, Y, BAR_W]);
+  const tw = TWIST[kind] || 0;
+  for (let x = W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
+  // twisted section: the square bar pinches and swells as its corners turn
+  const marks = [];
+  if (tw) {
+    const n = Math.round(tw / 3);
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + tw - (i / n) * tw;
+      const ph = (i / n) * tw / 16;
+      run.push([x, Y, BAR_W * (1.05 + 0.4 * Math.abs(Math.cos(ph * Math.PI)))]);
+    }
+    for (let x = x0 + tw - 8; x > x0 + 4; x -= 16) marks.push(`M${(x + 4.5).toFixed(1)} ${Y - BAR_W}L${(x - 4.5).toFixed(1)} ${Y + BAR_W}`);
+  }
   const term = TERMINALS[kind](x0);
   const pts = run.concat(term);
   let shape = outline(pts);
   const end = term[term.length - 1];
-  if (kind === 'ball') shape += `M${end[0] + 3} ${Y}a7.5 7.5 0 1 0 -15 0a7.5 7.5 0 1 0 15 0Z`;
 
   const defs = el('defs', {}, svg);
   const heat = el('linearGradient', { id: `${id}h`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: W, y2: 0 }, defs);
@@ -88,7 +103,7 @@ export function buildBar(svg) {
   const hotGlow = el('radialGradient', { id: `${id}g` }, defs);
   [[0, '#fffbe8', 1], [0.35, '#ffd27a', 0.85], [1, '#ff7a1f', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, hotGlow));
   const mask = el('mask', { id: `${id}m`, maskUnits: 'userSpaceOnUse', x: 0, y: -100, width: W, height: BAR_H + 200 }, defs);
-  const centre = line(pts) + (kind === 'ball' ? `L${end[0] - 13} ${Y}` : '');
+  const centre = line(pts);
   const reveal = el('path', { d: centre, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask);
   const clip = el('clipPath', { id: `${id}c` }, defs);
   el('path', { d: shape }, clip);
@@ -98,6 +113,8 @@ export function buildBar(svg) {
   // hot iron, revealed along the bar by the mask
   const hot = el('g', { mask: `url(#${id}m)` }, svg);
   el('path', { class: 'bar-hot', d: shape, fill: `url(#${id}h)` }, hot);
+  // the turned edges of the twist, shaded on both the cold and the hot metal
+  if (marks.length) el('path', { d: marks.join(''), stroke: '#000', 'stroke-opacity': 0.5, 'stroke-width': 2.2, fill: 'none', 'clip-path': `url(#${id}c)` }, svg);
   // white heat right at the tip, kept inside the metal
   const core = el('circle', { r: 20, fill: `url(#${id}g)`, 'clip-path': `url(#${id}c)`, opacity: 0 }, svg);
   // the glow it throws onto the wall

@@ -30,9 +30,14 @@ export function startHeroEmbers(hero) {
   const small = W < 700;
   const MAX = small ? 200 : 380;
   // fire builds as the visitor scrolls into the page: gentle at rest, fuller on scroll
-  let fuel = 0.45;
+  let fuel = 0.3;
   // 0.45 at rest -> 3 by the time half the hero has scrolled away: more fire, faster, wilder
-  const onScroll = () => { fuel = 0.45 + 3.15 * Math.sqrt(Math.min(1, scrollY / Math.max(1, hero.offsetHeight * 0.22))); };
+  // calm at rest, peaks a third of the way through the hero, calms again as it leaves
+  const onScroll = () => {
+    const p = scrollY / Math.max(1, hero.offsetHeight);
+    const f = p < 0.3 ? p / 0.3 : Math.max(0, 1 - (p - 0.3) / 0.55);
+    fuel = 0.3 + 3.3 * f;
+  };
   addEventListener('scroll', onScroll, { passive: true });
   const P = [];
   const spawn = (burst) => {
@@ -40,15 +45,15 @@ export function startHeroEmbers(hero) {
     const spark = burst || Math.random() < 0.3;
     // most stay in the lower part of the frame; about one in seven rides the heat to the top
     const tall = Math.random() < 0.3;
-    const x = W * (-0.05 + Math.random() * 1.1);
+    const x = W * (-0.1 + Math.random() * 1.2);
     const side = x < W / 2 ? -1 : 1;
     // and a rare few fly further out and clear the top of the frame
     const far = tall && Math.random() < 0.45;
-    const reach = (far ? 1.1 + Math.random() * 0.3 : tall ? 0.85 + Math.random() * 0.3 : 0.4 + Math.random() * 0.35) * (1 + 0.12 * (fuel - 0.45)); // share of H
+    const reach = (far ? 1.1 + Math.random() * 0.3 : tall ? 0.85 + Math.random() * 0.3 : 0.4 + Math.random() * 0.35) * 1.15 * (1 + 0.12 * (fuel - 0.3)); // share of H
     const max = spark ? (tall ? 3.8 : 2.6) + Math.random() * 1.3 : (tall ? 9.5 : 5.4) + Math.random() * 3.2;
     P.push({
       x, y: H + 6,
-      vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * (Math.random() < 0.25 ? -1 : 1),
+      vx: side * (spark ? 30 + Math.random() * 60 : 12 + Math.random() * 34) * (far ? 1.8 : 1) * 1.35 * (Math.random() < 0.25 ? -1 : 1),
       vy: -(reach * H) / (max * 0.78),
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
       life: 0, max,
@@ -59,7 +64,7 @@ export function startHeroEmbers(hero) {
   let last = 0, raf = 0, on = false, acc = 0;
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
-    const pace = 0.95 + 0.5 * (fuel - 0.45); // time runs faster as the fire builds
+    const pace = 0.6 + 0.55 * (fuel - 0.3); // time runs faster as the fire builds
     const raw = Math.min(0.05, (t - (last || t)) / 1000);
     const dt = raw * pace;
     last = t;

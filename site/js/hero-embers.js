@@ -88,6 +88,9 @@ export function startHeroEmbers(hero) {
       // rising air: slows a little, wanders side to side, spreads outward
       p.vy *= 1 - 0.35 * dt;
       p.vx += Math.sin(p.ph + p.life * (1.5 + fuel)) * p.wob * fuel * dt;
+      // fire rises: keep every ember between 45 and 135 degrees (never flatter than diagonal)
+      const up = Math.abs(p.vy);
+      if (Math.abs(p.vx) > up) p.vx = Math.sign(p.vx) * up;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const [r, g, b] = heat(u * 1.1);
       // born below the frame and faded in by height, so none sit glowing on the bottom edge

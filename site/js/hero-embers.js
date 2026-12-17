@@ -33,14 +33,18 @@ export function startHeroEmbers(hero) {
   const spawn = (burst) => {
     // most rise from the floor, a few kick out fast like sparks off a struck bar
     const spark = burst || Math.random() < 0.3;
+    // most stay in the lower part of the frame; about one in seven rides the heat to the top
+    const tall = Math.random() < 0.14;
     const x = W * (0.05 + Math.random() * 0.9);
     const side = x < W / 2 ? -1 : 1;
+    const reach = tall ? 0.75 + Math.random() * 0.3 : 0.18 + Math.random() * 0.24; // share of H
+    const max = spark ? (tall ? 1.8 : 1.1) + Math.random() * 0.7 : (tall ? 4.5 : 2.4) + Math.random() * 1.6;
     P.push({
       x, y: H + 6,
       vx: side * (spark ? 40 + Math.random() * 90 : 6 + Math.random() * 26) * (Math.random() < 0.25 ? -1 : 1),
-      vy: -(spark ? 170 + Math.random() * 190 : 45 + Math.random() * 85),
+      vy: -(reach * H) / (max * 0.78),
       r: spark ? 0.9 + Math.random() * 0.9 : 1.1 + Math.random() * 2.1,
-      life: 0, max: spark ? 1.1 + Math.random() * 0.9 : 3 + Math.random() * 3.5,
+      life: 0, max,
       ph: Math.random() * 6.28, wob: 8 + Math.random() * 22, spark,
     });
   };

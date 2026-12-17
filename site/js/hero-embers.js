@@ -28,10 +28,11 @@ export function startHeroEmbers(hero) {
   addEventListener('resize', fit, { passive: true });
 
   const small = W < 700;
-  const MAX = small ? 110 : 220;
+  const MAX = small ? 170 : 320;
   // fire builds as the visitor scrolls into the page: gentle at rest, fuller on scroll
   let fuel = 0.45;
-  const onScroll = () => { fuel = 0.45 + 1.25 * Math.min(1, scrollY / Math.max(1, hero.offsetHeight * 0.6)); };
+  // 0.45 at rest -> 3 by the time half the hero has scrolled away: more fire, faster, wilder
+  const onScroll = () => { fuel = 0.45 + 2.55 * Math.min(1, scrollY / Math.max(1, hero.offsetHeight * 0.5)); };
   addEventListener('scroll', onScroll, { passive: true });
   const P = [];
   const spawn = (burst) => {
@@ -58,11 +59,13 @@ export function startHeroEmbers(hero) {
   let last = 0, raf = 0, on = false, acc = 0;
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (t - (last || t)) / 1000);
+    const pace = 0.85 + 0.45 * (fuel - 0.45); // time runs faster as the fire builds
+    const raw = Math.min(0.05, (t - (last || t)) / 1000);
+    const dt = raw * pace;
     last = t;
-    acc += dt;
+    acc += raw;
     const step = 0.065 / fuel;
-    while (acc > step && P.length < MAX * fuel / 1.7) { acc -= step; spawn(false); }
+    while (acc > step && P.length < MAX * fuel / 3) { acc -= step; spawn(false); }
     if (acc > step) acc = step;
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
@@ -73,7 +76,7 @@ export function startHeroEmbers(hero) {
       if (u >= 1 || p.y < -10) { P.splice(i, 1); continue; }
       // rising air: slows a little, wanders side to side, spreads outward
       p.vy *= 1 - 0.35 * dt;
-      p.vx += Math.sin(p.ph + p.life * 1.5) * p.wob * dt;
+      p.vx += Math.sin(p.ph + p.life * (1.5 + fuel)) * p.wob * fuel * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const [r, g, b] = heat(u * 1.1);
       const a = (u < 0.1 ? u / 0.1 : 1) * (1 - u) * (p.spark ? 1 : 0.85);

@@ -39,12 +39,12 @@ document.querySelectorAll('.nav-list a').forEach((a) => {
 });
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-/* ---------- click sparks on CTAs ---------- */
+/* ---------- click sparks: a full burst on CTAs, a small subtle one anywhere else ---------- */
 if (!reduce) {
   let layer = null;
   document.addEventListener('pointerdown', (e) => {
     const t = e.target.closest('[data-spark], .btn');
-    if (!t) return;
+    if (e.button > 0 || document.documentElement.classList.contains('intro-play')) return;
     if (!layer) {
       const c = document.createElement('canvas');
       c.className = 'spark-layer';
@@ -52,7 +52,8 @@ if (!reduce) {
       document.body.append(c);
       layer = createSparks(c);
     }
-    layer.burst(e.clientX, e.clientY, { count: 26, power: 6, life: 38, size: 1.8 });
+    if (t) layer.burst(e.clientX, e.clientY, { count: 26, power: 6, life: 38, size: 1.8 });
+    else layer.burst(e.clientX, e.clientY, { count: 9, power: 3.4, life: 26, size: 1.1, spread: Math.PI * 1.2 });
   });
 }
 

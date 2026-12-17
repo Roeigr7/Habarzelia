@@ -141,97 +141,59 @@ function processStory() {
   const stages = [...list.querySelectorAll('.stage')];
   const n = stages.length;
   if (n < 2) return;
-  // one stage fills the screen; a short scroll brings the next one in like a forge door
-  // opening on hot iron: the frame opens from the middle while the photo cools from glowing
-  // orange to its true colours, with a small anvil-strike jolt. Time-based, so it never stalls.
+  const hdr = () => (document.querySelector('.site-header')?.offsetHeight || 0);
+  const setHdr = () => list.style.setProperty('--hdr', `${hdr()}px`);
+  setHdr();
+  ScrollTrigger.addEventListener('refreshInit', setHdr);
   list.classList.add('is-stack');
   list.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
-  const parts = stages.map((st) => ({ st, img: st.querySelector('.stage__media img'), text: st.querySelectorAll('.stage__text > *') }));
-  parts.forEach((p, i) => gsap.set(p.st, { autoAlpha: i ? 0 : 1, zIndex: i ? 1 : 2 }));
-  // the pinned block is exactly the visible screen (svh/lvh differ on phones as the bar moves)
-  // pinned just under the fixed header, so the whole photo is in view
-  const hdr = () => (document.querySelector('.site-header')?.offsetHeight || 0);
-  const fit = () => { list.style.height = `${innerHeight - hdr()}px`; };
-  fit();
-  ScrollTrigger.addEventListener('refreshInit', fit);
-  // a warm glow layer per stage: the incoming photo arrives hot and cools (opacity only, no filters)
-  parts.forEach((p) => { const g = document.createElement('span'); g.className = 'stage__heat'; g.setAttribute('aria-hidden', 'true'); p.st.querySelector('.stage__media').append(g); p.heat = g; });
-  let cur = 0, tl = null, trig = null;
-  const show = (i) => {
-    if (i === cur) return;
-    if (tl) tl.progress(1).kill();
-    const dir = i > cur ? 1 : -1;
-    const a = parts[cur], b = parts[i];
-    cur = i;
-    parts.forEach((p) => gsap.set(p.st, { zIndex: p === b ? 3 : p === a ? 2 : 1, autoAlpha: p === b || p === a ? 1 : 0, yPercent: 0 }));
-    // forged in layers: the next photo is laid down in hot strips, like bars stacked on the anvil,
-    // each one sliding in from alternating sides glowing orange and cooling as it lands
-    const box = b.st.querySelector('.stage__media');
-    const W = box.clientWidth, H = box.clientHeight;
-    const im = b.img, nw = im.naturalWidth || 4, nh = im.naturalHeight || 5;
-    const k = Math.max(W / nw, H / nh), bw = nw * k, bh = nh * k;
-    const [px, py] = getComputedStyle(im).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
-    const ox = (W - bw) * (isNaN(px) ? 0.5 : px), oy = (H - bh) * (isNaN(py) ? 0.5 : py);
-    const N = 6, sh = H / N, src = im.currentSrc || im.src;
-    const layer = document.createElement('div');
-    layer.className = 'stage__forge';
-    for (let r = 0; r < N; r++) {
-      const s = document.createElement('i');
-      s.style.cssText = `top:${r * sh}px;height:${sh + 1}px;background-image:url("${src}");background-size:${bw}px ${bh}px;background-position:${ox}px ${oy - r * sh}px`;
-      layer.append(s);
+  stages.forEach((st, i) => {
+    const media = st.querySelector('.stage__media');
+    const heat = document.createElement('span'); heat.className = 'stage__heat'; heat.setAttribute('aria-hidden', 'true'); media.append(heat);
+    const dim = document.createElement('span'); dim.className = 'stage__dim'; dim.setAttribute('aria-hidden', 'true'); st.append(dim);
+    const img = st.querySelector('.stage__media img');
+    const next = stages[i + 1];
+    if (i > 0) {
+      // arriving: the plate comes up out of the fire, glowing, and cools as it settles
+      gsap.fromTo(img, { yPercent: -12, scale: 1.12 }, { yPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: st, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
+      gsap.fromTo(heat, { opacity: 0.75 }, { opacity: 0, ease: 'power1.in', scrollTrigger: { trigger: st, start: 'top 85%', end: () => `top ${hdr()}`, scrub: true } });
+      gsap.fromTo(st.querySelectorAll('.stage__text > *'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, ease: 'power2.out', scrollTrigger: { trigger: st, start: 'top 45%', end: 'top 15%', scrub: true } });
     }
-    box.append(layer);
-    const strips = [...layer.children];
-    gsap.set(b.img, { autoAlpha: 0 });
-    tl = gsap.timeline({ onComplete: () => { gsap.set(b.img, { autoAlpha: 1 }); layer.remove(); gsap.set(a.st, { autoAlpha: 0, scale: 1 }); } });
-    const order = dir > 0 ? strips : [...strips].reverse();
-    tl.set(b.st, { yPercent: 0 }, 0)
-      .fromTo(b.heat, { opacity: 0.8 }, { opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.25)
-      .to(a.st, { scale: 0.94, duration: 0.45, ease: 'power2.out' }, 0)
-      .fromTo(order, { xPercent: (j) => (j % 2 ? 104 : -104), '--hot': 1 }, { xPercent: 0, '--hot': 0, duration: 0.34, ease: 'expo.out', stagger: 0.035 }, 0)
-      .fromTo(b.text, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3, stagger: 0.04, ease: 'power2.out' }, 0.2);
-  };
-  // inside the block every wheel notch or small swipe moves exactly one stage. The scroll position
-  // is kept on that stage's spot (inside the pin, so nothing on screen moves), and past the first
-  // or last stage the page simply scrolls on. No anticipatePin: with smooth scroll it caused a jump.
-  const posOf = (i) => Math.min(trig.end - 2, Math.max(trig.start + 2, trig.start + (trig.end - trig.start) * (i / (n - 1))));
-  let lock = 0;
-  const park = (i) => { if (lenis) lenis.scrollTo(posOf(i), { immediate: true, force: true }); else scrollTo(0, posOf(i)); };
-  const step = (dir) => {
-    const t = cur + dir;
-    if (t < 0 || t > n - 1) return false; // let the page leave the block
-    if (performance.now() > lock) { lock = performance.now() + 300; show(t); park(t); }
-    return true;
-  };
-  const inside = () => trig.isActive;
-  addEventListener('wheel', (e) => {
-    if (!inside() || Math.abs(e.deltaY) < 2) return;
-    if (step(e.deltaY > 0 ? 1 : -1) || performance.now() < lock) { e.preventDefault(); e.stopImmediatePropagation(); }
-  }, { capture: true, passive: false });
-  let ty = null;
-  addEventListener('touchstart', (e) => { ty = inside() ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener('touchmove', (e) => {
-    if (ty === null || !inside()) return;
-    const dy = ty - e.touches[0].clientY;
-    const dir = dy > 0 ? 1 : -1;
-    const leaving = (dir > 0 && cur === n - 1) || (dir < 0 && cur === 0);
-    if (leaving) return;
-    e.preventDefault();
-    if (Math.abs(dy) > 10) { step(dir); ty = null; }
-  }, { passive: false });
-  trig = ScrollTrigger.create({
-    trigger: list, start: () => `top ${hdr()}`, end: () => `+=${(n - 1) * innerHeight * 0.6}`,
-    pin: true, invalidateOnRefresh: true,
-    // arriving with momentum: stop right on the first (or, from below, the last) stage
-    onEnter: () => { show(0); park(0); },
-    onEnterBack: () => { show(n - 1); park(n - 1); },
-    onUpdate: (st) => {
-      // dragging the scrollbar still works: follow the position
-      if (performance.now() < lock) return;
-      const t = Math.round(st.progress * (n - 1));
-      if (t !== cur) show(t);
-    },
+    if (next) {
+      // covered: pressed back into the dark as the next plate lands on it
+      gsap.to(st, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
+      gsap.to(dim, { opacity: 0.7, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${hdr()}`, scrub: true } });
+    }
   });
+  // each plate has its own resting point. When the scroll comes to rest inside the block, it
+  // settles on the next plate in the direction of travel, so any swipe or wheel flick moves one plate
+  const h = () => stages[0].offsetHeight;
+  const p0 = () => list.getBoundingClientRect().top + scrollY - hdr();
+  let idle = 0, lastY = scrollY, dir = 1, touching = false, snapping = false;
+  addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  addEventListener('touchend', () => { touching = false; arm(); }, { passive: true });
+  const settle = () => {
+    if (touching || snapping) return;
+    const y = scrollY, H = h(), f = (y - p0()) / H;
+    if (f < -0.45 || f > n - 1 + 0.35) return; // outside the block: leave the page alone
+    const from = Math.round(f);
+    let t = dir > 0 ? Math.ceil(f - 0.06) : Math.floor(f + 0.06);
+    t = Math.max(0, Math.min(n - 1, t));
+    if (Math.abs(f - from) < 0.02 && t === from) return;
+    const to = p0() + t * H;
+    if (Math.abs(to - y) < 2) return;
+    snapping = true;
+    const done = () => { snapping = false; };
+    if (lenis) lenis.scrollTo(to, { duration: 0.5, easing: (k) => 1 - Math.pow(1 - k, 3), lock: true, onComplete: done });
+    else { scrollTo({ top: to, behavior: 'smooth' }); setTimeout(done, 550); }
+  };
+  const arm = () => { clearTimeout(idle); idle = setTimeout(settle, 110); };
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
+    lastY = y;
+    arm();
+  }, { passive: true });
 }
 
 

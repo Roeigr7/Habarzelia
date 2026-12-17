@@ -253,9 +253,12 @@ html.intro-play body{overflow:hidden}
 .stage__text p{margin:0;max-width:34ch;color:var(--ash);font-size:var(--s1)}
 @media (max-width:899px){.stage{min-height:84svh}.stage__media img{object-position:50% 35%}}
 /* scripted: the stages stack into one full screen that is pinned while they change */
-.stages.is-stack{display:block;position:relative;height:100svh;overflow:hidden;gap:0;background:#0d0c0b}
-.stages.is-stack .stage{position:absolute;inset:0;min-height:0;will-change:transform}
+/* scripted: the stages stack like plates on the anvil. Each one is sticky under the header, the next
+   slides up over it with the scroll itself (so it follows the finger exactly) and snaps into place */
+.stages.is-stack{display:block;gap:0;background:#0d0c0b;--hdr:76px}
+.stages.is-stack .stage{position:sticky;top:var(--hdr);height:calc(100svh - var(--hdr));min-height:0;transform-origin:50% 0}
 .stages.is-stack .stage__media{inset:0;will-change:transform}
+.stage__dim{position:absolute;inset:0;z-index:4;background:#0a0908;opacity:0;pointer-events:none}
 .stage__forge{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .stage__forge i{position:absolute;inset-inline:0;background-repeat:no-repeat;will-change:transform;--hot:0}
 .stage__forge i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 150 40/.9),rgb(255 90 20/.55));mix-blend-mode:screen;opacity:var(--hot)}

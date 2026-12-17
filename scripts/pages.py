@@ -40,12 +40,15 @@ def page(path, title, desc, h1, eyebrow, lead, hero_img, hero_alt, body, crumb, 
 '''
     out=os.path.join(ROOT,path.strip('/'),'index.html') if path!='/404' else os.path.join(ROOT,'404.html')
     os.makedirs(os.path.dirname(out),exist_ok=True)
-    _n=[0]
+    # a forged bar (each with its own end shape) sits right above every section heading
+    import re as _re
+    _shapes=['flower','heart','spiral','scroll','ring','leaf','wave']
+    _n=[len(path)]
     def _rep(m):
         _n[0]+=1
-        return m.group(0)+f'\n  <!-- include:divider-{(_n[0]+len(path))%6+1} -->\n'
-    import re as _re
-    html=_re.sub(r'(?m)^  </section>\n',_rep,html)
+        return f'{m.group(1)}<!-- include:fh-{_shapes[_n[0]%7]} -->\n{m.group(1)}<h2 '
+    html=_re.sub(r'(?m)^( +)<h2 (?=id=)',_rep,html)
+    html=_re.sub(r'<h2 (id="[^"]+")>',r'<h2 \1 class="heat">',html)
     open(out,'w').write(html)
 
 def wa(text): 

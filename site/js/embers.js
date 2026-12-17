@@ -1,8 +1,9 @@
-// Rising forge embers behind the hero. Pauses off-screen and when the tab is hidden.
+// A few faint embers drifting up from the forge side of the hero. Deliberately sparse:
+// they should read as heat in the air, not as a particle effect. Pauses off-screen.
 export function startEmbers(canvas) {
   const ctx = canvas.getContext('2d');
   let w, h, dpr, raf = 0, running = false;
-  const N = innerWidth < 700 ? 34 : 70;
+  const N = innerWidth < 700 ? 10 : 18;
   const pts = [];
 
   function resize() {
@@ -12,12 +13,14 @@ export function startEmbers(canvas) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   const spawn = (p, initial) => {
-    p.x = Math.random() * w;
-    p.y = initial ? Math.random() * h : h + 10;
-    p.r = 0.6 + Math.random() * 1.9;
-    p.vy = 0.35 + Math.random() * 1.1;
+    // biased to the smith's side of the photo (left), rising slowly and dimming fast
+    p.x = w * (0.05 + Math.pow(Math.random(), 1.6) * 0.6);
+    p.y = initial ? h * (0.45 + Math.random() * 0.55) : h + 6;
+    p.r = 0.5 + Math.random() * 0.9;
+    p.vy = 0.18 + Math.random() * 0.4;
     p.sway = Math.random() * Math.PI * 2;
-    p.life = 0.4 + Math.random() * 0.6;
+    p.life = 0.25 + Math.random() * 0.35;
+    p.fl = Math.random() * 6;
     return p;
   };
   resize();
@@ -29,16 +32,16 @@ export function startEmbers(canvas) {
     ctx.globalCompositeOperation = 'lighter';
     for (const p of pts) {
       p.y -= p.vy;
-      p.sway += 0.02;
-      p.x += Math.sin(p.sway) * 0.4;
-      const fade = Math.max(0, Math.min(1, p.y / h)) * p.life;
-      if (p.y < -10) spawn(p, false);
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
-      g.addColorStop(0, `rgba(255,220,150,${fade})`);
-      g.addColorStop(0.35, `rgba(255,120,30,${fade * 0.6})`);
-      g.addColorStop(1, 'rgba(255,80,20,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(p.x - p.r * 4, p.y - p.r * 4, p.r * 8, p.r * 8);
+      p.sway += 0.012;
+      p.fl += 0.15;
+      p.x += Math.sin(p.sway) * 0.25;
+      const rise = Math.max(0, Math.min(1, (p.y / h - 0.3) / 0.7));
+      const fade = rise * p.life * (0.75 + 0.25 * Math.sin(p.fl));
+      if (p.y < h * 0.3) spawn(p, false);
+      ctx.fillStyle = `rgba(255,${150 + Math.round(70 * rise)},90,${fade})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
     }
     raf = requestAnimationFrame(frame);
   }

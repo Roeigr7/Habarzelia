@@ -49,68 +49,93 @@ function heroTitle() {
   lines.forEach((line, i) => {
     const chars = line.querySelectorAll('.ch');
     tl.fromTo(chars,
-      { yPercent: 118, rotate: 6, opacity: 1, color: '#fff1c9', textShadow: '0 0 22px rgba(255,150,50,.95), 0 0 60px rgba(255,90,31,.6)' },
+      { yPercent: 118, rotate: 6, opacity: 1, color: '#ffc46b' },
       { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, i * 0.16)
-      .to(chars, { color: '#ece7db', textShadow: '0 0 0 rgba(255,150,50,0), 0 0 0 rgba(255,90,31,0)', duration: 1.8, ease: 'power2.inOut', stagger: 0.035 }, i * 0.16 + 0.55);
+      .to(chars, { color: '#ece7db', duration: 1.6, ease: 'power2.inOut', stagger: 0.035 }, i * 0.16 + 0.5);
   });
   return split;
 }
 
-/* ---- headings start chalk-white and take on forge colour once, as they scroll in ---- */
+/* ---- headings start chalk-white and fill with forge colour as you scroll; they never cool back ---- */
+const heatTo = (el, v) => {
+  const cur = +el.style.getPropertyValue('--heat') || 0;
+  if (v > cur) el.style.setProperty('--heat', v.toFixed(3));
+};
 function heatHeadings() {
   document.querySelectorAll('.heat').forEach((el) => {
+    if (el.dataset.forged) return; // driven by the bar above it
     el.style.setProperty('--heat', 0);
-    const ignite = () => gsap.to(el, { '--heat': 1, duration: 1.6, ease: 'power2.inOut' });
-    if (el.closest('.page-hero, .hero')) { gsap.delayedCall(0.5, ignite); return; }
-    ScrollTrigger.create({ trigger: el, start: 'top 82%', once: true, onEnter: ignite });
+    if (el.closest('.page-hero, .hero')) {
+      gsap.to(el, { '--heat': 1, duration: 1.6, ease: 'power2.inOut', delay: 0.5 });
+      return;
+    }
+    ScrollTrigger.create({ trigger: el, start: 'top 92%', end: 'top 45%', onUpdate: (st) => heatTo(el, st.progress) });
   });
 }
 
-/* ---- forged scroll dividers: a continuous heat gradient rides the tip ---- */
+/* ---- forged bars: drawn hot along the scroll, the heading below fills with it ---- */
 let gid = 0;
+const BAR_H = 120;
 function dividers() {
   const NS = 'http://www.w3.org/2000/svg';
   document.querySelectorAll('[data-forge]').forEach((svg) => {
     const cold = svg.querySelector('.bar-cold');
     const hot = svg.querySelector('.bar-hot');
-    const L = hot.getTotalLength();
+    const d0 = hot.getAttribute('d');
+    const head = svg.parentElement.querySelector(':scope > h2.heat') || svg.nextElementSibling;
+    const h2 = head && head.matches('h2.heat') ? head : null;
+    if (h2) { h2.dataset.forged = '1'; h2.style.setProperty('--heat', 0); }
+
     const id = `hg${gid++}`;
     const grad = document.createElementNS(NS, 'linearGradient');
     grad.id = id;
     grad.setAttribute('gradientUnits', 'userSpaceOnUse');
     grad.setAttribute('y1', 0); grad.setAttribute('y2', 0);
-    [[0, '#fff6dc', 1], [0.04, '#ffd27a', 1], [0.14, '#ff8a2a', 1], [0.32, '#e5481a', 0.95], [0.6, '#7a2a10', 0.7], [1, '#3a332d', 0]].forEach(([o, c, a]) => {
+    // white-hot at the tip, settling into a forge orange that stays
+    [[0, '#fff6dc'], [0.03, '#ffd27a'], [0.1, '#ff9d2e'], [0.3, '#ff5a1f'], [1, '#c2401a']].forEach(([o, c]) => {
       const st = document.createElementNS(NS, 'stop');
-      st.setAttribute('offset', o); st.setAttribute('stop-color', c); st.setAttribute('stop-opacity', a);
+      st.setAttribute('offset', o); st.setAttribute('stop-color', c);
       grad.append(st);
     });
     svg.querySelector('defs').append(grad);
     hot.setAttribute('stroke', `url(#${id})`);
-    hot.style.filter = 'drop-shadow(0 0 5px rgba(255,140,40,.75))';
+    hot.style.filter = 'drop-shadow(0 0 4px rgba(255,120,40,.55))';
     const tip = document.createElementNS(NS, 'circle');
     tip.setAttribute('r', 7);
     tip.setAttribute('fill', '#fff6dc');
-    tip.style.filter = 'drop-shadow(0 0 6px #ffb000) drop-shadow(0 0 16px #ff5a1f)';
+    tip.style.filter = 'drop-shadow(0 0 6px #ffb000) drop-shadow(0 0 14px #ff5a1f)';
     svg.append(tip);
-    cold.style.strokeDasharray = `${L} ${L}`;
-    hot.style.strokeDasharray = `${L} ${L}`;
-    let last = 0;
-    const render = (pr) => {
-      const head = Math.max(0.001, pr * L);
-      cold.style.strokeDashoffset = L - head;
-      hot.style.strokeDashoffset = L - head;
-      const pt = hot.getPointAtLength(head);
-      // the bar is drawn right → left, so the glow trails to the right of the tip
-      grad.setAttribute('x1', pt.x); grad.setAttribute('x2', pt.x + 620);
-      tip.setAttribute('cx', pt.x); tip.setAttribute('cy', pt.y);
-      const cool = pr > 0.9 ? 1 - (pr - 0.9) / 0.1 : 1;
-      hot.style.opacity = cool;
-      tip.style.opacity = pr <= 0.001 ? 0 : cool;
-      if (pr - last > 0.006 && cool > 0.2) spark(svg, pt.x, pt.y);
-      last = pr;
+
+    // the straight run stretches to the column width; the forged end keeps its shape
+    let L = 0, W = 1200;
+    const fit = () => {
+      const r = svg.getBoundingClientRect();
+      W = r.height ? Math.max(420, Math.round((r.width / r.height) * BAR_H)) : 1200;
+      svg.setAttribute('viewBox', `0 0 ${W} ${BAR_H}`);
+      const d = d0.replace(/^M1190 60/, `M${W - 10} 60`);
+      cold.setAttribute('d', d); hot.setAttribute('d', d);
+      L = hot.getTotalLength();
+      hot.style.strokeDasharray = `${L} ${L}`;
+      render(best, true);
     };
-    render(0);
-    ScrollTrigger.create({ trigger: svg, start: 'top 95%', end: 'top 25%', scrub: 1, onUpdate: (st) => render(st.progress) });
+    let best = 0, last = 0;
+    function render(pr, force) {
+      if (!force && pr <= best) return;
+      best = pr;
+      const at = Math.max(0.001, pr * L);
+      hot.style.strokeDashoffset = L - at;
+      const pt = hot.getPointAtLength(at);
+      // the bar runs right → left, so the heat trails to the right of the tip
+      grad.setAttribute('x1', pt.x); grad.setAttribute('x2', pt.x + W * 0.9);
+      tip.setAttribute('cx', pt.x); tip.setAttribute('cy', pt.y);
+      tip.style.opacity = pr <= 0.001 || pr >= 0.999 ? 0 : 1;
+      if (!force && pr - last > 0.01 && pr < 0.999) spark(svg, pt.x, pt.y);
+      last = pr;
+      if (h2) h2.style.setProperty('--heat', Math.min(1, pr * 1.05).toFixed(3));
+    }
+    fit();
+    ScrollTrigger.addEventListener('refreshInit', fit);
+    ScrollTrigger.create({ trigger: svg, start: 'top 92%', end: 'top 38%', scrub: 0.6, onUpdate: (st) => render(st.progress) });
   });
 }
 function spark(svg, x, y) {
@@ -260,10 +285,11 @@ function parallax() {
 const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
 export async function initScroll() {
   heroTitle();
-  for (const step of [smooth, heatHeadings, dividers, processStory, worksWall, boardFollow, reel, parallax]) {
+  for (const step of [smooth, processStory, dividers, heatHeadings, worksWall, boardFollow, reel, parallax]) {
     await yieldTask();
     step();
   }
   await yieldTask();
+  ScrollTrigger.sort();
   ScrollTrigger.refresh();
 }

@@ -539,3 +539,9 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .site-footer a.credit:hover,.site-footer a.credit:focus-visible{color:var(--flame)}
 .site-footer a.credit:hover::after,.site-footer a.credit:focus-visible::after{transform:scaleX(1)}
 @media (max-width:599px){.contact .btn[type=submit]{justify-self:stretch;width:100%;padding-inline:1em}}
+/* contact inputs: lighter steel plates so each field reads clearly on the dark section */
+.contact .field input,.contact .field select,.contact .field textarea{background-color:#2a2d31;border-bottom-color:#55595e}
+.contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{background-color:#2f3236;border-bottom-color:#6a6e73}
+.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#32353a}
+.contact .field textarea::placeholder{color:#a19b92}
+.contact .field select option{background:#2a2d31}

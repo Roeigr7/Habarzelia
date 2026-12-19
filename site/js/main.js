@@ -209,25 +209,65 @@ if ('IntersectionObserver' in window) {
   }), { rootMargin: '200px 0px' });
   addEventListener('load', () => document.querySelectorAll(ZOOM).forEach((el) => io.observe(el)), { once: true });
 }
+// photos in the same group (gallery grid, works carousel, or the page) that are on show, in order
+const groupOf = (btn) => {
+  const box = btn.closest('.masonry, .carousel__track') || document.querySelector('main');
+  return [...box.querySelectorAll(ZOOM)].filter((el) => el.offsetParent !== null && !el.closest('[hidden]'));
+};
+const metaOf = (el) => {
+  const ti = el.querySelector('img');
+  return { src: fullOf(el), thumb: ti?.currentSrc || '', ratio: ti && ti.naturalWidth ? ti.naturalWidth / ti.naturalHeight : 0.8, cap: el.getAttribute('data-caption') || '' };
+};
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest(ZOOM);
-  if (!btn) return;
-  const src = fullOf(btn);
-  // never open on an empty frame: wait for the big file, or show the sharp thumbnail already on screen
-  const ti = btn.querySelector('img');
-  const thumb = ti?.currentSrc || '';
-  const ratio = ti && ti.naturalWidth ? ti.naturalWidth / ti.naturalHeight : 0.8;
+  if (!btn || btn.closest('dialog')) return;
+  const list = groupOf(btn);
+  let at = Math.max(0, list.indexOf(btn));
+  // never open on an empty frame: wait briefly for the big file, else show the sharp thumbnail already on screen
   await Promise.race([warm(btn), new Promise((r) => setTimeout(r, 350))]);
-  const big = new Image(); big.src = src;
-  const first = big.complete && big.naturalWidth ? src : (thumb || src);
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
-  const cap = btn.getAttribute('data-caption') || '';
-  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img src="${first}" alt="${cap}" style="--r:${ratio.toFixed(4)}"><p>${cap}</p>`;
+  const many = list.length > 1;
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>${many ? `<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button><button class="lightbox__nav lightbox__nav--next" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<img alt=""><p></p>${many ? '<span class="lightbox__count" aria-live="polite"></span>' : ''}`;
+  const img = dlg.querySelector('img');
+  const cap = dlg.querySelector('p');
+  const count = dlg.querySelector('.lightbox__count');
+  const show = (k) => {
+    at = (k + list.length) % list.length;
+    const el = list[at];
+    const m = metaOf(el);
+    const big = new Image(); big.src = m.src;
+    const ready = big.complete && big.naturalWidth;
+    img.style.setProperty('--r', m.ratio.toFixed(4));
+    img.src = ready ? m.src : (m.thumb || m.src);
+    img.alt = m.cap; cap.textContent = m.cap;
+    if (count) count.textContent = `${at + 1} מתוך ${list.length}`;
+    if (!ready) warm(el).then(() => { if (list[at] === el) img.src = m.src; });
+    // have the neighbours ready before they are asked for
+    if (many) { warm(list[(at + 1) % list.length]); warm(list[(at - 1 + list.length) % list.length]); }
+  };
   document.body.append(dlg);
-  if (first !== src) warm(btn).then(() => { const im = dlg.querySelector('img'); if (im) im.src = src; });
+  show(at);
   dlg.addEventListener('close', () => dlg.remove());
-  dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.lightbox__close')) dlg.close(); });
+  dlg.addEventListener('click', (ev) => {
+    if (ev.target.closest('.lightbox__nav--next')) return show(at + 1);
+    if (ev.target.closest('.lightbox__nav--prev')) return show(at - 1);
+    if (ev.target === dlg || ev.target.closest('.lightbox__close')) dlg.close();
+  });
+  // right to left: the left arrow moves forward
+  dlg.addEventListener('keydown', (ev) => {
+    if (!many) return;
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); show(at + 1); }
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); show(at - 1); }
+  });
+  let x0 = null, y0 = 0;
+  dlg.addEventListener('touchstart', (ev) => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+  dlg.addEventListener('touchend', (ev) => {
+    if (x0 === null || !many) return;
+    const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(dx > 0 ? at + 1 : at - 1);
+  }, { passive: true });
   dlg.showModal();
 });
 

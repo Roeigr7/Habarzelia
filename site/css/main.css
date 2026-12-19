@@ -658,3 +658,4 @@ body.cta-on .wa-float{transform:translateY(calc(-1 * var(--cta-h,72px)))}
 .cta-bar .cta-sub{font-size:var(--s0);color:var(--ash)}
 @media (max-width:999px){.cta-bar .cta-sub{display:none}}
 @media (max-width:599px){.cta-bar strong{font-size:var(--s1)}.cta-bar .cta-long{display:none}.cta-bar .cta-short{display:inline}}
+.contact .field select,.contact .field select:hover,.contact .field select:focus{background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}

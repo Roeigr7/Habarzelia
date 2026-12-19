@@ -598,5 +598,3 @@ html.steps-snap{scroll-snap-type:y mandatory}
 /* contact tiles: phone in brass, location in forged iron with an ember mark */
 .contact__ways a[href^="tel:"] svg{background:linear-gradient(145deg,#c9a25b,#8f6f34);color:#1a1510}
 .contact__ways a[href*="waze"] svg,.contact__ways a[href*="maps"] svg{background:linear-gradient(145deg,#4a4f55,#2b2e32);color:#ff9d2e}
-.page-hero--gal .hero__media img{object-position:45% 40%}
-@media (min-width:1000px){.page-hero--gal .hero__media img{left:4%;filter:brightness(.88);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24%,#000 66%,transparent 100%),linear-gradient(to top,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 24%,#000 66%,transparent 100%),linear-gradient(to top,transparent 0,#000 18%,#000 82%,transparent 100%)}}

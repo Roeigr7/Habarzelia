@@ -671,3 +671,5 @@ body:has(.hero__title) .cta-bar{display:none}
 /* intro X: larger, framed in flame, clear of the phone's notch and status bar */
 .intro .intro__close{top:max(1.25rem,calc(env(safe-area-inset-top) + .75rem));inset-inline-end:max(1rem,env(safe-area-inset-left));width:56px;height:56px;z-index:20;border:2px solid var(--flame);background:rgb(10 9 8/.72);color:#fff;box-shadow:0 6px 18px -6px rgb(0 0 0/.7)}
 .intro .intro__close svg{width:26px;height:26px}
+.reel::before{background:linear-gradient(rgb(20 17 15/.28),rgb(20 17 15/.28)),radial-gradient(60% 55% at 50% 50%,rgb(14 12 11/.5),transparent 80%)}
+.reel__video{filter:brightness(1.3) saturate(1.1) contrast(1.03)}

@@ -647,3 +647,6 @@ body.cta-on .wa-float{transform:translateY(calc(-1 * var(--cta-h,72px)))}
 @media (max-width:599px){.cta-bar{padding:.6rem var(--gutter)}.cta-bar strong{font-size:var(--s0)}.cta-bar span{display:none}.cta-bar .btn{padding-inline:1.2em}}
 @media (prefers-reduced-motion:reduce){.cta-bar,.wa-float{transition:none}}
 .reel::before{background:linear-gradient(rgb(20 17 15/.55),rgb(20 17 15/.55)),radial-gradient(70% 70% at 50% 50%,rgb(14 12 11/.6),transparent 75%)}
+/* equal breathing room above and below every section: no stray margins at either edge */
+:is(.section,.works,.world,.reel) .wrap > :last-child,:is(.section,.works,.world,.reel) .wrap > * > :last-child,:is(.section,.works,.world,.reel) .wrap > * > * > :last-child{margin-bottom:0}
+:is(.section,.works,.world,.reel) .wrap > :first-child,:is(.section,.works,.world,.reel) .wrap > * > :first-child{margin-top:0}

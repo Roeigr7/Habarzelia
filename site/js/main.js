@@ -118,6 +118,17 @@ document.querySelectorAll('.slide__img').forEach((el) => {
   el.dataset.caption = cap;
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
 });
+// every other content photo opens large as well
+document.querySelectorAll('main picture img').forEach((img) => {
+  if (img.closest('.hero__media, [data-full], .slide__img, .video-thumb, a, button')) return;
+  const pic = img.closest('picture');
+  const cap = img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt || '';
+  pic.classList.add('zoomable');
+  pic.setAttribute('role', 'button'); pic.tabIndex = 0;
+  pic.setAttribute('aria-label', `הגדלה: ${cap}`);
+  pic.dataset.caption = cap;
+  pic.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
+});
 const fullOf = (el) => {
   if (el.dataset.full) return el.dataset.full;
   const set = el.querySelector('source[type="image/webp"]')?.getAttribute('srcset') || '';
@@ -125,7 +136,7 @@ const fullOf = (el) => {
   return last || el.querySelector('img')?.currentSrc || '';
 };
 document.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-full], .slide__img');
+  const btn = e.target.closest('[data-full], .slide__img, .zoomable');
   if (!btn) return;
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
@@ -159,7 +170,7 @@ async function motion() {
   else addEventListener('load', startReelVideo, { once: true });
   if (reduce) return;
   // Inner pages have nothing animated above the fold: load the scroll engine on first interaction.
-  if (!document.querySelector('.hero__title')) {
+  if (!document.querySelector('.hero__title, .page-hero h1')) {
     await new Promise((r) => {
       const ev = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
       const go = () => { ev.forEach((e) => removeEventListener(e, go)); r(); };

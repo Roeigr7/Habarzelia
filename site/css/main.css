@@ -201,7 +201,8 @@ html.intro-play body{overflow:hidden}
 .page-hero .hero__media img{object-fit:cover}
 .page-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--plate) 6%,rgb(28 29 31/.55) 60%,rgb(28 29 31/.8))}
 .page-hero h1{font-size:var(--s4);max-width:16ch}
-.page-hero h1 .heat{display:block}
+.page-hero h1 .heat,.page-hero h1 .hot{display:block}
+.page-hero h1 .ch{display:inline-block}
 .crumbs{font-size:var(--s-1);color:var(--dim);margin-bottom:1rem}
 .crumbs ol{display:flex;gap:.5rem;list-style:none;margin:0;padding:0}
 .crumbs li+li::before{content:"/";margin-inline-end:.5rem;color:var(--seam)}
@@ -545,3 +546,40 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#32353a}
 .contact .field textarea::placeholder{color:#a19b92}
 .contact .field select option{background:#2a2d31}
+/* contact inputs: light parchment fields with dark text, the clearest contrast on the dark section */
+.contact .field input,.contact .field select,.contact .field textarea{background-color:#ebe5d9;color:#1c1d1f;border-bottom:3px solid #a89a82}
+.contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{background-color:#f1ece2;border-bottom-color:#8c7d64}
+.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#f7f3eb;border-bottom-color:#c4501a}
+.contact .field input::placeholder,.contact .field textarea::placeholder{color:#6a6358;opacity:1}
+.contact .field select option{background:#ebe5d9;color:#1c1d1f}
+.contact .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a5a20' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
+.contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4501a' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
+/* phone and location: forged brass tiles; WhatsApp stays green */
+.contact__ways svg{background:linear-gradient(145deg,#c9a25b,#8f6f34);color:#1a1510}
+.contact__ways a[href^="https://wa.me"] svg{background:#2a8a64;color:#fff}
+.contact__ways a:hover svg{filter:brightness(1.1)}
+/* gallery: a varied grid, some pieces tall, some wide */
+.masonry{columns:auto;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:clamp(120px,22vw,190px);grid-auto-flow:dense;gap:.75rem}
+@media (min-width:760px){.masonry{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1100px){.masonry{grid-template-columns:repeat(4,1fr);grid-auto-rows:170px}}
+.masonry figure{margin:0;position:relative;grid-row:span 2;min-height:0}
+.masonry figure:nth-child(7n+1){grid-row:span 3}
+.masonry figure:nth-child(7n+4){grid-column:span 2}
+.masonry figure:nth-child(7n+6){grid-row:span 1}
+.masonry figure[hidden]{display:none}
+.masonry button{height:100%;border-radius:0}
+.masonry button picture{display:block;height:100%}
+.masonry img{height:100%;object-fit:cover}
+.masonry figcaption{position:absolute;inset:auto 0 0;padding:1.6rem .7rem .55rem;color:var(--chalk);background:linear-gradient(to top,rgb(14 12 11/.85),transparent);pointer-events:none;opacity:0;transition:opacity .3s}
+.masonry figure:hover figcaption,.masonry figure:focus-within figcaption{opacity:1}
+@media (hover:none){.masonry figcaption{opacity:1}}
+/* every photo opens large */
+.zoomable{cursor:zoom-in}
+/* buttons: a short press so every tap shows */
+.carousel__btn,.tabs button,.menu-btn,.lightbox__close,.vdialog__close,.faq summary,.video-thumb,.masonry button{transition-property:transform,color,background-color,border-color,opacity;transition-duration:.18s}
+.btn:active,.carousel__btn:active,.tabs button:active,.menu-btn:active,.lightbox__close:active,.vdialog__close:active,.masonry button:active,.video-thumb:active,.nav-list a:active{transform:scale(.95);transition-duration:.08s}
+/* mobile menu: "home" first item only in the hamburger */
+@media (min-width:1061px){.nav-list .nav-home{display:none}}
+@media (prefers-reduced-motion:no-preference){.js .page-hero h1:not(.split){opacity:0;animation:hb-show 0s 3.5s forwards}}
+@keyframes hb-show{to{opacity:1}}
+.page-hero h1.split{display:block;text-wrap:wrap}

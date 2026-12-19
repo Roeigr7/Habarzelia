@@ -64,6 +64,26 @@ function heroTitle() {
   return split;
 }
 
+/* ---- inner-page titles: the same rise and heat wave as the home title.
+   The plain part cools back to chalk, the highlighted part keeps the forge gradient ---- */
+function pageTitle() {
+  const h = document.querySelector('.page-hero h1');
+  if (!h) return;
+  h.querySelectorAll('.heat').forEach((s) => { s.classList.remove('heat'); s.classList.add('hot'); });
+  SplitText.create(h, { type: 'words,chars', charsClass: 'ch', mask: 'words' });
+  h.classList.add('split');
+  const all = [...h.querySelectorAll('.ch')];
+  const hot = all.filter((c) => c.closest('.hot'));
+  const tone = (k) => gsap.utils.interpolate(['#ffd8a0', '#ffb04a', '#ff8a2a', '#ff5a1f'], k);
+  const tl = gsap.timeline({ delay: 0.15 });
+  tl.fromTo(all, { yPercent: 118, rotate: 6, color: '#ece7db' }, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.03 }, 0);
+  all.forEach((c, k) => {
+    const i = hot.indexOf(c);
+    const end = i < 0 ? '#ece7db' : tone(i / Math.max(1, hot.length - 1));
+    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: end, duration: 0.7 }], ease: 'power2.out' }, 0.7 + k * 0.045);
+  });
+}
+
 /* ---- headings fill from chalk-white to forge colour with the scroll, and empty again going up ---- */
 function heatHeadings() {
   document.querySelectorAll('.heat').forEach((el) => {
@@ -198,6 +218,7 @@ const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.
 export async function initScroll() {
   await window.__barsReady;
   heroTitle();
+  pageTitle();
   for (const step of [smooth, stepsSnap, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
     await yieldTask();
     step();

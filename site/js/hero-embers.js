@@ -33,13 +33,15 @@ export function startHeroEmbers(hero) {
   // that then slows and thins out over a few seconds
   const BASE = 0.5;
   let fuel = BASE, kick = 0, lastBoom = 0, lastY = scrollY;
-  const boom = () => {
+  const boom = (gap = 700, more = 1) => {
     const now = performance.now();
-    if (now - lastBoom < 700 || !on) return;
+    if (now - lastBoom < gap || !on) return;
     lastBoom = now;
     kick = 1;
-    for (let i = 0; i < (small ? 95 : 240); i++) spawn(true, true);
+    for (let i = 0; i < Math.round((small ? 95 : 240) * more); i++) spawn(true, true);
   };
+  // every tap or click on the hero sets off a slightly bigger burst
+  hero.addEventListener('pointerdown', () => boom(250, 1.3), { passive: true });
   // smooth scrolling moves a few pixels per event, so measure from where this gesture began
   let rest = 0;
   addEventListener('scroll', () => {

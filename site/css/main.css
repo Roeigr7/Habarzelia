@@ -650,3 +650,11 @@ body.cta-on .wa-float{transform:translateY(calc(-1 * var(--cta-h,72px)))}
 /* equal breathing room above and below every section: no stray margins at either edge */
 :is(.section,.works,.world,.reel) .wrap > :last-child,:is(.section,.works,.world,.reel) .wrap > * > :last-child,:is(.section,.works,.world,.reel) .wrap > * > * > :last-child{margin-bottom:0}
 :is(.section,.works,.world,.reel) .wrap > :first-child,:is(.section,.works,.world,.reel) .wrap > * > :first-child{margin-top:0}
+.lightbox img{width:min(94vw,calc(84vh * var(--r,1)),1400px);height:auto;aspect-ratio:var(--r,auto);object-fit:contain;background:#141210}
+.cta-bar p{flex-direction:row;align-items:baseline;gap:1.1rem;min-width:0;white-space:nowrap;overflow:hidden}
+.cta-bar strong{font-size:var(--s2);line-height:1}
+.cta-bar strong span{display:inline;font:inherit;color:inherit}
+.cta-bar .cta-short{display:none}
+.cta-bar .cta-sub{font-size:var(--s0);color:var(--ash)}
+@media (max-width:999px){.cta-bar .cta-sub{display:none}}
+@media (max-width:599px){.cta-bar strong{font-size:var(--s1)}.cta-bar .cta-long{display:none}.cta-bar .cta-short{display:inline}}

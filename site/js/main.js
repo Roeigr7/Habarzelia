@@ -154,20 +154,54 @@ document.querySelectorAll('main picture img').forEach((img) => {
   pic.dataset.caption = cap;
   pic.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
 });
+// the right size for this screen: the smallest WebP at least as wide as the screen in device pixels
 const fullOf = (el) => {
-  if (el.dataset.full) return el.dataset.full;
   const set = el.querySelector('source[type="image/webp"]')?.getAttribute('srcset') || '';
-  const last = set.split(',').map((x) => x.trim().split(' ')[0]).filter(Boolean).pop();
-  return last || el.querySelector('img')?.currentSrc || '';
+  const opts = set.split(',').map((x) => x.trim().split(' ')).filter((x) => x[0]).map(([u, w]) => [u, parseInt(w, 10) || 0]).sort((a, b) => a[1] - b[1]);
+  const need = Math.min(innerWidth, 1400) * Math.min(devicePixelRatio || 1, 2);
+  const pick = opts.find((o) => o[1] >= need) || opts[opts.length - 1];
+  return pick?.[0] || el.dataset.full || el.querySelector('img')?.currentSrc || '';
 };
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-full], .slide__img, .zoomable');
+const ZOOM = '[data-full], .slide__img, .zoomable';
+const warmed = new Map();
+const warm = (el) => {
+  const src = fullOf(el);
+  if (!src || warmed.has(src)) return warmed.get(src);
+  const im = new Image(); im.decoding = 'async'; im.src = src;
+  const ready = im.decode().catch(() => {});
+  warmed.set(src, ready);
+  return ready;
+};
+// fetch the large file as soon as a finger or pointer heads for a photo
+['pointerenter', 'pointerdown', 'focusin', 'touchstart'].forEach((ev) => document.addEventListener(ev, (e) => {
+  const el = e.target.closest?.(ZOOM); if (el) warm(el);
+}, { passive: true, capture: true }));
+// and quietly for the photos already on screen, once the page is idle
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    (window.requestIdleCallback || setTimeout)(() => warm(e.target));
+  }), { rootMargin: '200px 0px' });
+  addEventListener('load', () => document.querySelectorAll(ZOOM).forEach((el) => io.observe(el)), { once: true });
+}
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest(ZOOM);
   if (!btn) return;
+  const src = fullOf(btn);
+  // never open on an empty frame: wait for the big file, or show the sharp thumbnail already on screen
+  const ti = btn.querySelector('img');
+  const thumb = ti?.currentSrc || '';
+  const ratio = ti && ti.naturalWidth ? ti.naturalWidth / ti.naturalHeight : 0.8;
+  await Promise.race([warm(btn), new Promise((r) => setTimeout(r, 350))]);
+  const big = new Image(); big.src = src;
+  const first = big.complete && big.naturalWidth ? src : (thumb || src);
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
   const cap = btn.getAttribute('data-caption') || '';
-  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img src="${fullOf(btn)}" alt="${cap}"><p>${cap}</p>`;
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img src="${first}" alt="${cap}" style="--r:${ratio.toFixed(4)}"><p>${cap}</p>`;
   document.body.append(dlg);
+  if (first !== src) warm(btn).then(() => { const im = dlg.querySelector('img'); if (im) im.src = src; });
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.lightbox__close')) dlg.close(); });
   dlg.showModal();

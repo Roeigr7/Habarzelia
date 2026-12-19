@@ -634,3 +634,16 @@ body:has(.page-hero) .site-header{border-bottom-color:#26282b}
 .contact .field select option{background:#212327;color:#f1ece2}
 .contact .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d2e' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
+/* ---------- bottom sign-up panel, on every page ---------- */
+.cta-bar{position:fixed;inset:auto 0 0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem max(var(--gutter),calc((100% - var(--wrap))/2));background:rgb(13 13 14/.94);border-top:1px solid #2c2e31;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transform:translateY(105%);transition:transform .45s var(--ease);will-change:transform}
+.cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff8a2a 30%,#ffd27a 50%,#ff8a2a 70%,transparent)}
+.cta-bar.is-on{transform:none}
+.cta-bar p{margin:0;display:flex;flex-direction:column;line-height:1.25;max-width:none}
+.cta-bar strong{font:700 var(--s1)/1.1 var(--display);color:var(--chalk);letter-spacing:.01em}
+.cta-bar span{font-size:var(--s-1);color:var(--ash)}
+.cta-bar .btn{flex:none;min-height:46px}
+.wa-float{transition:background-color .3s,transform .45s var(--ease)}
+body.cta-on .wa-float{transform:translateY(calc(-1 * var(--cta-h,72px)))}
+@media (max-width:599px){.cta-bar{padding:.6rem var(--gutter)}.cta-bar strong{font-size:var(--s0)}.cta-bar span{display:none}.cta-bar .btn{padding-inline:1.2em}}
+@media (prefers-reduced-motion:reduce){.cta-bar,.wa-float{transition:none}}
+.reel::before{background:linear-gradient(rgb(20 17 15/.55),rgb(20 17 15/.55)),radial-gradient(70% 70% at 50% 50%,rgb(14 12 11/.6),transparent 75%)}

@@ -109,6 +109,23 @@ document.querySelectorAll('.faq details').forEach((d) => {
   });
 });
 
+/* ---------- bottom sign-up panel: shows once the first screen is passed, hides by the contact form and footer ---------- */
+const ctaBar = document.querySelector('[data-cta-bar]');
+if (ctaBar) {
+  const ends = [...document.querySelectorAll('#contact, .site-footer')];
+  const seen = new Set();
+  const update = () => {
+    const on = scrollY > innerHeight * 0.6 && seen.size === 0;
+    ctaBar.classList.toggle('is-on', on);
+    document.body.classList.toggle('cta-on', on);
+    document.body.style.setProperty('--cta-h', ctaBar.offsetHeight + 'px');
+  };
+  const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); update(); });
+  ends.forEach((el) => io.observe(el));
+  addEventListener('scroll', update, { passive: true });
+  update();
+}
+
 /* ---------- press pulse on every button ---------- */
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.btn, .wa-float, .menu-btn, .carousel__btn, .tabs button, .intro__sound, .intro__skip, .lightbox__close, .vdialog__close, .contact__ways a');

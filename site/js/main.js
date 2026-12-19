@@ -69,7 +69,21 @@ document.addEventListener('click', (e) => {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });
   dlg.showModal();
+  // start right away, with sound: play() inside the tap counts as the user's permission for audio
+  const v = dlg.querySelector('video');
+  v.muted = false; v.volume = 1;
+  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
 });
+// warm the film up before the tap: fetch its opening as soon as a play button is near the screen
+if ('IntersectionObserver' in window) {
+  const vio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    vio.unobserve(e.target);
+    const src = innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? e.target.dataset.video.replace('-720', '-1080') : e.target.dataset.video;
+    const pv = document.createElement('video'); pv.preload = 'auto'; pv.muted = true; pv.src = src; pv.load();
+  }), { rootMargin: '300px 0px' });
+  addEventListener('load', () => document.querySelectorAll('[data-video]').forEach((b) => vio.observe(b)), { once: true });
+}
 
 /* ---------- hero background video: loads after the page is idle ---------- */
 function startReelVideo() {
@@ -110,7 +124,7 @@ document.querySelectorAll('.faq details').forEach((d) => {
 });
 
 /* ---------- bottom sign-up panel: shows once the first screen is passed, hides by the contact form and footer ---------- */
-const ctaBar = document.querySelector('[data-cta-bar]');
+const ctaBar = document.querySelector('.hero__title') ? null : document.querySelector('[data-cta-bar]');
 if (ctaBar) {
   const ends = [...document.querySelectorAll('#contact, .site-footer')];
   const seen = new Set();

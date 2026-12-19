@@ -109,6 +109,14 @@ document.querySelectorAll('.faq details').forEach((d) => {
   });
 });
 
+/* ---------- press pulse on every button ---------- */
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.btn, .wa-float, .menu-btn, .carousel__btn, .tabs button, .intro__sound, .intro__skip, .lightbox__close, .vdialog__close, .contact__ways a');
+  if (!el) return;
+  el.classList.remove('is-pulse'); void el.offsetWidth; el.classList.add('is-pulse');
+  el.addEventListener('animationend', () => el.classList.remove('is-pulse'), { once: true });
+}, { passive: true });
+
 /* ---------- lightbox ---------- */
 // the works carousel on the home page opens the same lightbox: the biggest WebP in each slide
 document.querySelectorAll('.slide__img').forEach((el) => {

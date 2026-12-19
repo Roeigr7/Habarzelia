@@ -558,21 +558,26 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact__ways svg{background:linear-gradient(145deg,#c9a25b,#8f6f34);color:#1a1510}
 .contact__ways a[href^="https://wa.me"] svg{background:#2a8a64;color:#fff}
 .contact__ways a:hover svg{filter:brightness(1.1)}
-/* gallery: a varied grid, some pieces tall, some wide */
-.masonry{columns:auto;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:clamp(120px,22vw,190px);grid-auto-flow:dense;gap:.75rem}
-@media (min-width:760px){.masonry{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:1100px){.masonry{grid-template-columns:repeat(4,1fr);grid-auto-rows:170px}}
-.masonry figure{margin:0;position:relative;grid-row:span 2;min-height:0}
-.masonry figure:nth-child(7n+1){grid-row:span 3}
-.masonry figure:nth-child(7n+4){grid-column:span 2}
-.masonry figure:nth-child(7n+6){grid-row:span 1}
+/* gallery: columns of photos in varied heights, packed with no gaps */
+.masonry{display:block;columns:2;column-gap:.75rem}
+@media (min-width:760px){.masonry{columns:3}}
+@media (min-width:1100px){.masonry{columns:4}}
+.masonry figure{margin:0 0 .75rem;position:relative;break-inside:avoid}
 .masonry figure[hidden]{display:none}
-.masonry button{height:100%;border-radius:0}
+.masonry button{display:block;width:100%;aspect-ratio:4/5;border-radius:0}
+.masonry figure:nth-child(5n+1) button{aspect-ratio:3/4}
+.masonry figure:nth-child(5n+2) button{aspect-ratio:1/1}
+.masonry figure:nth-child(5n+3) button{aspect-ratio:2/3}
+.masonry figure:nth-child(5n+4) button{aspect-ratio:5/4}
 .masonry button picture{display:block;height:100%}
-.masonry img{height:100%;object-fit:cover}
+.masonry img{width:100%;height:100%;object-fit:cover}
 .masonry figcaption{position:absolute;inset:auto 0 0;padding:1.6rem .7rem .55rem;color:var(--chalk);background:linear-gradient(to top,rgb(14 12 11/.85),transparent);pointer-events:none;opacity:0;transition:opacity .3s}
 .masonry figure:hover figcaption,.masonry figure:focus-within figcaption{opacity:1}
 @media (hover:none){.masonry figcaption{opacity:1}}
+/* gallery tabs: always one row */
+.tabs{display:flex;flex-wrap:nowrap;gap:.4rem}
+.tabs button{flex:0 1 auto;white-space:nowrap}
+@media (max-width:599px){.tabs button{flex:1 1 auto;padding:.5rem .55rem;font-size:.9rem}}
 /* every photo opens large */
 .zoomable{cursor:zoom-in}
 /* buttons: a short press so every tap shows */

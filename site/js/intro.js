@@ -78,6 +78,7 @@ export function runIntro() {
       label();
     });
     skip.addEventListener('click', finish);
+    intro.querySelector('.intro__close')?.addEventListener('click', finish);
     // a real swipe (not a short brush) up or sideways leaves the film for the site
     let sx = 0, sy = 0;
     intro.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });

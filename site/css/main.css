@@ -188,7 +188,7 @@ html.intro-play body{overflow:hidden}
 .reel{position:relative;isolation:isolate;overflow:hidden;min-height:min(92svh,820px);display:grid;align-items:center;padding-block:var(--space-2xl);background:#120f0d}
 .reel__media{position:absolute;inset:-8% 0;z-index:-2}
 .reel__media picture,.reel__media img,.reel__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.reel__video{opacity:0;transition:opacity 1.4s var(--ease)}
+.reel__video{opacity:0;transition:opacity .5s ease}
 .reel__video.is-playing{opacity:1}
 .reel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(20 17 15/.42),rgb(20 17 15/.42)),radial-gradient(70% 70% at 50% 50%,rgb(14 12 11/.5),transparent 75%)}
 .reel__inner{text-align:center;display:grid;justify-items:center}

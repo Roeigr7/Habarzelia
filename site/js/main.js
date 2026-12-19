@@ -90,12 +90,14 @@ function startReelVideo() {
   const v = document.querySelector('.reel__video');
   if (!v || reduce) return;
   if (navigator.connection && navigator.connection.saveData) return;
+  // silent background loop: loaded as soon as the page is up, playing before the section scrolls in
+  v.muted = true; v.defaultMuted = true; v.preload = 'auto';
   v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
+  if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
   new IntersectionObserver(([en]) => {
     if (!en.isIntersecting) return v.pause();
-    if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
     v.play().catch(() => {});
-  }, { rootMargin: '300px 0px' }).observe(v);
+  }, { rootMargin: '900px 0px' }).observe(v);
 }
 
 /* ---------- FAQ: answer opens downward in step with the icon turn ---------- */
@@ -233,14 +235,15 @@ if (tabs) {
   });
 }
 
+if (document.readyState === 'complete') startReelVideo();
+else addEventListener('load', startReelVideo, { once: true });
+
 /* ---------- motion: intro, embers, scroll-driven forging ---------- */
 async function motion() {
   if (document.querySelector('[data-intro]')) {
     const { runIntro } = await import('./intro.js');
     await runIntro();
   }
-  if (document.readyState === 'complete') startReelVideo();
-  else addEventListener('load', startReelVideo, { once: true });
   if (reduce) return;
   // Inner pages have nothing animated above the fold: load the scroll engine on first interaction.
   if (!document.querySelector('.hero__title, .page-hero h1')) {

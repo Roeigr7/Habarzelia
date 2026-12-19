@@ -661,3 +661,13 @@ body.cta-on .wa-float{transform:translateY(calc(-1 * var(--cta-h,72px)))}
 .contact .field select,.contact .field select:hover,.contact .field select:focus{background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}
 .intro__close{position:absolute;top:1rem;inset-inline-start:auto;inset-inline-end:1rem;z-index:3}
 body:has(.hero__title) .cta-bar{display:none}
+/* video modal: the film over a blurred copy of itself, edge to edge */
+.vdialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;overflow:hidden;background:#0a0908}
+.vdialog::backdrop{background:#0a0908}
+.vdialog .vdialog__fill{position:absolute;inset:-8%;width:116%;height:116%;max-height:none;object-fit:cover;filter:blur(28px) brightness(.55) saturate(1.1);pointer-events:none;background:#0a0908}
+.vdialog .vdialog__main{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:transparent}
+.vdialog .vdialog__close{z-index:2}
+@media (prefers-reduced-motion:reduce){.vdialog .vdialog__fill{display:none}}
+/* intro X: larger, framed in flame, clear of the phone's notch and status bar */
+.intro .intro__close{top:max(1.25rem,calc(env(safe-area-inset-top) + .75rem));inset-inline-end:max(1rem,env(safe-area-inset-left));width:56px;height:56px;z-index:20;border:2px solid var(--flame);background:rgb(10 9 8/.72);color:#fff;box-shadow:0 6px 18px -6px rgb(0 0 0/.7)}
+.intro .intro__close svg{width:26px;height:26px}

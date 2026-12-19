@@ -64,15 +64,23 @@ document.addEventListener('click', (e) => {
   const dlg = document.createElement('dialog');
   dlg.className = 'vdialog';
   dlg.setAttribute('aria-label', b.dataset.videoTitle || 'סרטון');
-  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><video src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="/img/promo-poster-1600.webp"></video>`;
+  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><video class="vdialog__fill" aria-hidden="true" tabindex="-1" muted playsinline preload="auto" src="${b.dataset.video}"></video><video class="vdialog__main" src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="/img/promo-poster-1600.webp"></video>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });
   dlg.showModal();
   // start right away, with sound: play() inside the tap counts as the user's permission for audio
-  const v = dlg.querySelector('video');
+  const v = dlg.querySelector('.vdialog__main');
   v.muted = false; v.volume = 1;
   v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  // the same film, blurred, fills whatever the picture leaves empty, and follows it frame for frame
+  const fill = dlg.querySelector('.vdialog__fill');
+  fill.muted = true;
+  const sync = () => { if (Math.abs(fill.currentTime - v.currentTime) > 0.3) fill.currentTime = v.currentTime; };
+  v.addEventListener('play', () => { sync(); fill.play().catch(() => {}); });
+  v.addEventListener('pause', () => fill.pause());
+  v.addEventListener('seeked', sync);
+  v.addEventListener('timeupdate', sync);
 });
 // warm the film up before the tap: fetch its opening as soon as a play button is near the screen
 if ('IntersectionObserver' in window) {

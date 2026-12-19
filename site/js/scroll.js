@@ -206,7 +206,7 @@ function wrapText(q) {
 }
 
 function parallax() {
-  document.querySelectorAll('.hero__media').forEach((m) => {
+  document.querySelectorAll('.hero:not(.page-hero) .hero__media').forEach((m) => {
     gsap.to(m, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: m.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
   });
   document.querySelectorAll('.photo img, .video-thumb img').forEach((img) => {

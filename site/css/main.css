@@ -715,9 +715,9 @@ body:has(.hero__title) .cta-bar{display:none}
 
 /* footer: a forged flower fading into the dark on the left */
 .site-footer{position:relative;overflow:hidden;isolation:isolate}
-.footer-art{display:block;width:min(520px,80%);margin:2.5rem auto -.35rem;pointer-events:none;opacity:.6}
-.footer-art img{display:block;width:100%;height:auto;filter:saturate(.6) brightness(.95)}
-.footer-art+.footer-bottom{margin-top:0}
+.footer-art{position:absolute;z-index:-1;left:0;bottom:0;width:min(24vw,330px);pointer-events:none;opacity:.32;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 30%,#000 75%,transparent 100%),linear-gradient(to left,transparent 0,#000 35%);mask-image:linear-gradient(to top,transparent 0,#000 30%,#000 75%,transparent 100%),linear-gradient(to left,transparent 0,#000 35%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.footer-art img{display:block;width:100%;height:auto;filter:saturate(.4) brightness(.85)}
+@media (max-width:799px){.footer-art{width:46vw;opacity:.18;bottom:3rem}}
 /* send button: lower */
 .contact .btn[type=submit]{min-height:44px;height:48px;padding-block:.45em;align-self:start}
 /* privacy note under the form: quieter than the text before it */

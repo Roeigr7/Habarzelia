@@ -118,7 +118,7 @@ document.querySelectorAll('.faq details').forEach((d) => {
     e.preventDefault();
     if (anim) anim.cancel();
     const opening = !d.classList.contains('is-open');
-    const dur = reduce ? 0 : 450;
+    const dur = reduce ? 0 : 300;
     if (opening) {
       d.open = true;
       d.classList.add('is-open');

@@ -1010,7 +1010,7 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .process{background:#1a1b1e}
 /* contact a touch darker; mobile menu items one step smaller */
 .section.contact{background-color:#131415}
-@media (max-width:1060px){.nav-list a:not(.btn){font-size:calc((var(--s1) + 3 * var(--s2)) / 4);padding-block:.85rem}}
+
 /* menu button without a frame; footer bottom in two rows on phones */
 .menu-btn,.menu-btn[aria-expanded="true"]{border:0}
 @media (max-width:799px){
@@ -1034,3 +1034,5 @@ section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-
 section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[aria-labelledby="l-price"]{background:linear-gradient(180deg,#2b2623,#231f1d)}
 section[aria-label="תמונות מהדגמות"]{background:#131415}
 section[aria-labelledby="a-path"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .55 0 0 0 0 .12 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),#131415}
+/* open menu: the first and last items sit in the same rhythm as the rest */
+@media (max-width:1060px){.nav-list{padding-top:0}.nav-list li:nth-last-child(2) a:not(.btn){border-bottom:1px solid rgb(65 71 76/.55)}.nav-list li:last-child{margin-top:1.5rem}}

@@ -108,17 +108,17 @@ function dividers() {
     if (h2) { h2.dataset.forged = '1'; h2.style.setProperty('--heat', 0); }
     let cur = 0, last = 0, w = svg.clientWidth, span = null;
     // where the words actually sit inside the (full-width) heading, so the heat crosses the text itself
-    const measure = (el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return { a: t.left - b.left, w: t.width }; };
+    const measure = (el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return { a: t.left - b.left, w: t.width, W: b.width }; };
     const render = (pr) => {
       cur = pr;
       const { L, reveal, heat, core, halo, W } = bar;
-      const at = Math.max(0.001, pr * L);
+      const run = pr * (bar.T || L), at = Math.max(0.001, Math.min(L, run));
       reveal.style.strokeDashoffset = L - at;
       const pt = reveal.getPointAtLength(at);
       // white heat at the tip, cooling to forge orange behind it (the bar runs right → left)
       heat.setAttribute('x1', pt.x); heat.setAttribute('x2', pt.x + W * 0.9);
       const live = pr > 0.004 && pr < 0.996 ? 1 : 0;
-      if (bar.heatParts) bar.heatParts(pr >= 0.999 ? L + 1 : at);
+      if (bar.heatParts) bar.heatParts(pr >= 0.999 ? (bar.T || L) + 1 : run);
       core.setAttribute('cx', pt.x); core.setAttribute('cy', pt.y); core.setAttribute('opacity', live);
       halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y); halo.setAttribute('opacity', live * 0.85);
       if (live && pr - last > 0.006) {
@@ -129,10 +129,11 @@ function dividers() {
       // the heading takes the heat in step with the bar: right to left, starting and ending with it
       if (h2) {
         if (!span) span = measure(h2);
-        // the hot edge leans a little (15°): top right to bottom left. --tip is the edge's distance along the 105° gradient line
-        const hh = span.h || (span.h = h2.offsetHeight), sl = hh * 0.268;
-        const mid = span.a - 8 - sl / 2 + (1 - Math.min(1, pr)) * (span.w + 16 + sl);
-        h2.style.setProperty('--tip', (mid * 0.966 + hh * 0.1295).toFixed(1) + 'px');
+        // the heat runs along a 220° line: from the top right corner down to the bottom left.
+        // --tip is the hot edge's distance along that line (the edge passes through `mid` at half height)
+        const hh = span.h || (span.h = h2.offsetHeight), sl = hh * 1.1918;
+        const mid = span.a - 14 - sl / 2 + (1 - Math.min(1, pr)) * (span.w + 28 + sl);
+        h2.style.setProperty('--tip', ((span.W - mid) * 0.6428 + hh * 0.383).toFixed(1) + 'px');
       }
     };
     render(0);

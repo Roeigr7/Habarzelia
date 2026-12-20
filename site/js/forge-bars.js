@@ -194,8 +194,8 @@ export function buildBar(svg, rect) {
   [[0, '#ffd070', 1], [0.35, '#ffaa3c', 0.85], [1, '#ff7a1f', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, hotGlow));
   const mask = el('mask', { id: `${id}m`, maskUnits: 'userSpaceOnUse', x: -100, y: -100, width: W + 200, height: BAR_H + 200 }, defs);
   const reveal = el('path', { d: centre, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask);
-  const branches = brs.map((b) => { const e = el('path', { d: b.d, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask); const l = e.getTotalLength(); e.style.strokeDasharray = `${l} ${l}`; e.style.strokeDashoffset = l; return { el: e, l, s: b.s }; });
-  const blobs = (term.blobs || []).map((b) => { const c = el('circle', { cx: b.cx, cy: b.cy, r: b.r + 3, fill: '#fff', opacity: 0 }, mask); c.__s = along(b.cx, b.cy); return c; });
+  const branches = brs.map((b) => { const e = el('path', { d: b.d, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask); const l = e.getTotalLength(); e.style.strokeDasharray = `${l} ${l}`; e.style.strokeDashoffset = l; e.style.visibility = 'hidden'; return { el: e, l, s: b.s }; });
+  const blobs = (term.blobs || []).map((b) => { const c = el('circle', { cx: b.cx, cy: b.cy, r: b.r + 3, fill: '#fff', opacity: 0 }, mask); c.__s = along(b.cx, b.cy) + Math.sqrt(Math.min(...pts.map((q) => (q[0] - b.cx) ** 2 + (q[1] - b.cy) ** 2))); return c; });
   const clip = el('clipPath', { id: `${id}c` }, defs);
   el('path', { d: shape }, clip);
 
@@ -227,10 +227,13 @@ export function buildBar(svg, rect) {
   reveal.style.strokeDashoffset = L;
   // side pieces start when the tip reaches them and finish together with the bar
   const heatParts = (at) => {
-    for (const b of branches) { const f = Math.max(0, Math.min(1, (at - b.s) / Math.max(1, L - b.s))); b.el.style.strokeDashoffset = b.l * (1 - f); }
-    for (const c of blobs) c.setAttribute('opacity', at >= c.__s - 2 ? 1 : 0);
+    // each piece starts when the heat reaches its root and grows at the bar's own speed
+    for (const b of branches) { const f = Math.max(0, Math.min(1, (at - b.s) / Math.max(1, b.l))); b.el.style.visibility = f > 0 ? 'visible' : 'hidden'; b.el.style.strokeDashoffset = b.l * (1 - f); }
+    for (const c of blobs) c.setAttribute('opacity', at >= c.__s - 1 ? 1 : 0);
   };
-  svg.__bar = { svg, W, L, reveal, heat, core, halo, blobs, branches, heatParts };
+  // T: the whole heat path, bar plus the longest piece that grows past its end
+  const T = Math.max(L, ...branches.map((b) => b.s + b.l), ...blobs.map((c) => c.__s));
+  svg.__bar = { svg, W, L, T, reveal, heat, core, halo, blobs, branches, heatParts };
   return svg.__bar;
 }
 

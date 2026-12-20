@@ -106,10 +106,10 @@
       <h2 id="process-title" class="heat">מהאש אל הסדן</h2>
     </div>
     <div class="stages-wrap">
-    <span class="stages__snap" style="--i:0" aria-hidden="true"></span><span class="stages__snap" style="--i:1;view-timeline:--s1" aria-hidden="true"></span><span class="stages__snap" style="--i:2;view-timeline:--s2" aria-hidden="true"></span><span class="stages__snap" style="--i:3;view-timeline:--s3" aria-hidden="true"></span>
-    <ol class="stages" aria-label="ארבעת שלבי העבודה">
+    <span class="stages__snap" style="--i:0" aria-hidden="true"></span><span class="stages__snap" style="--i:1;view-timeline:--s1" aria-hidden="true"></span><span class="stages__snap" style="--i:2;view-timeline:--s2" aria-hidden="true"></span><span class="stages__snap" style="--i:3;view-timeline:--s3" aria-hidden="true"></span><span class="stages__snap" style="--i:4;view-timeline:--s4" aria-hidden="true"></span>
+    <ol class="stages" aria-label="שלבי העבודה">
       <li class="stage">
-        <div class="stages__rail" aria-hidden="true" style="--p:0"><span class="stages__fill"></span><i style="--k:0"></i><i style="--k:.3333"></i><i style="--k:.6667"></i><i style="--k:1"></i></div>
+        <div class="stages__rail" aria-hidden="true" style="--p:0"><span class="stages__fill"></span><i style="--k:0" class="is-on"></i><i style="--k:.25"></i><i style="--k:.5"></i><i style="--k:.75"></i><i style="--k:1"></i></div>
         <div class="stage__media" aria-hidden="true"><pic name="step-1" alt="" sizes="100vw"></div>
         <div class="wrap stage__text">
           <span class="stage__n">01</span>
@@ -118,7 +118,7 @@
         </div>
       </li>
       <li class="stage">
-        <div class="stages__rail" aria-hidden="true" style="--p:.3333"><span class="stages__fill"></span><i style="--k:0"></i><i style="--k:.3333"></i><i style="--k:.6667"></i><i style="--k:1"></i></div>
+        <div class="stages__rail" aria-hidden="true" style="--p:.25"><span class="stages__fill"></span><i style="--k:0" class="is-on"></i><i style="--k:.25" class="is-on"></i><i style="--k:.5"></i><i style="--k:.75"></i><i style="--k:1"></i></div>
         <div class="stage__media" aria-hidden="true"><pic name="step-2" alt="" sizes="100vw"></div>
         <div class="wrap stage__text">
           <span class="stage__n">02</span>
@@ -127,7 +127,7 @@
         </div>
       </li>
       <li class="stage">
-        <div class="stages__rail" aria-hidden="true" style="--p:.6667"><span class="stages__fill"></span><i style="--k:0"></i><i style="--k:.3333"></i><i style="--k:.6667"></i><i style="--k:1"></i></div>
+        <div class="stages__rail" aria-hidden="true" style="--p:.5"><span class="stages__fill"></span><i style="--k:0" class="is-on"></i><i style="--k:.25" class="is-on"></i><i style="--k:.5" class="is-on"></i><i style="--k:.75"></i><i style="--k:1"></i></div>
         <div class="stage__media" aria-hidden="true"><pic name="step-3" alt="" sizes="100vw"></div>
         <div class="wrap stage__text">
           <span class="stage__n">03</span>
@@ -136,12 +136,25 @@
         </div>
       </li>
       <li class="stage">
-        <div class="stages__rail" aria-hidden="true" style="--p:1"><span class="stages__fill"></span><i style="--k:0"></i><i style="--k:.3333"></i><i style="--k:.6667"></i><i style="--k:1"></i></div>
+        <div class="stages__rail" aria-hidden="true" style="--p:.75"><span class="stages__fill"></span><i style="--k:0" class="is-on"></i><i style="--k:.25" class="is-on"></i><i style="--k:.5" class="is-on"></i><i style="--k:.75" class="is-on"></i><i style="--k:1"></i></div>
         <div class="stage__media" aria-hidden="true"><pic name="step-4" alt="" sizes="100vw"></div>
         <div class="wrap stage__text">
           <span class="stage__n">04</span>
           <h3>קירור</h3>
           <p>טבילה במים, ענן אדים, והצורה מתקבעת.</p>
+        </div>
+      </li>
+      <li class="stage stage--film">
+        <div class="stages__rail" aria-hidden="true" style="--p:1"><span class="stages__fill"></span><i style="--k:0" class="is-on"></i><i style="--k:.25" class="is-on"></i><i style="--k:.5" class="is-on"></i><i style="--k:.75" class="is-on"></i><i style="--k:1" class="is-on"></i></div>
+        <div class="stage__media" aria-hidden="true">
+          <pic name="hero-poster" alt="" sizes="100vw">
+          <video class="reel__video" muted loop playsinline preload="none" data-src-lg="/video/hero-1600.mp4" data-src-sm="/video/hero-960.mp4"></video>
+        </div>
+        <div class="wrap stage__text">
+          <span class="stage__n">05</span>
+          <h3>לראות את זה קורה</h3>
+          <p>"אני אוהב לתפוס רגעים מהטבע ולהפיח בהם חיים חדשים דרך מתכת ואש" <cite>אמנון גרינשפן, נפח אומן</cite></p>
+          <button class="btn btn--ghost" type="button" data-video="/video/promo-720.mp4" data-video-title="סרטון תדמית של הברזליה"><!-- include:icon-play -->לסרטון המלא</button>
         </div>
       </li>
     </ol>
@@ -166,16 +179,6 @@
     </div>
   </section>
 
-  <section class="reel" aria-labelledby="reel-quote">
-    <div class="reel__media" aria-hidden="true">
-      <pic name="hero-poster" alt="" sizes="100vw">
-      <video class="reel__video" muted loop playsinline preload="none" data-src-lg="/video/hero-1600.mp4" data-src-sm="/video/hero-960.mp4"></video>
-    </div>
-    <div class="wrap reel__inner">
-      <blockquote id="reel-quote">"אני אוהב לתפוס רגעים מהטבע ולהפיח בהם חיים חדשים דרך מתכת ואש"<cite>אמנון גרינשפן, נפח אומן</cite></blockquote>
-      <button class="btn btn--ghost" type="button" data-video="/video/promo-720.mp4" data-video-title="סרטון תדמית של הברזליה"><!-- include:icon-play -->לסרטון המלא</button>
-    </div>
-  </section>
 
 
   <section class="works" aria-labelledby="works-title">

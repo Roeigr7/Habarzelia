@@ -902,3 +902,25 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 @media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 30%,rgb(14 12 11/.2) 46%,transparent 55%)}}
 
 .btn--forge{background:linear-gradient(100deg,#ff9d2e,#ff7a1f)}
+
+/* steps: fifth plate is the film (loop behind, full film in the dialog) */
+.stages-wrap{timeline-scope:--s1,--s2,--s3,--s4}
+.stages__rail i.is-on{background:var(--flame)}
+.stage--film .stage__media picture,.stage--film .stage__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage--film .stage__text{gap:var(--space-xs)}
+.stage--film .stage__text p{max-width:30ch;color:var(--chalk)}
+.stage--film cite{display:block;margin-top:.5em;font-style:normal;font-size:var(--s-1);color:var(--ash)}
+.stage--film .btn{margin-top:var(--space-2xs)}
+.stages .stage--film::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgb(13 12 11/.92) 0%,rgb(13 12 11/.55) 38%,rgb(13 12 11/.25) 70%)}
+@supports (animation-timeline:view()){
+  .stages::after{height:calc(4 * var(--H))}
+  .stages .stage:nth-child(5){animation:steps-in-film linear both;animation-timeline:--s4;animation-range:entry 45% entry 100%}
+  .stages .stage:nth-child(5) .stage__media img{animation-timeline:--s4}
+}
+@keyframes steps-in-film{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@media (min-width:900px){
+  .stages .stage--film .stage__media{inset:0;width:100%}
+  .stages .stage--film::after{background:linear-gradient(to left,rgb(13 12 11/.9) 0%,rgb(13 12 11/.6) 36%,rgb(13 12 11/.2) 70%)}
+}
+
+.faq summary{font:700 var(--s1)/1.2 var(--display)}

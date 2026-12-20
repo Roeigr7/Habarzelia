@@ -32,7 +32,7 @@ export function startHeroEmbers(hero) {
   // a calm fire at rest. Each swipe or wheel flick sets off a boom: a big, fast burst
   // that then slows and thins out over a few seconds
   const BASE = 0.5;
-  let fuel = BASE, kick = 0, lastBoom = 0, lastY = scrollY;
+  let fuel = BASE, kick = 0, lastBoom = 0;
   const boom = (gap = 700, more = 1) => {
     const now = performance.now();
     if (now - lastBoom < gap || !on) return;
@@ -40,13 +40,14 @@ export function startHeroEmbers(hero) {
     kick = 1;
     for (let i = 0; i < Math.round((small ? 95 : 240) * more); i++) spawn(true, true);
   };
-  // every tap or click on the hero sets off a slightly bigger burst
-  hero.addEventListener('pointerdown', () => boom(250, 1.3), { passive: true });
-  // smooth scrolling moves a few pixels per event, so measure from where this gesture began
-  let rest = 0;
-  addEventListener('scroll', () => {
-    if (Math.abs(scrollY - lastY) > 24) { boom(); lastY = scrollY; }
-    clearTimeout(rest); rest = setTimeout(() => { lastY = scrollY; }, 250);
+  // one burst per gesture, and only for gestures on the hero itself: a tap, a click or a
+  // swipe fires once when it starts (holding or dragging longer never fires again), and a
+  // wheel flick fires once until the wheel has been still for a moment
+  hero.addEventListener('pointerdown', () => boom(0, 1.3), { passive: true });
+  let wheeling = 0;
+  hero.addEventListener('wheel', () => {
+    if (!wheeling) boom(0, 1);
+    clearTimeout(wheeling); wheeling = setTimeout(() => { wheeling = 0; }, 350);
   }, { passive: true });
   const title = hero.querySelector('.hero__title') || hero;
   const P = [];

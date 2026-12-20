@@ -105,7 +105,9 @@ function dividers() {
     const next = svg.nextElementSibling;
     const h2 = next && next.matches('h2.heat') ? next : null;
     if (h2) { h2.dataset.forged = '1'; h2.style.setProperty('--heat', 0); }
-    let cur = 0, last = 0, w = svg.clientWidth;
+    let cur = 0, last = 0, w = svg.clientWidth, span = null;
+    // where the words actually sit inside the (full-width) heading, so the heat crosses the text itself
+    const measure = (el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return { a: t.left - b.left, w: t.width }; };
     const render = (pr) => {
       cur = pr;
       const { L, reveal, heat, core, halo, W } = bar;
@@ -123,10 +125,15 @@ function dividers() {
         if (Math.random() > 0.5) spark(svg, pt.x, pt.y, true);
       }
       last = pr;
-      if (h2) h2.style.setProperty('--heat', Math.min(1, pr).toFixed(3));
+      // the heading takes the heat in step with the bar: right to left, starting and ending with it
+      if (h2) {
+        if (!span) span = measure(h2);
+        h2.style.setProperty('--tip', (span.a + (1 - Math.min(1, pr)) * (span.w + 8) - 8).toFixed(1) + 'px');
+      }
     };
     render(0);
     ScrollTrigger.addEventListener('refreshInit', () => {
+      span = null;
       if (svg.clientWidth === w) return;
       w = svg.clientWidth;
       bar = buildBar(svg);

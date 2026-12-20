@@ -708,3 +708,6 @@ body:has(.hero__title) .cta-bar{display:none}
 .hero__side .btn-row{flex-wrap:nowrap;gap:.6rem}
 .hero__side .btn-row .btn{white-space:nowrap}
 @media (max-width:420px){.hero__side .btn-row .btn{padding-inline:.85rem;font-size:var(--s-1)}}
+
+/* a heading under a forged bar heats right to left in step with the bar (--tip set from the bar's progress) */
+.heat[data-forged]{--tip:100%;background:linear-gradient(to right,var(--chalk) 0,var(--chalk) calc(var(--tip) - 6px),#ffd58a var(--tip),#ffb04a calc(var(--tip) + 12px),#ff8a24 calc(var(--tip) + 60px),#ff5a1f calc(var(--tip) + 170px));background-size:100% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text}

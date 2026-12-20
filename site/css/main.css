@@ -950,3 +950,29 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 
 /* one orange ramp, drawn from the logo amber (#ffb000): #c8641a rust, #f5821f deep, #ff9a1f, #ffb21e amber, #ffc85a, #ffe2a2 pale */
 .btn--forge{background:linear-gradient(100deg,#ffb21e,#f5821f)}
+
+/* services: each route carries its own photo */
+.board-wrap{display:block}
+.board__row a{grid-template-columns:clamp(104px,30vw,300px) 1fr auto;column-gap:clamp(1rem,3vw,2.4rem);padding-block:clamp(1rem,2vw,1.4rem)}
+.board__img{grid-column:1;grid-row:1/span 2;display:block;aspect-ratio:4/3;overflow:hidden;background:#141210}
+.board__img picture,.board__img img{display:block;width:100%;height:100%;object-fit:cover}
+.board__img img{transition:transform .5s var(--ease)}
+@media (hover:hover){.board__row a:hover .board__img img{transform:scale(1.05)}}
+.board__row h3,.board__row p{grid-column:2}
+.board__row h3{align-self:end}.board__row p{align-self:start}
+.board__row .ico-arrow{grid-column:3}
+@media (max-width:599px){.board__row .ico-arrow{display:none}.board__row a{grid-template-columns:clamp(104px,32vw,150px) 1fr}}
+@media (min-width:900px){
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.2rem,2.4vw,2.2rem);border-top:0}
+  .board__row{border-bottom:0}
+  .board__row a{grid-template-columns:1fr auto;column-gap:1rem;row-gap:.3rem;padding:0 0 1.2rem;border-bottom:2px solid var(--seam);height:100%;align-content:start}
+  .board__img{grid-column:1/-1;grid-row:1;margin-bottom:1rem}
+  .board__row h3{grid-column:1;grid-row:2;align-self:auto}
+  .board__row p{grid-column:1;grid-row:3}
+  .board__row .ico-arrow{grid-column:2;grid-row:2/span 2}
+  .board__cta{justify-content:center}
+}
+
+.board__row a:hover h3{transform:none}
+.board__row a:hover .ico-arrow,.board__row.is-on .ico-arrow{transform:none}
+.board__row a:hover{background:none}

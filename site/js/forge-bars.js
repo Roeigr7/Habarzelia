@@ -242,7 +242,7 @@ export function buildBars() {
 }
 
 // Roei's final set (12-20): every bar on a page takes the next finial in this order
-const ORDER = ['curl', 'sword', 'spiral', 'tulip', 'hookball', 'flamberge', 'lily', 'twistunder', 'corkscrew', 'leafpair', 'split', 'lance'];
+const ORDER = ['sword', 'curl', 'spiral', 'tulip', 'hookball', 'flamberge', 'lily', 'twistunder', 'corkscrew', 'leafpair', 'split', 'lance'];
 // the home page uses the first eight; inner pages start from the rest so all twelve appear on the site
 const OFFSET = document.querySelector('section.hero') ? 0 : 8;
 document.querySelectorAll('[data-forge]').forEach((svg, i) => { svg.dataset.forge = ORDER[(i + OFFSET) % ORDER.length]; });

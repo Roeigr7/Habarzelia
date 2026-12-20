@@ -133,6 +133,11 @@
       "source": "/blog/",
       "destination": "/about/",
       "permanent": true
+    },
+    {
+      "source": "/post/:slug*",
+      "destination": "/about/",
+      "permanent": true
     }
   ],
   "headers": [

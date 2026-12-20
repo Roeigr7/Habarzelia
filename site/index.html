@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://habarzelia.com/img/og.jpg">
 <link rel="preload" as="image" type="image/avif" imagesrcset="/img/amnon-anvil-480.avif 480w, /img/amnon-anvil-960.avif 960w, /img/amnon-anvil-1225.avif 1225w" imagesizes="(max-width:999px) 100vh, 62vw" fetchpriority="high">
 <script>
-(function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';try{if(document.referrer&&new URL(document.referrer).host===location.host)s=true}catch(e){}if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1');window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
+(function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';try{if(Date.now()-(+localStorage.getItem('hb-intro-at')||0)<864e5)s=true}catch(e){}try{if(document.referrer&&new URL(document.referrer).host===location.host)s=true}catch(e){}if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1');try{localStorage.setItem('hb-intro-at',Date.now())}catch(e){}window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
 </script>
 <script type="application/ld+json">
 {
@@ -51,7 +51,7 @@
         <p class="lead">סדנת הנפחות ממוקמת בקיבוץ רוחמה שבצפון הנגב ומנוהלת על ידי אמנון גרינשפן, נפח אומן, בעל ניסיון של למעלה מ-20 שנה בנפחות המסורתית והמודרנית.</p>
         <div class="btn-row">
           <a class="btn btn--wa" href="https://wa.me/972542420588?text=%D7%94%D7%99%D7%99%20%D7%90%D7%9E%D7%A0%D7%95%D7%9F%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%A2%D7%9C%20%D7%A1%D7%93%D7%A0%D7%AA%20%D7%A0%D7%A4%D7%97%D7%95%D7%AA"><!-- include:icon-wa -->לתיאום בוואטסאפ</a>
-          <a class="btn btn--ghost" href="#contact">בואו לחשל</a>
+          <a class="btn btn--ghost" href="#contact">הזמינו סדנה</a>
         </div>
       </div>
     </div>

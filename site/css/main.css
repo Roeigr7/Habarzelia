@@ -103,8 +103,9 @@ a,button{-webkit-tap-highlight-color:transparent}
 .nav-list a:hover,.nav-list a[aria-current="page"]{color:var(--chalk);text-decoration:underline;text-decoration-color:var(--ember);text-decoration-thickness:2px;text-underline-offset:.5em}
 .nav-cta{min-height:44px;padding:.4em 1.1em;font-size:1rem}
 .menu-btn{display:none;width:48px;height:48px;border:1px solid var(--seam);background:transparent;color:var(--chalk);cursor:pointer;align-items:center;justify-content:center}
-.menu-btn{transition:border-color .3s,color .3s,box-shadow .3s}
-.menu-btn:hover,.menu-btn:focus-visible{border-color:var(--flame);color:var(--flame);outline:none}
+.menu-btn{transition:border-color .3s,color .3s}
+@media (hover:hover){.menu-btn:hover{border-color:var(--flame);color:var(--flame)}}
+.menu-btn:focus-visible{border-color:var(--flame);color:var(--flame);outline:none}
 .menu-btn span{display:block;width:22px;height:2px;background:currentColor;position:relative}
 .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;inset-inline:0;height:2px;background:currentColor;transition:transform .25s}
 .menu-btn span::before{top:-7px}.menu-btn span::after{top:7px}
@@ -599,10 +600,9 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field input::placeholder,.contact .field textarea::placeholder{color:#4a443b}
 .contact .field select option{background:#bdb5a6;color:#141516}
 /* press pulse: every button and icon button gives a short, soft beat when tapped */
-@keyframes press-pulse{0%{transform:scale(1);filter:brightness(1)}28%{transform:scale(.94);filter:brightness(1.12)}62%{transform:scale(1.035);filter:brightness(1.06)}100%{transform:scale(1);filter:brightness(1)}}
-@keyframes ring-pulse{from{box-shadow:0 0 0 0 rgb(255 157 46/.45)}to{box-shadow:0 0 0 14px rgb(255 157 46/0)}}
-.is-pulse{animation:press-pulse .5s cubic-bezier(.33,1,.68,1)}
-.wa-float.is-pulse,.menu-btn.is-pulse,.carousel__btn.is-pulse,.intro__sound.is-pulse,.lightbox__close.is-pulse,.vdialog__close.is-pulse{animation:press-pulse .5s cubic-bezier(.33,1,.68,1),ring-pulse .6s ease-out}
+/* a small hammer tap: the button is struck down a touch and springs back, no glow */
+@keyframes press-pulse{0%{transform:scale(1)}22%{transform:scale(.93) translateY(1px)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
+.is-pulse{animation:press-pulse .32s cubic-bezier(.3,.7,.4,1)}
 @media (prefers-reduced-motion:reduce){.is-pulse{animation:none!important}}
 /* ---------- inner-page hero: black bar, a wide photo, then the title on the dark plate ---------- */
 body:has(.page-hero) .site-header::before{opacity:1;background:#0b0b0c;-webkit-backdrop-filter:none;backdrop-filter:none}

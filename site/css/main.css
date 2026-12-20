@@ -991,3 +991,5 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
   .board__img{grid-column:1;grid-row:auto;aspect-ratio:16/10;margin-bottom:.8rem}
   .board__row h3,.board__row p{grid-column:1;align-self:auto}
 }
+
+.board__img::after{inset:0;background:linear-gradient(to left,#ffb21e,#f5821f 60%,transparent) top right/52px 3px no-repeat,linear-gradient(to bottom,#ffb21e,#f5821f 60%,transparent) top right/3px 52px no-repeat,linear-gradient(to right,#ffb21e,#f5821f 60%,transparent) bottom left/52px 3px no-repeat,linear-gradient(to top,#ffb21e,#f5821f 60%,transparent) bottom left/3px 52px no-repeat}

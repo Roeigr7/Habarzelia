@@ -813,3 +813,11 @@ body:has(.hero__title) .cta-bar{display:none}
 .process{background-color:#222427}
 .world{overflow:visible;overflow-x:clip}
 .stamps+.link{margin-top:var(--space-m)}
+/* bottom bar: three even columns on desktop, a centred stack on phones */
+.footer-bottom{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.75rem 2rem;color:var(--dim)}
+.footer-bottom>:first-child{justify-self:start}
+.footer-bottom .legal-links{justify-self:center;gap:1.5rem}
+.footer-bottom .credit{justify-self:end}
+.footer-bottom a{text-decoration:none;color:var(--dim);transition:color .2s}
+@media (hover:hover){.footer-bottom a:hover{color:var(--chalk)}}
+@media (max-width:799px){.footer-bottom{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.6rem;padding-bottom:4.5rem}.footer-bottom>*{justify-self:center!important}.footer-bottom .legal-links{order:-1}}

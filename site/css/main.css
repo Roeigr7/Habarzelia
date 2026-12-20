@@ -893,3 +893,10 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
   .reviews .section-head>.reviews__score{grid-column:2;margin:0 0 .35em}
   .reviews__score a{align-items:flex-end}
 }
+
+@media (max-width:899px){.carousel__track{gap:.5rem}}
+
+/* heroes a touch brighter */
+.hero:not(.page-hero) .hero__media img{filter:brightness(1.28)}
+.page-hero .hero__media img{filter:brightness(1.1)}
+@media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 30%,rgb(14 12 11/.2) 46%,transparent 55%)}}

@@ -976,3 +976,18 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .board__row a:hover h3{transform:none}
 .board__row a:hover .ico-arrow,.board__row.is-on .ico-arrow{transform:none}
 .board__row a:hover{background:none}
+/* services photos: full-width on phones, with a small forged corner mark */
+.board__img{position:relative}
+.board__img::after{content:"";position:absolute;inset:9px;pointer-events:none;
+  background:
+   linear-gradient(to left,#ffb21e,#f5821f 60%,transparent) top right/44px 2px no-repeat,
+   linear-gradient(to bottom,#ffb21e,#f5821f 60%,transparent) top right/2px 44px no-repeat,
+   linear-gradient(to right,#ffb21e,#f5821f 60%,transparent) bottom left/44px 2px no-repeat,
+   linear-gradient(to top,#ffb21e,#f5821f 60%,transparent) bottom left/2px 44px no-repeat}
+@media (max-width:899px){
+  .board{border-top:0;display:grid;gap:1.6rem}
+  .board__row{border-bottom:0}
+  .board__row a{grid-template-columns:1fr;padding:0 0 1rem;border-bottom:2px solid var(--seam);row-gap:.25rem}
+  .board__img{grid-column:1;grid-row:auto;aspect-ratio:16/10;margin-bottom:.8rem}
+  .board__row h3,.board__row p{grid-column:1;align-self:auto}
+}

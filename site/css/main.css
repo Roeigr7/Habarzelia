@@ -1029,3 +1029,8 @@ section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[a
 section[aria-labelledby="list-h"]{background:linear-gradient(to top,rgb(245 130 31/.13),transparent 48%),#1b1c1e}
 .section.reviews{background:linear-gradient(180deg,#282b2f,#1f2124)}
 .photo--portrait::before{border:0}
+/* FAQ: dark plate, a smeared lift of light and a faint grain; photo-grid sections carry no grain */
+section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"],section[aria-labelledby="faq-title"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .03 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),radial-gradient(130% 80% at 88% 0%,#282b30 0%,transparent 62%),radial-gradient(110% 70% at 0% 100%,#22201f 0%,transparent 60%),#16171a}
+section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[aria-labelledby="l-price"]{background:linear-gradient(180deg,#2b2623,#231f1d)}
+section[aria-label="תמונות מהדגמות"]{background:#131415}
+section[aria-labelledby="a-path"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .55 0 0 0 0 .12 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),#131415}

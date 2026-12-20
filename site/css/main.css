@@ -900,3 +900,5 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .hero:not(.page-hero) .hero__media img{filter:brightness(1.28)}
 .page-hero .hero__media img{filter:brightness(1.1)}
 @media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 30%,rgb(14 12 11/.2) 46%,transparent 55%)}}
+
+.btn--forge{background:linear-gradient(100deg,#ff9d2e,#ff7a1f)}

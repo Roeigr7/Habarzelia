@@ -874,3 +874,11 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
    radial-gradient(circle,#8d857b 0 2.5px,transparent 3px) top 4px left 4px/8px 8px no-repeat,
    radial-gradient(circle,#8d857b 0 2.5px,transparent 3px) bottom 4px right 4px/8px 8px no-repeat}
 @media (max-width:899px){.photo--portrait{max-width:calc(100% - 28px)}}
+/* menu button: three equal forged bars, drawn to a point at both ends */
+.menu-btn span{width:24px;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 19'%3E%3Cpath fill='%23ece7dc' d='M0 1.5L5.5 0h13L24 1.5L18.5 3h-13zM0 9.5L5.5 8h13L24 9.5L18.5 11h-13zM0 17.5L5.5 16h13L24 17.5L18.5 19h-13z'/%3E%3C/svg%3E") center/24px 19px no-repeat;transition:background-size 0s}
+.menu-btn span::before,.menu-btn span::after{inset-inline:0;width:24px;height:3px;top:8px;opacity:0;clip-path:polygon(0 50%,22% 0,78% 0,100% 50%,78% 100%,22% 100%);background:linear-gradient(90deg,#c4561c,#ffb04a 50%,#c4561c);transition:transform .25s,opacity .15s}
+.menu-btn[aria-expanded="true"] span{background:none}
+.menu-btn[aria-expanded="true"] span::before,.menu-btn[aria-expanded="true"] span::after{width:24px;opacity:1}
+.menu-btn[aria-expanded="true"] span::before{transform:rotate(45deg)}
+.menu-btn[aria-expanded="true"] span::after{transform:rotate(-45deg)}
+@media (hover:hover){.menu-btn:hover span{filter:sepia(1) saturate(4) hue-rotate(-18deg)}}

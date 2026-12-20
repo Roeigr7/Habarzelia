@@ -118,7 +118,7 @@ function dividers() {
       // white heat at the tip, cooling to forge orange behind it (the bar runs right → left)
       heat.setAttribute('x1', pt.x); heat.setAttribute('x2', pt.x + W * 0.9);
       const live = pr > 0.004 && pr < 0.996 ? 1 : 0;
-      if (bar.blobs) for (const b of bar.blobs) b.setAttribute('opacity', pr > 0.97 ? 1 : 0);
+      if (bar.heatParts) bar.heatParts(pr >= 0.999 ? L + 1 : at);
       core.setAttribute('cx', pt.x); core.setAttribute('cy', pt.y); core.setAttribute('opacity', live);
       halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y); halo.setAttribute('opacity', live * 0.85);
       if (live && pr - last > 0.006) {

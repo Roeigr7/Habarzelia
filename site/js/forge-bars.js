@@ -39,7 +39,7 @@ const ring = (cx, cy, r, w = 6, a0 = 0) => P(96, (t) => [cx + r * Math.cos(a0 + 
 const ray = (cx, cy, ang, r0, len, wf) => P(30, (s) => [cx + Math.cos(ang) * (r0 + len * s), cy + Math.sin(ang) * (r0 + len * s), wf(s)]);
 const lens = (mx) => (s) => 1.2 + mx * Math.pow(Math.sin(Math.PI * s), 0.8);
 const blade = (len, wmax, wav = 0, amp = 0) => (x0) => P(90, (s) => [x0 - len * s, Y + (wav ? amp * Math.sin(s * Math.PI * wav) * (1 - s) : 0), s < 0.06 ? lerp(5, wmax, s / 0.06) : s < 0.78 ? lerp(wmax, wmax * 0.8, (s - 0.06) / 0.72) : lerp(wmax * 0.8, 0.6, Math.pow((s - 0.78) / 0.22, 0.9))]);
-const guard = (x, h, w = 7) => [P(20, (t) => [x, Y - h + 2 * h * t, w])];
+const guard = (x, h, w = 7) => [P(10, (t) => [x, Y - h * t, w]), P(10, (t) => [x, Y + h * t, w])];
 // small C-curls sprouting off the bar before the end, alternating above and below
 const curlet = (x, side, len = 100, k = 0.075) => walk(x, Y, LEFT + side * 0.3, Math.round(len / 1.4), 1.4, (s) => side * (0.008 + k * Math.pow(s, 1.6)), (s) => lerp(6, 2, s));
 const curls = (xs, sides, len, k) => xs.map((x, i) => curlet(x, sides[i % sides.length], len, k));
@@ -170,8 +170,21 @@ export function buildBar(svg, rect) {
   }
   const pts = run.concat(term.main);
   let shape = outline(pts);
-  let centre = line(pts);
-  for (const br of term.branches || []) { shape += outline(br); centre += line(br); }
+  const centre = line(pts);
+  // length along the main line at each point, so side pieces heat when the hot tip reaches them
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const along = (x, y) => { let bi = 0, bd = Infinity; for (let i = 0; i < pts.length; i++) { const d = (pts[i][0] - x) ** 2 + (pts[i][1] - y) ** 2; if (d < bd) { bd = d; bi = i; } } return cum[bi]; };
+  const brs = [];
+  for (let br of term.branches || []) {
+    shape += outline(br);
+    const a = br[0], z = br[br.length - 1];
+    const sa = along(a[0], a[1]), sz = along(z[0], z[1]);
+    // grow each piece outward from the end that touches the bar
+    const da = Math.min(...pts.map((p) => (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2)), dz = Math.min(...pts.map((p) => (p[0] - z[0]) ** 2 + (p[1] - z[1]) ** 2));
+    if (dz < da) br = br.slice().reverse();
+    brs.push({ d: line(br), s: dz < da ? sz : sa });
+  }
   for (const b of term.blobs || []) shape += b.d;
 
   const defs = el('defs', {}, svg);
@@ -181,7 +194,8 @@ export function buildBar(svg, rect) {
   [[0, '#ffd070', 1], [0.35, '#ffaa3c', 0.85], [1, '#ff7a1f', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, hotGlow));
   const mask = el('mask', { id: `${id}m`, maskUnits: 'userSpaceOnUse', x: -100, y: -100, width: W + 200, height: BAR_H + 200 }, defs);
   const reveal = el('path', { d: centre, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask);
-  const blobs = (term.blobs || []).map((b) => el('circle', { cx: b.cx, cy: b.cy, r: b.r + 3, fill: '#fff', opacity: 0 }, mask));
+  const branches = brs.map((b) => { const e = el('path', { d: b.d, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask); const l = e.getTotalLength(); e.style.strokeDasharray = `${l} ${l}`; e.style.strokeDashoffset = l; return { el: e, l, s: b.s }; });
+  const blobs = (term.blobs || []).map((b) => { const c = el('circle', { cx: b.cx, cy: b.cy, r: b.r + 3, fill: '#fff', opacity: 0 }, mask); c.__s = along(b.cx, b.cy); return c; });
   const clip = el('clipPath', { id: `${id}c` }, defs);
   el('path', { d: shape }, clip);
 
@@ -211,7 +225,12 @@ export function buildBar(svg, rect) {
   const L = reveal.getTotalLength();
   reveal.style.strokeDasharray = `${L} ${L}`;
   reveal.style.strokeDashoffset = L;
-  svg.__bar = { svg, W, L, reveal, heat, core, halo, blobs };
+  // side pieces start when the tip reaches them and finish together with the bar
+  const heatParts = (at) => {
+    for (const b of branches) { const f = Math.max(0, Math.min(1, (at - b.s) / Math.max(1, L - b.s))); b.el.style.strokeDashoffset = b.l * (1 - f); }
+    for (const c of blobs) c.setAttribute('opacity', at >= c.__s - 2 ? 1 : 0);
+  };
+  svg.__bar = { svg, W, L, reveal, heat, core, halo, blobs, branches, heatParts };
   return svg.__bar;
 }
 

@@ -812,3 +812,4 @@ body:has(.hero__title) .cta-bar{display:none}
 /* services and process share the plate colour: lift process a touch */
 .process{background-color:#222427}
 .world{overflow:visible;overflow-x:clip}
+.stamps+.link{margin-top:var(--space-m)}

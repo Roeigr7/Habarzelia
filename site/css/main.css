@@ -703,3 +703,8 @@ body:has(.hero__title) .cta-bar{display:none}
 .legal a,.form small a{color:var(--flame);text-underline-offset:3px}
 .legal-links{display:inline-flex;gap:1.2rem;flex-wrap:wrap}
 .legal-links a{color:inherit}
+
+/* hero: both buttons always on one row */
+.hero__side .btn-row{flex-wrap:nowrap;gap:.6rem}
+.hero__side .btn-row .btn{white-space:nowrap}
+@media (max-width:420px){.hero__side .btn-row .btn{padding-inline:.85rem;font-size:var(--s-1)}}

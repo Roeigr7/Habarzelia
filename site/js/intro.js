@@ -17,6 +17,9 @@ export function runIntro() {
   // phones held upright get a portrait cut of the film (full frame, captions kept, blurred fill)
   const tall = matchMedia('(max-aspect-ratio: 4/5)').matches;
 
+  // mark it seen the moment it starts, so leaving mid-film (menu, back, reload) never replays it
+  try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
+
   return new Promise((resolve) => {
     let done = false;
     let raf = 0;

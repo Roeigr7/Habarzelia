@@ -806,5 +806,7 @@ body:has(.hero__title) .cta-bar{display:none}
 .article .page-hero .wrap{display:block}
 
 /* first bar of a section rides the seam between sections */
-.forge-divider.is-seam{position:absolute;top:0;left:50%;translate:-50% -50%;width:min(100% - 2*var(--gutter),var(--wrap));margin:0;z-index:2;pointer-events:none}
+.forge-divider.is-seam{position:absolute;top:0;left:0;right:0;translate:0 -50%;width:100%;max-width:none;margin:0;padding:0;z-index:2;pointer-events:none}
+/* services and process share the plate colour: lift process a touch */
+.process{background-color:#222427}
 .world{overflow:visible;overflow-x:clip}

@@ -114,7 +114,8 @@ export function buildBar(svg, rect) {
   svg.textContent = '';
   const id = `fb${uid++}`;
   const run = [];
-  for (let x = W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
+  const seam = svg.classList.contains('is-seam');
+  for (let x = seam ? W + 40 : W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
   // twisted section: the square bar pinches and swells as its corners turn
   const marks = [];
   if (tw) {
@@ -138,7 +139,7 @@ export function buildBar(svg, rect) {
   [[0, '#ffd27a'], [0.025, '#ffc25a'], [0.09, '#ff9d2e'], [0.28, '#ff5a1f'], [0.7, '#c2401a'], [1, '#8a2c12']].forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, heat));
   const hotGlow = el('radialGradient', { id: `${id}g` }, defs);
   [[0, '#ffd070', 1], [0.35, '#ffaa3c', 0.85], [1, '#ff7a1f', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, hotGlow));
-  const mask = el('mask', { id: `${id}m`, maskUnits: 'userSpaceOnUse', x: 0, y: -100, width: W, height: BAR_H + 200 }, defs);
+  const mask = el('mask', { id: `${id}m`, maskUnits: 'userSpaceOnUse', x: -100, y: -100, width: W + 200, height: BAR_H + 200 }, defs);
   const reveal = el('path', { d: centre, fill: 'none', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask);
   const blobs = (term.blobs || []).map((b) => el('circle', { cx: b.cx, cy: b.cy, r: b.r + 3, fill: '#fff', opacity: 0 }, mask));
   const clip = el('clipPath', { id: `${id}c` }, defs);
@@ -155,6 +156,11 @@ export function buildBar(svg, rect) {
   const core = el('circle', { r: 20, fill: `url(#${id}g)`, 'clip-path': `url(#${id}c)`, opacity: 0 }, svg);
   // the glow it throws onto the wall
   const halo = el('circle', { r: 26, fill: `url(#${id}g)`, opacity: 0, class: 'bar-halo' }, svg);
+  // seam bars run edge to edge: the finial's outer point sits on the left edge
+  if (seam) {
+    const bx = svg.querySelector('.bar-cold').getBBox().x;
+    svg.setAttribute('viewBox', `${bx} 0 ${W} ${BAR_H}`);
+  }
   const L = reveal.getTotalLength();
   reveal.style.strokeDasharray = `${L} ${L}`;
   reveal.style.strokeDashoffset = L;

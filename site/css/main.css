@@ -852,3 +852,10 @@ section[aria-labelledby="about-title"]{background:url("data:image/svg+xml,%3Csvg
   .masonry figure:nth-child(12n+4),.masonry figure:nth-child(12n+10){grid-row:span 2}
   .masonry figure:nth-child(12n+6),.masonry figure:nth-child(12n+11){grid-column:span 2}
 }
+/* inner hero, desktop: title sits on the lower part of the photo */
+@media (min-width:1000px){
+  .page-hero:not(.page-hero--text) .hero__media{position:absolute;inset:4.75rem 0 0;min-height:0;z-index:0}
+  .page-hero:not(.page-hero--text) .hero__media::after{background:linear-gradient(to top,rgb(14 15 16/.94) 0%,rgb(14 15 16/.8) 18%,rgb(14 15 16/.42) 38%,transparent 62%)}
+  .page-hero:not(.page-hero--text) .wrap{z-index:1;margin-top:auto;padding-block:0 clamp(2.2rem,6vh,4rem)}
+  .page-hero:not(.page-hero--text) .lead{color:var(--chalk)}
+}

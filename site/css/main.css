@@ -1038,3 +1038,5 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .footer-bottom>span:first-child{flex:0 0 100%;order:-2}
   .footer-bottom .legal-links{order:0;gap:.85rem;flex-wrap:nowrap}
 }
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+@media (max-width:799px){.footer-bottom{justify-content:flex-start}.footer-bottom>span:first-child{flex:0 1 auto;order:0}}

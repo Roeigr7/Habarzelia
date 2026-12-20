@@ -32,7 +32,8 @@ function heatColor(h) {
 let lenis;
 function smooth() {
   // while the steps snap (html.steps-snap) the browser scrolls natively so CSS snap can work
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: { offset: -80 }, prevent: () => document.documentElement.classList.contains('steps-snap') });
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: true, prevent: () => document.documentElement.classList.contains('steps-snap') });
+  window.__hbLenis = lenis; // in-page links (main.js) glide with it
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -176,6 +177,7 @@ function stepsSnap() {
   let on = false, raf = 0;
   const check = () => {
     raf = 0;
+    if (window.__hbJumping) return; // an in-page link is gliding past the plates: never catch it
     const r = wrap.getBoundingClientRect();
     // on: a plate is nearly in place. off: only once an exit snap has fully landed (the next
     // section under the header, or the heading above with the plates just below the screen),

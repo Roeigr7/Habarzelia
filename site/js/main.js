@@ -329,3 +329,26 @@ if (board && panel) {
 const carousel = document.querySelector('[data-carousel]');
 if (carousel) import('./carousel.js').then((m) => m.initCarousel(carousel, reduce));
 motion();
+
+/* ---------- in-page links (#contact etc.): glide straight to the section, never caught by the snapping steps ---------- */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"], a[href^="/#"]');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  const id = href.split('#')[1];
+  if (!id || id === 'main') return; // the skip link keeps its native jump and focus
+  if (href.startsWith('/#') && location.pathname !== '/') return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  const html = document.documentElement;
+  window.__hbJumping = true;
+  html.classList.remove('steps-snap');
+  const top = Math.max(0, el.getBoundingClientRect().top + scrollY - 76);
+  let t = 0;
+  const done = () => { clearTimeout(t); window.__hbJumping = false; };
+  if (window.__hbLenis && !reduce) window.__hbLenis.scrollTo(top, { duration: 1.2, force: true, onComplete: done });
+  else window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+  t = setTimeout(done, 2000);
+  history.replaceState(null, '', '#' + id);
+}, true);

@@ -933,3 +933,11 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 @media (max-width:899px){.hero:not(.page-hero) .btn-row .btn--wa{display:none}}
 
 .photo--portrait picture{display:block;overflow:hidden;line-height:0}
+
+/* services board: short rows, one clear call to action under it */
+.board__row a{align-items:center}
+.board__row .ico-arrow{grid-column:2;grid-row:1/span 2;align-self:center;width:2.4rem;height:auto;color:var(--dim);transition:transform .35s var(--ease),color .3s}
+.board__row a:hover .ico-arrow,.board__row.is-on .ico-arrow{color:var(--flame);transform:translateX(-.35rem)}
+.board__cta{margin-top:var(--space-l);gap:1rem;flex-wrap:wrap}
+.board__cta .btn{min-height:60px;padding-inline:2.2em;font-size:var(--s1)}
+@media (max-width:599px){.board__cta .btn{flex:1 1 100%}}

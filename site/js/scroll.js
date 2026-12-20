@@ -94,7 +94,7 @@ function heatHeadings() {
       el.style.setProperty('--heat', 1);
       return;
     }
-    ScrollTrigger.create({ trigger: el, start: 'top 88%', end: 'top 32%', scrub: 0.5, onUpdate: (st) => el.style.setProperty('--heat', st.progress.toFixed(3)) });
+    ScrollTrigger.create({ trigger: el, start: 'top 72%', end: 'top 22%', scrub: 0.5, onUpdate: (st) => el.style.setProperty('--heat', st.progress.toFixed(3)) });
   });
 }
 
@@ -132,7 +132,7 @@ function dividers() {
       bar = buildBar(svg);
       render(cur);
     });
-    ScrollTrigger.create({ trigger: svg, start: 'top 88%', end: 'top 28%', scrub: 0.6, onUpdate: (st) => render(st.progress) });
+    ScrollTrigger.create({ trigger: svg, start: 'top 72%', end: 'top 20%', scrub: 0.6, onUpdate: (st) => render(st.progress) });
   });
 }
 function spark(svg, x, y, ember) {

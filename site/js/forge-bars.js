@@ -40,6 +40,9 @@ const ray = (cx, cy, ang, r0, len, wf) => P(30, (s) => [cx + Math.cos(ang) * (r0
 const lens = (mx) => (s) => 1.2 + mx * Math.pow(Math.sin(Math.PI * s), 0.8);
 const blade = (len, wmax, wav = 0, amp = 0) => (x0) => P(90, (s) => [x0 - len * s, Y + (wav ? amp * Math.sin(s * Math.PI * wav) * (1 - s) : 0), s < 0.06 ? lerp(5, wmax, s / 0.06) : s < 0.78 ? lerp(wmax, wmax * 0.8, (s - 0.06) / 0.72) : lerp(wmax * 0.8, 0.6, Math.pow((s - 0.78) / 0.22, 0.9))]);
 const guard = (x, h, w = 7) => [P(20, (t) => [x, Y - h + 2 * h * t, w])];
+// small C-curls sprouting off the bar before the end, alternating above and below
+const curlet = (x, side, len = 100, k = 0.075) => walk(x, Y, LEFT + side * 0.3, Math.round(len / 1.4), 1.4, (s) => side * (0.008 + k * Math.pow(s, 1.6)), (s) => lerp(6, 2, s));
+const curls = (xs, sides, len, k) => xs.map((x, i) => curlet(x, sides[i % sides.length], len, k));
 const balls = (pts) => pts.map(([x, y, r]) => ell(x, y, r));
 
 // Each finial: [start offset, twisted length, builder]. A builder returns the main centreline
@@ -138,6 +141,47 @@ const TERMINALS = {
   crook: [130, 0, (x0) => ({ main: walk(x0, Y, LEFT, 120, 1.9, (s) => (s < 0.15 ? 0 : s < 0.85 ? 0.026 : -0.05), (s) => (s < 0.85 ? BAR_W - 1 : lerp(BAR_W - 1, 3, (s - 0.85) / 0.15))) })],
   // 46 axe: a half-moon blade on a spear point
   axe: [150, 0, (x0) => { const bx = x0 - 34; return { main: blade(110, 8)(x0), blobs: [{ d: `M${bx} ${Y - 6}L${bx} ${Y - 10}C${bx - 4} ${Y - 26} ${bx - 14} ${Y - 38} ${bx - 34} ${Y - 42}C${bx - 26} ${Y - 22} ${bx - 26} ${Y + 22} ${bx - 34} ${Y + 42}C${bx - 14} ${Y + 38} ${bx - 4} ${Y + 26} ${bx} ${Y + 10}L${bx} ${Y + 6}Z`, cx: bx - 18, cy: Y, r: 40 }] }; }],
+  // ---- round 3 (Roei 12-20 17:08): continuous twists, curls before the end, more flowers ----
+  // 47 continuous twist into a diamond spear
+  helixspear: [70, 170, (x0) => TERMINALS.spear[2](x0), { helix: 30 }],
+  // 48 continuous twist to a ball
+  helixball: [85, 170, (x0) => TERMINALS.ball[2](x0), { helix: 26 }],
+  // 49 continuous twist rolled into a scroll
+  helixcurl: [150, 170, (x0) => ({ main: scrollUp(x0) }), { helix: 30 }],
+  // 50 long continuous twist drawn to a needle
+  helixneedle: [120, 220, (x0) => ({ main: walk(x0, Y, LEFT, 46, 2.4, () => 0, taper(0.6, 0.9)) }), { helix: 24 }],
+  // 51 three curls above the bar, then a lance
+  curlslance: [130, 0, (x0) => { const t = TERMINALS.lance[2](x0); return { ...t, branches: curls([x0 + 190, x0 + 125, x0 + 60], [1]) }; }],
+  // 52 curls above and below in turn, then a scroll
+  curlsalt: [150, 0, (x0) => ({ main: scrollUp(x0), branches: curls([x0 + 230, x0 + 175, x0 + 120, x0 + 65], [1, -1]) })],
+  // 53 a pair of opposed curls as a collar, then a leaf
+  collarleaf: [150, 0, (x0) => { const t = TERMINALS.leaf[2](x0); return { ...t, branches: [curlet(x0 + 50, 1, 60, 0.13), curlet(x0 + 50, -1, 60, 0.13)] }; }],
+  // 54 curls, then a continuous twist, then a ball
+  curlshelix: [85, 150, (x0) => { const t = TERMINALS.ball[2](x0); return { ...t, branches: curls([x0 + 290, x0 + 235], [1, -1]) }; }, { helix: 26 }],
+  // 55 tendrils curling off a scroll
+  tendrils: [170, 0, (x0) => { const m = walk(x0, Y, LEFT, 110, 2.1, sc(0.005, 0.06, 1.5), taper(2.6, 1.3)); return { main: m, branches: [curlet(x0 + 110, 1, 60, 0.13), curlet(x0 + 50, -1, 60, 0.13), walk(m[40][0], m[40][1], LEFT - 1.2, 30, 1.1, neg(sc(0.01, 0.16, 1.4)), (s) => lerp(3.5, 1.4, s))] }; }],
+  // 56 lily: three long petals curling outward
+  lily: [130, 0, (x0) => { const m = walk(x0, Y, LEFT, 26, 2, () => 0, taper(5, 1)); const e = last(m); const pet = (a, k) => walk(e[0], Y, LEFT + a, 46, 1.2, (s) => k * (0.004 + 0.06 * s * s), lens(8)); return { main: pet(0, 0), branches: [m, pet(0.8, 1), pet(-0.8, -1)] }; }],
+  // 57 daisy: ten slim petals
+  daisy: [110, 0, (x0) => { const cx = x0 - 44; return { main: walk(x0, Y, LEFT, 16, 2, () => 0, taper(5, 1)), branches: [...Array(10)].map((_, i) => ray(cx, Y, i * Math.PI / 5, 6, 26, lens(5))), blobs: balls([[cx, Y, 7]]) }; }],
+  // 58 rose: a tight spiral inside a ring of petals
+  rose: [120, 0, (x0) => { const cx = x0 - 46; return { main: walk(x0, Y, LEFT, 16, 2, () => 0, taper(5, 1)), branches: [P(120, (t) => { const th = t * 4.2 * Math.PI; const r = 3 + 14 * t; return [cx + r * Math.cos(th), Y + r * Math.sin(th), lerp(2, 4, t)]; }), ...[...Array(6)].map((_, i) => walk(cx + 20 * Math.cos(i * Math.PI / 3), Y + 20 * Math.sin(i * Math.PI / 3), i * Math.PI / 3 + Math.PI / 2, 26, 1.2, () => 0.07, lens(5)))] }; }],
+  // 59 bud held by two sepals
+  budleaf: [140, 0, (x0) => { const t = TERMINALS.bud[2](x0 - 20); const st = walk(x0, Y, LEFT, 12, 2, () => 0, () => 5); return { main: t.main, branches: [st, ray(x0 - 20, Y, LEFT + 2.4, 2, 32, lens(8)), ray(x0 - 20, Y, LEFT - 2.4, 2, 32, lens(8))] }; }],
+  // 60 sunflower: twelve petals round a boss
+  sunflower: [120, 0, (x0) => { const cx = x0 - 46; return { main: walk(x0, Y, LEFT, 14, 2, () => 0, taper(5, 1)), branches: [...Array(12)].map((_, i) => ray(cx, Y, i * Math.PI / 6, 11, 20, lens(6))), blobs: balls([[cx, Y, 11]]) }; }],
+  // 61 forged pinwheel flower with four broad swirling petals
+  swirl4: [120, 0, (x0) => { const cx = x0 - 46; return { main: walk(x0, Y, LEFT, 14, 2, () => 0, taper(5, 1)), branches: [0, 1, 2, 3].map((i) => walk(cx, Y, i * Math.PI / 2, 46, 1, (s) => 0.02 + 0.09 * s, (s) => 1.5 + 11 * Math.pow(Math.sin(Math.PI * s), 0.7) * (1 - 0.4 * s))), blobs: balls([[cx, Y, 6]]) }; }],
+  // 62 continuous twist ending in a flower
+  helixflower: [90, 160, (x0) => TERMINALS.flower5[2](x0), { helix: 28 }],
+  // 63 two leaves set opposite, then a scroll
+  leafpair: [150, 0, (x0) => ({ main: scrollUp(x0), branches: [ray(x0 + 70, Y, LEFT + 1.2, 3, 40, lens(10)), ray(x0 + 70, Y, LEFT - 1.2, 3, 40, lens(10))] })],
+  // 64 fern frond: a spiral fringed with small leaflets
+  fern: [150, 0, (x0) => { const m = walk(x0, Y, LEFT, 120, 1.8, sc(0.004, 0.09, 1.5), taper(2.4, 1.2)); return { main: m, branches: [10, 25, 40, 55, 70].flatMap((i) => { const a = m[i], b = m[i + 1]; const h = Math.atan2(b[1] - a[1], b[0] - a[0]); const L = 22 - i * 0.2; return [ray(a[0], a[1], h - 1.1, 2, L, lens(4)), ray(a[0], a[1], h + 1.1, 2, L * 0.7, lens(3.5))]; }) }; }],
+  // 65 continuous twist, then three rings
+  helixrings: [150, 140, (x0) => TERMINALS.rings3[2](x0), { helix: 28 }],
+  // 66 curls, then a forged rose
+  curlsrose: [120, 0, (x0) => { const t = TERMINALS.rose[2](x0); return { ...t, branches: [...t.branches, ...curls([x0 + 150, x0 + 90, x0 + 30], [1, -1])] }; }],
 };
 const ALIAS = { scroll: 'curl', twist: 'spear' };
 export const BAR_KINDS = Object.keys(TERMINALS);
@@ -192,7 +236,7 @@ const el = (tag, attrs, parent) => {
 export function buildBar(svg, rect) {
   const raw = ALIAS[svg.dataset.forge] || svg.dataset.forge;
   const kind = raw in TERMINALS ? raw : 'curl';
-  const [x0, tw, make] = TERMINALS[kind];
+  const [x0, tw, make, opt = {}] = TERMINALS[kind];
   const r = rect || svg.getBoundingClientRect();
   const W = r.height ? Math.max(460, Math.round((r.width / r.height) * BAR_H)) : 1200;
   svg.setAttribute('viewBox', `0 0 ${W} ${BAR_H}`);
@@ -203,7 +247,17 @@ export function buildBar(svg, rect) {
   for (let x = seam ? W + 300 : W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
   // twisted section: the square bar pinches and swells as its corners turn
   const marks = [];
-  if (tw) {
+  let helix = '';
+  if (tw && opt.helix) {
+    // one continuous twist: the bar swells softly and a helical edge winds round it
+    const n = Math.round(tw / 2), P0 = opt.helix;
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + tw - (i / n) * tw, ph = ((x0 + tw - x) / P0) * 2 * Math.PI;
+      const w = BAR_W * 1.35;
+      run.push([x, Y, w]);
+    }
+    helix = { x: x0, w: tw, p: P0 };
+  } else if (tw) {
     const n = Math.round(tw / 3);
     for (let i = 0; i <= n; i++) {
       const x = x0 + tw - (i / n) * tw;
@@ -236,6 +290,12 @@ export function buildBar(svg, rect) {
   const hot = el('g', { mask: `url(#${id}m)` }, svg);
   el('path', { class: 'bar-hot', d: shape, fill: `url(#${id}h)` }, hot);
   // the turned edges of the twist, shaded on both the cold and the hot metal
+  if (helix) {
+    // soft diagonal light and shade repeating along the twist: reads as one bar turning, not as pieces
+    const g = el('linearGradient', { id: `${id}t`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: helix.p, y2: 0, spreadMethod: 'repeat', gradientTransform: `rotate(-38 ${helix.x} ${Y})` }, defs);
+    [[0, '#000', 0.5], [0.35, '#000', 0], [0.55, '#fff', 0.28], [0.75, '#000', 0], [1, '#000', 0.5]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, g));
+    el('rect', { x: helix.x, y: Y - 12, width: helix.w, height: 24, fill: `url(#${id}t)`, 'clip-path': `url(#${id}c)` }, svg);
+  }
   if (marks.length) el('path', { d: marks.join(''), stroke: '#000', 'stroke-opacity': 0.5, 'stroke-width': 2.2, fill: 'none', 'clip-path': `url(#${id}c)` }, svg);
   // white heat right at the tip, kept inside the metal
   const core = el('circle', { r: 20, fill: `url(#${id}g)`, 'clip-path': `url(#${id}c)`, opacity: 0 }, svg);

@@ -1013,3 +1013,11 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 /* contact a touch darker; mobile menu items one step smaller */
 .section.contact{background-color:#131415}
 @media (max-width:999px){.nav-list a:not(.btn){font-size:var(--s1);padding-block:.8rem}}
+/* menu button without a frame; footer bottom in two rows on phones */
+.menu-btn,.menu-btn[aria-expanded="true"]{border:0}
+@media (max-width:799px){
+  .footer-bottom{grid-template-columns:auto auto;justify-content:center;column-gap:.9rem;row-gap:.35rem;padding-bottom:1.1rem}
+  .footer-bottom .legal-links{grid-column:1/-1}
+}
+.wa-float{transition:background-color .3s,transform .45s var(--ease),opacity .3s,visibility .3s}
+@media (max-width:799px){.wa-float.is-away{opacity:0;visibility:hidden}}

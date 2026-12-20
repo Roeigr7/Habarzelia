@@ -882,3 +882,14 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .menu-btn[aria-expanded="true"] span::before{transform:rotate(45deg)}
 .menu-btn[aria-expanded="true"] span::after{transform:rotate(-45deg)}
 @media (hover:hover){.menu-btn:hover span{filter:sepia(1) saturate(4) hue-rotate(-18deg)}}
+
+/* reviews head: title on one side, Google score on the other */
+.reviews__score a{flex-direction:column;align-items:flex-start;gap:.15rem}
+.reviews__top{display:inline-flex;align-items:baseline;gap:.5rem}
+@media (min-width:760px){
+  .reviews .section-head{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:2rem}
+  .reviews .section-head>*{grid-column:1/-1}
+  .reviews .section-head>h2{grid-column:1;margin-bottom:0}
+  .reviews .section-head>.reviews__score{grid-column:2;margin:0 0 .35em}
+  .reviews__score a{align-items:flex-end}
+}

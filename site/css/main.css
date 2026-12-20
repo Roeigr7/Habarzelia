@@ -1010,3 +1010,6 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .stamps dd[dir="ltr"]{text-align:right}
 
 .process{background:#1a1b1e}
+/* contact a touch darker; mobile menu items one step smaller */
+.section.contact{background-color:#131415}
+@media (max-width:999px){.nav-list a:not(.btn){font-size:var(--s1);padding-block:.8rem}}

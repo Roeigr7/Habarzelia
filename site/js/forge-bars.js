@@ -115,7 +115,7 @@ export function buildBar(svg, rect) {
   const id = `fb${uid++}`;
   const run = [];
   const seam = svg.classList.contains('is-seam');
-  for (let x = seam ? W + 40 : W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
+  for (let x = seam ? W + 300 : W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
   // twisted section: the square bar pinches and swells as its corners turn
   const marks = [];
   if (tw) {

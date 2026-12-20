@@ -144,7 +144,14 @@ function dividers() {
       bar = buildBar(svg);
       render(cur);
     });
-    ScrollTrigger.create({ trigger: h2 || svg, start: h2 ? 'top 76%' : 'top 82%', end: h2 ? 'top 30%' : 'top 36%', scrub: 1.2, onUpdate: (st) => render(st.progress) });
+    // when the heading sits far below its bar (tall padding, or photos between them) the bar would leave
+    // the screen half cold: it finishes no later than the moment the bar itself nears the top
+    const at = (el, f) => el.getBoundingClientRect().top + window.scrollY - window.innerHeight * f;
+    ScrollTrigger.create({
+      trigger: h2 || svg, start: () => (h2 ? Math.min(at(h2, 0.76), at(svg, 0.6)) : at(svg, 0.82)),
+      end: (self) => Math.max(self.start + 80, h2 ? Math.min(at(h2, 0.3), at(svg, 0.2)) : at(svg, 0.36)),
+      scrub: 1.2, onUpdate: (st) => render(st.progress),
+    });
   });
 }
 function spark(svg, x, y, ember) {
@@ -239,6 +246,18 @@ export async function initScroll() {
   await yieldTask();
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
+  // late photos, fonts or an opened answer move everything below them: measure again,
+  // otherwise a bar further down heats at the wrong place or not at all
+  if (typeof ResizeObserver !== 'undefined') {
+    let seen = document.body.offsetHeight, t = 0;
+    new ResizeObserver(() => {
+      const h = document.body.offsetHeight;
+      if (Math.abs(h - seen) < 2) return;
+      seen = h;
+      clearTimeout(t);
+      t = setTimeout(() => ScrollTrigger.refresh(), 180);
+    }).observe(document.body);
+  }
 }
 
 /* ---- "book a workshop" links land with the whole contact block framed: a sliver of the

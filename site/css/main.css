@@ -8,7 +8,7 @@
 
 /* ===== Tokens: cold mill-scale steel; warmth appears only where there is heat ===== */
 :root{
-  --plate:#1c1d1f; --plate-2:#25282b; --plate-3:#2f3337; --seam:#41474c;
+  --plate:#212326; --plate-2:#2a2d31; --plate-3:#353a3f; --seam:#4a5157;
   --chalk:#ece7db; --ash:#c4beb2; --dim:#aba69c;
   --ember:#ff5a1f; --flame:#ff9d2e; --whitehot:#fff1c9; --brass:#e0a100; --rust:#8a3b1e;
   --display:"Karantina","Arial Narrow",Impact,sans-serif;
@@ -322,7 +322,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .vdialog video{width:100%;height:auto;max-height:86vh;background:#000}
 
 /* Horizontal works */
-.works{position:relative;padding-block:var(--space-xl);background:#17181a}
+.works{position:relative;padding-block:var(--space-xl);background:#1c1e20}
 .works__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--space-s);margin-bottom:var(--space-l)}
 .works__head h2{margin:0}
 
@@ -405,7 +405,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .hp{display:none}
 
 /* Footer */
-.site-footer{background:#151618;border-top:1px solid var(--plate-3);padding-block:3rem 2rem;font-size:var(--s-1);color:var(--dim)}
+.site-footer{background:#1a1b1d;border-top:1px solid var(--plate-3);padding-block:3rem 2rem;font-size:var(--s-1);color:var(--dim)}
 .footer-grid{display:grid;gap:2rem}
 @media (min-width:800px){.footer-grid{grid-template-columns:1.4fr 1fr 1fr}}
 .site-footer h2{font:700 1.8rem/1 var(--display);color:var(--chalk);margin-bottom:.8rem}
@@ -509,7 +509,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
   .stages .stage__text{padding-block:0}
 }
 /* ===== Contact: darker forge floor, fields like iron bars that heat up on focus ===== */
-.contact{background:radial-gradient(70% 55% at 92% -8%,rgb(255 120 45/.075),transparent 72%),radial-gradient(55% 40% at 18% 108%,rgb(255 90 31/.10),transparent 75%),radial-gradient(120% 70% at 60% 120%,rgb(255 105 40/.06),transparent 70%),#121314;border-top:1px solid #2a2d30}
+.contact{background:radial-gradient(70% 55% at 92% -8%,rgb(255 120 45/.075),transparent 72%),radial-gradient(55% 40% at 18% 108%,rgb(255 90 31/.10),transparent 75%),radial-gradient(120% 70% at 60% 120%,rgb(255 105 40/.06),transparent 70%),#191a1c;border-top:1px solid #33373b}
 .contact .form{background:transparent;border:0;padding:0;gap:1.35rem}
 .contact .field label{color:var(--ash);font-weight:700;letter-spacing:.01em}
 .contact .field input,.contact .field select,.contact .field textarea{background:#151413;border:0;border-bottom:2px solid #3a3631;border-radius:0;transition:border-color .25s,background-color .25s}
@@ -810,7 +810,7 @@ body:has(.hero__title) .cta-bar{display:none}
 
 .forge-divider.is-seam.is-flipped{scale:1 -1}
 /* services and process share the plate colour: lift process a touch */
-.process{background-color:#222427}
+.process{background-color:#26282c}
 .world{overflow:visible;overflow-x:clip}
 .stamps+.link{margin-top:var(--space-m)}
 /* bottom bar: three even columns on desktop, a centred stack on phones */
@@ -821,6 +821,9 @@ body:has(.hero__title) .cta-bar{display:none}
 .footer-bottom a{text-decoration:none;color:var(--dim);transition:color .2s}
 @media (hover:hover){.footer-bottom a:hover{color:var(--chalk)}}
 @media (max-width:799px){.footer-bottom{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.6rem;padding-bottom:4.5rem}.footer-bottom>*{justify-self:center!important}.footer-bottom .legal-links{order:-1}}
-/* every other section: lighter steel with a warm forge glow (Roei 12-20) */
-main>.section:nth-child(odd of .section){background:radial-gradient(200% 140% at 50% 140%,rgb(255 120 50/.045),transparent 75%),linear-gradient(180deg,#2f3134,#2f3033)}
 .form__status{margin:0;color:var(--chalk);font-size:var(--s-1)}.form__status a{color:var(--flame)}.form button[disabled]{opacity:.7;cursor:progress}
+
+/* section surfaces (Yoni, 12-20): lifted steel values, brushed iron plates, one warm room */
+.section--iron,.plate{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),repeating-linear-gradient(90deg,rgb(255 255 255/.014) 0 1px,transparent 1px 4px),linear-gradient(180deg,#2c3035 0%,#282b30 100%)}
+section[aria-labelledby="about-title"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(180deg,#2b2826 0%,#272422 100%)}
+.reviews{background:linear-gradient(180deg,#24272b 0%,#212326 100%)}

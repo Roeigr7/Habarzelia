@@ -993,3 +993,8 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 }
 
 .board__img::after{inset:0;background:linear-gradient(to left,#ffb21e,#f5821f 60%,transparent) top right/52px 3px no-repeat,linear-gradient(to bottom,#ffb21e,#f5821f 60%,transparent) top right/3px 52px no-repeat,linear-gradient(to right,#ffb21e,#f5821f 60%,transparent) bottom left/52px 3px no-repeat,linear-gradient(to top,#ffb21e,#f5821f 60%,transparent) bottom left/3px 52px no-repeat}
+/* services photos: the corner marks float just off the photo */
+.board__img{overflow:visible;background:none}
+.board__img picture{overflow:hidden;background:#141210}
+.board__img::after{inset:-8px}
+@media (max-width:899px){.board__row:last-child a{border-bottom:0;padding-bottom:0}}

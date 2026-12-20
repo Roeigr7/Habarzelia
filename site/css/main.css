@@ -81,7 +81,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .btn--ghost::before{background:linear-gradient(90deg,#3a1a0c,var(--rust) 40%,#b4471b 100%);background-size:100% 100%}
 .btn--ghost:hover,.btn--ghost:focus-visible{color:var(--whitehot)}
 .btn--ghost svg{color:var(--flame)}
-.btn--wa{--glow:#4fc493;background:#2a8a64;color:#fff}
+.btn--wa{--glow:#4fc493;background:#27825e;color:#fff}
 .btn--wa::before{background:linear-gradient(90deg,#237655,#2f9a70 60%,#37a97b);background-size:100% 100%}
 .btn--wa:hover,.btn--wa:focus-visible{color:#fff}
 .btn--wa:focus-visible{box-shadow:inset 0 0 0 3px #f3f7f4}
@@ -414,9 +414,9 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .site-footer a:hover{color:var(--flame)}
 .footer-bottom{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--plate-3);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:var(--s-2)}
 
-.wa-float{position:fixed;bottom:1rem;left:1rem;z-index:90;width:58px;height:58px;border-radius:50%;background:#2a8a64;color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
+.wa-float{position:fixed;bottom:1rem;left:1rem;z-index:90;width:58px;height:58px;border-radius:50%;background:#27825e;color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
 .wa-float svg{width:30px;height:30px}
-.wa-float:hover,.wa-float:focus-visible{color:#fff;background:#33a074}
+.wa-float:hover,.wa-float:focus-visible{color:#fff;background:#237654}
 .spark-layer{position:fixed;inset:0;pointer-events:none;z-index:250;width:100%;height:100%}
 
 /* Hold above-the-fold text until fonts are ready (prevents CLS) */
@@ -516,7 +516,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{box-shadow:none;background:#1a1816;border-bottom-color:var(--flame)}
 .contact .field textarea::placeholder{color:#8d857b}
 .contact__ways svg{background:#171513;clip-path:polygon(4% 6%,52% 0,96% 5%,100% 50%,95% 96%,48% 100%,3% 94%,0 48%)}
-.contact__ways a[href^="https://wa.me"] svg{background:#2a8a64;color:#fff}
+.contact__ways a[href^="https://wa.me"] svg{background:#27825e;color:#fff}
 .contact .form small{color:var(--dim)}
 /* contact: a faint forged-scale grain over the dark floor */
 .contact{position:relative;isolation:isolate}
@@ -557,7 +557,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4501a' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 /* phone and location: forged brass tiles; WhatsApp stays green */
 .contact__ways svg{background:linear-gradient(145deg,#c9a25b,#8f6f34);color:#1a1510}
-.contact__ways a[href^="https://wa.me"] svg{background:#2a8a64;color:#fff}
+.contact__ways a[href^="https://wa.me"] svg{background:#27825e;color:#fff}
 .contact__ways a:hover svg{filter:brightness(1.1)}
 /* gallery: columns of photos in varied heights, packed with no gaps */
 .masonry{display:block;columns:2;column-gap:.75rem}
@@ -627,9 +627,9 @@ body:has(.page-hero) .site-header{border-bottom-color:#26282b}
 }
 @media (prefers-reduced-motion:reduce){.page-hero .hero__media img{animation:none}}
 /* contact inputs: dark steel fields with a clear frame, as in the rest of the site */
-.contact .field input,.contact .field select,.contact .field textarea{background-color:#212327;color:#f1ece2;border:1px solid #5f646b;border-bottom:2px solid #8a8f96;border-radius:2px}
-.contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{background-color:#25282c;border-color:#7c8189;border-bottom-color:#a3a8ae}
-.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#26292d;border-color:#ffb21e;border-bottom-color:#ffb21e;box-shadow:0 0 0 3px rgb(255 157 46/.22)}
+.contact .field input,.contact .field select,.contact .field textarea{background-color:var(--surf-2);color:#f1ece2;border:1px solid #5f646b;border-bottom:2px solid #8a8f96;border-radius:2px}
+.contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{background-color:var(--surf-3);border-color:#7c8189;border-bottom-color:#a3a8ae}
+.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:var(--surf-3);border-color:#ffb21e;border-bottom-color:#ffb21e;box-shadow:0 0 0 3px rgb(255 157 46/.22)}
 .contact .field input::placeholder,.contact .field textarea::placeholder{color:#a8a299}
 .contact .field select option{background:#212327;color:#f1ece2}
 .contact .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
@@ -810,7 +810,6 @@ body:has(.hero__title) .cta-bar{display:none}
 
 .forge-divider.is-seam.is-flipped{scale:1 -1}
 /* services and process share the plate colour: lift process a touch */
-.process{background-color:#26282c}
 .world{overflow:visible;overflow-x:clip}
 .link+.stamps{margin-top:var(--space-m)}
 .btn--arrow .ico-arrow{width:1.5em;height:auto;transition:transform .35s var(--ease)}
@@ -825,10 +824,6 @@ body:has(.hero__title) .cta-bar{display:none}
 @media (max-width:799px){.footer-bottom{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.6rem;padding-bottom:4.5rem}.footer-bottom>*{justify-self:center!important}.footer-bottom .legal-links{order:-1}}
 .form__status{margin:0;color:var(--chalk);font-size:var(--s-1)}.form__status a{color:var(--flame)}.form button[disabled]{opacity:.7;cursor:progress}
 
-/* section surfaces (Yoni, 12-20): lifted steel values, brushed iron plates, one warm room */
-.section--iron,.plate{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),repeating-linear-gradient(90deg,rgb(255 255 255/.014) 0 1px,transparent 1px 4px),linear-gradient(180deg,#2c3035 0%,#282b30 100%)}
-section[aria-labelledby="about-title"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(180deg,#2b2826 0%,#272422 100%)}
-.reviews{background:linear-gradient(180deg,#24272b 0%,#212326 100%)}
 .photo--portrait{max-width:460px;width:100%;justify-self:center}
 /* gallery: edge-to-edge mosaic with a thin gap; big, tall and wide tiles break the rhythm */
 .wrap:has(>.masonry){max-width:none;padding-inline:6px}
@@ -861,7 +856,6 @@ section[aria-labelledby="about-title"]{background:url("data:image/svg+xml,%3Csvg
 }
 
 /* FAQ plate: plain steel, no brushed lines */
-section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#202326)}
 /* about photo: forged frame, offset iron line with two hot corner brackets */
 .photo--portrait{isolation:isolate}
 .photo--portrait::before{content:"";position:absolute;inset:-14px;z-index:-1;border:1px solid #636a71;pointer-events:none}
@@ -1007,9 +1001,6 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 
 .stamps dd[dir="ltr"]{text-align:right}
 
-.process{background:#1a1b1e}
-/* contact a touch darker; mobile menu items one step smaller */
-.section.contact{background-color:#131415}
 
 /* menu button without a frame; footer bottom in two rows on phones */
 .menu-btn,.menu-btn[aria-expanded="true"]{border:0}
@@ -1020,21 +1011,25 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .wa-float{transition:background-color .3s,transform .45s var(--ease),opacity .3s,visibility .3s}
 @media (max-width:799px){.wa-float.is-away{opacity:0;visibility:hidden}}
 
-/* section surfaces (Roei's picks): the grey brushed texture is gone; each kind of section has its own plate */
-.section--iron,.plate{background:linear-gradient(180deg,#282b2f,#1f2124)}
-section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[aria-labelledby="l-price"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(180deg,#2b2623,#231f1d)}
-section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"],section[aria-labelledby="faq-title"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .6 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(180deg,#2e221b,#221a15)}
-section[aria-labelledby="a-path"],section[aria-label="תמונות מהדגמות"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .55 0 0 0 0 .12 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),#131415}
-section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[aria-labelledby="a-craft"]{background:linear-gradient(to left,rgb(245 130 31/.07),transparent 55%),#1a1b1d}
-section[aria-labelledby="list-h"]{background:linear-gradient(to top,rgb(245 130 31/.13),transparent 48%),#1b1c1e}
-.section.reviews{background:linear-gradient(180deg,#282b2f,#1f2124)}
 .photo--portrait::before{border:0}
-/* FAQ: dark plate, a smeared lift of light and a faint grain; photo-grid sections carry no grain */
-section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"],section[aria-labelledby="faq-title"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .03 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),radial-gradient(130% 80% at 88% 0%,#282b30 0%,transparent 62%),radial-gradient(110% 70% at 0% 100%,#22201f 0%,transparent 60%),#16171a}
-section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[aria-labelledby="l-price"]{background:linear-gradient(180deg,#2b2623,#231f1d)}
-section[aria-label="תמונות מהדגמות"]{background:#131415}
-section[aria-labelledby="a-path"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .55 0 0 0 0 .12 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),#131415}
 /* open menu: the first and last items sit in the same rhythm as the rest */
 @media (max-width:1060px){.nav-list{padding-top:0}.nav-list li:nth-last-child(2) a:not(.btn){border-bottom:1px solid rgb(65 71 76/.55)}.nav-list li:last-child{margin-top:1.5rem}}
-/* content sections with photos: near black, a trace of grain */
-section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[aria-labelledby="l-price"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .028 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),#0f1011}
+
+/* ===== Surfaces: ONE cool steel scale. Every section background comes from these five steps.
+   Neighbours are always at least one step apart; photos sit on the dark steps, reading on the lighter ones.
+   Warm colour is reserved for heat (bars, headings, buttons), never for a plate. ===== */
+:root{--surf-0:#0f1011;--surf-1:#16171a;--surf-2:#1d1f22;--surf-3:#24272a;--surf-4:#2b2e32;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .028 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E")}
+body{background-color:var(--surf-3)}
+.section{background-color:var(--surf-3)}
+.section--iron,.plate{background:var(--surf-1)}
+/* home */
+.process{background:var(--surf-1)}
+section[aria-labelledby="about-title"]{background:var(--surf-4)}
+.works{background:var(--surf-2)}
+.section.reviews{background:var(--surf-4)}
+/* photo content sections: the deepest step, with a trace of grain */
+section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[aria-labelledby="l-price"],section[aria-labelledby="a-path"],section[aria-label="תמונות מהדגמות"]{background:var(--grain),var(--surf-0)}
+/* questions: dark step with a soft lift of light and the same grain */
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain),radial-gradient(130% 80% at 88% 0%,var(--surf-3) 0%,transparent 62%),var(--surf-1)}
+.section.contact{background-color:var(--surf-0)}
+.site-footer{background:var(--surf-1)}

@@ -1,6 +1,6 @@
 /* ===== Fonts (self-hosted subsets) ===== */
-@font-face{font-family:"Suez One";font-style:normal;font-weight:700;font-display:swap;size-adjust:72%;src:url(/fonts/suez-one-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Suez One";font-style:normal;font-weight:700;font-display:swap;size-adjust:72%;src:url(/fonts/suez-one-latin-400-normal.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D7,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"Karantina";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/karantina-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Karantina";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/karantina-latin-700-normal.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D7,U+2013-2014,U+2018-201E,U+2026}
 @font-face{font-family:"Assistant";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:"Assistant";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/assistant-latin-400-normal.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D7,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2190-2193}
 @font-face{font-family:"Assistant";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/assistant-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
@@ -11,7 +11,7 @@
   --plate:#212326; --plate-2:#2a2d31; --plate-3:#353a3f; --seam:#4a5157;
   --chalk:#ece7db; --ash:#c4beb2; --dim:#aba69c;
   --ember:#ff5a1f; --flame:#ff9d2e; --whitehot:#fff1c9; --brass:#e0a100; --rust:#8a3b1e;
-  --display:"Suez One","Frank Ruhl Libre",Georgia,serif;
+  --display:"Karantina","Arial Narrow",Impact,sans-serif;
   --body:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   /* type scale: every size on the site comes from these steps */
   --s-2:clamp(.8rem,.76rem + .2vw,.88rem);
@@ -923,9 +923,13 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
   .stages .stage--film::after{background:linear-gradient(to left,rgb(13 12 11/.9) 0%,rgb(13 12 11/.6) 36%,rgb(13 12 11/.2) 70%)}
 }
 
-.faq summary{font:700 var(--s1)/1.2 var(--display)}
+.faq summary{font:700 var(--s2)/1.1 var(--display);letter-spacing:.01em}
 /* contact on phones: the glow moves off the heading and spreads thin */
 @media (max-width:899px){.contact{background:radial-gradient(160% 45% at 0% 46%,rgb(255 105 40/.05),transparent 78%),radial-gradient(150% 38% at 100% 104%,rgb(255 90 31/.07),transparent 80%),#191a1c}}
 /* hero: slightly darker so the title reads */
 .hero:not(.page-hero) .hero__media img{filter:brightness(1.17)}
 @media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.96) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.42) 46%,rgb(14 12 11/.12) 62%,transparent 74%)}}
+
+@media (max-width:899px){.hero:not(.page-hero) .btn-row .btn--wa{display:none}}
+
+.photo--portrait picture{display:block;overflow:hidden;line-height:0}

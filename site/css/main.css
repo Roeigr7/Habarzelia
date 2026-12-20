@@ -223,7 +223,7 @@ html.intro-play body{overflow:hidden}
 .photo--wide img{aspect-ratio:6/5}
 
 /* Heat text: a scroll-scrubbed cooling ramp (JS sets --heat 1 → 0) */
-.heat{--heat:0;color:var(--chalk);background:linear-gradient(to left,#ff5a1f 0%,#ff8a24 14%,#ffa83a 30%,#ffc46b 42%,#fff1c9 49%,var(--chalk) 56%,var(--chalk) 100%);background-size:240% 100%;background-position:calc(var(--heat)*100%) 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.heat{--heat:0;color:var(--chalk);background:linear-gradient(to left,#ff7a30 0%,#ff9d38 14%,#ffb857 30%,#ffd086 42%,#fff1c9 49%,var(--chalk) 56%,var(--chalk) 100%);background-size:240% 100%;background-position:calc(var(--heat)*100%) 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @supports not (background-clip:text){.heat{-webkit-text-fill-color:currentColor}}
 
 /* Forged bar: sits right above each section heading and heats up with the scroll */
@@ -709,7 +709,7 @@ body:has(.hero__title) .cta-bar{display:none}
 @media (max-width:420px){.hero__side .btn-row .btn{padding-inline:.85rem;font-size:var(--s-1)}}
 
 /* a heading under a forged bar heats right to left in step with the bar (--tip set from the bar's progress) */
-.heat[data-forged]{--tip:-20px;background:linear-gradient(220deg,#ff5a1f calc(var(--tip) - 170px),#ff8a24 calc(var(--tip) - 60px),#ffb04a calc(var(--tip) - 12px),#ffd58a var(--tip),var(--chalk) calc(var(--tip) + 6px),var(--chalk) 100%);background-size:100% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text}
+.heat[data-forged]{--tip:-20px;background:linear-gradient(220deg,#ff7a30 calc(var(--tip) - 170px),#ff9d38 calc(var(--tip) - 60px),#ffbe5e calc(var(--tip) - 12px),#ffdf9e var(--tip),var(--chalk) calc(var(--tip) + 6px),var(--chalk) 100%);background-size:100% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text}
 .press{margin-top:1rem;color:var(--dim);font-size:var(--s-1)}.press a{color:var(--flame);text-underline-offset:3px}
 
 /* footer: a forged flower fading into the dark on the left */

@@ -1008,8 +1008,6 @@ body:has(.hero__title) .cta-bar{display:none}
   .footer-bottom{grid-template-columns:auto auto;justify-content:center;column-gap:.9rem;row-gap:.35rem;padding-bottom:1.1rem}
   .footer-bottom .legal-links{grid-column:1/-1}
 }
-.wa-float{transition:background-color .3s,transform .45s var(--ease),opacity .3s,visibility .3s}
-@media (max-width:799px){.wa-float.is-away{opacity:0;visibility:hidden}}
 
 .photo--portrait::before{border:0}
 /* open menu: the first and last items sit in the same rhythm as the rest */
@@ -1033,3 +1031,10 @@ section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[ar
 section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain),radial-gradient(130% 80% at 88% 0%,var(--surf-3) 0%,transparent 62%),var(--surf-1)}
 .section.contact{background-color:var(--surf-0)}
 .site-footer{background:var(--surf-1)}
+/* footer bottom on phones: two straight rows from the right edge; the floating button stays */
+@media (max-width:799px){
+  .footer-bottom{display:flex;flex-wrap:wrap;justify-content:flex-start;text-align:start;column-gap:.85rem;row-gap:.3rem;padding-bottom:1.1rem}
+  .footer-bottom>*{justify-self:auto!important}
+  .footer-bottom>span:first-child{flex:0 0 100%;order:-2}
+  .footer-bottom .legal-links{order:0;gap:.85rem;flex-wrap:nowrap}
+}

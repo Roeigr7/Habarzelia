@@ -326,12 +326,6 @@ if (board && panel) {
   });
   pick(0);
 }
-(function waFloatAtFooter() {
-  // the floating WhatsApp button steps aside when the last footer row is on screen
-  const row = document.querySelector('.footer-bottom'), wa = document.querySelector('.wa-float');
-  if (!row || !wa || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver((e) => wa.classList.toggle('is-away', e[0].isIntersecting)).observe(row);
-})();
 const carousel = document.querySelector('[data-carousel]');
 if (carousel) import('./carousel.js').then((m) => m.initCarousel(carousel, reduce));
 motion();

@@ -58,7 +58,7 @@ const TERMINALS = {
   // 11 ram's horn: the bar splits into an up and a down scroll
   ramshorn: [150, 0, (x0) => ({ main: scrollUp(x0, Y, LEFT, taper(2.4, 1.2)), branches: [scrollDn(x0, Y, LEFT, taper(2.4, 1.2))] })],
   // 12 hook with a ball on the tip
-  hookball: [120, 0, (x0) => { const m = walk(x0, Y, LEFT, 80, 2, (s) => -(0.01 + 0.04 * s), taper(4, 1)); const e = last(m); return { main: m, blobs: [ell(e[0], e[1], 7)] }; }],
+  hookball: [120, 0, (x0) => { const m = walk(x0, Y, LEFT, 80, 2, (s) => (0.01 + 0.04 * s), taper(4, 1)); const e = last(m); return { main: m, blobs: [ell(e[0], e[1], 7)] }; }],
   // 13 twisted bar, then a scroll
   twistcurl: [150, 130, (x0) => ({ main: scrollUp(x0) })],
   // 14 a ripple drawn into the bar, ending in a small curl
@@ -165,3 +165,15 @@ export function buildBar(svg, rect) {
 export function buildBars() {
   return [...document.querySelectorAll('[data-forge]')].map(buildBar);
 }
+
+// the first bar of each section sits on the seam with the section above (half over each)
+(() => {
+  document.querySelectorAll('[data-forge]').forEach((svg) => {
+    const sec = svg.closest('section');
+    if (!sec || sec.classList.contains('page-hero') || sec.querySelector('[data-forge]') !== svg) return;
+    for (let el = svg.parentElement; el && el !== sec; el = el.parentElement) {
+      if (getComputedStyle(el).position !== 'static') return;
+    }
+    svg.classList.add('is-seam');
+  });
+})();

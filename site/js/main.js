@@ -52,8 +52,8 @@ if (!reduce) {
       document.body.append(c);
       layer = createSparks(c);
     }
-    if (t) layer.burst(e.clientX, e.clientY, { count: 14, power: 4.2, life: 30, size: 1.3 });
-    else layer.burst(e.clientX, e.clientY, { count: 6, power: 2.6, life: 22, size: 0.9, spread: Math.PI * 1.2 });
+    if (t) layer.burst(e.clientX, e.clientY, { count: 8, power: 2.6, life: 22, size: 0.9 });
+    else layer.burst(e.clientX, e.clientY, { count: 4, power: 1.7, life: 16, size: 0.7, spread: Math.PI * 1.1 });
   });
 }
 

@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://habarzelia.com/img/og.jpg">
 <link rel="preload" as="image" type="image/avif" imagesrcset="/img/amnon-anvil-480.avif 480w, /img/amnon-anvil-960.avif 960w, /img/amnon-anvil-1225.avif 1225w" imagesizes="(max-width:999px) 100vh, 62vw" fetchpriority="high">
 <script>
-(function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
+(function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';try{if(document.referrer&&new URL(document.referrer).host===location.host)s=true}catch(e){}if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1');window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
 </script>
 <script type="application/ld+json">
 {

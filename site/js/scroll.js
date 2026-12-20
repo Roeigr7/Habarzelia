@@ -140,7 +140,7 @@ function dividers() {
       bar = buildBar(svg);
       render(cur);
     });
-    ScrollTrigger.create({ trigger: svg, start: 'top 82%', end: 'top 36%', scrub: 1.2, onUpdate: (st) => render(st.progress) });
+    ScrollTrigger.create({ trigger: h2 || svg, start: h2 ? 'top 76%' : 'top 82%', end: h2 ? 'top 30%' : 'top 36%', scrub: 1.2, onUpdate: (st) => render(st.progress) });
   });
 }
 function spark(svg, x, y, ember) {

@@ -226,7 +226,7 @@ html.intro-play body{overflow:hidden}
 @supports not (background-clip:text){.heat{-webkit-text-fill-color:currentColor}}
 
 /* Forged bar: sits right above each section heading and heats up with the scroll */
-.forge-divider{display:block;overflow:visible;width:100%;height:clamp(54px,2.8rem + 1.6vw,76px);margin:0 0 var(--space-xs)}
+.forge-divider{display:block;overflow:visible;width:100%;height:clamp(40px,2rem + 1.1vw,56px);margin:0 0 var(--space-xs)}
 .bar-halo{mix-blend-mode:screen;animation:bar-flicker 1.3s steps(1) infinite}
 @keyframes bar-flicker{0%{transform:scale(1)}17%{transform:scale(1.12)}33%{transform:scale(.94)}52%{transform:scale(1.06)}70%{transform:scale(.97)}86%{transform:scale(1.1)}}
 .bar-halo{transform-box:fill-box;transform-origin:center}
@@ -715,9 +715,9 @@ body:has(.hero__title) .cta-bar{display:none}
 
 /* footer: a forged flower fading into the dark on the left */
 .site-footer{position:relative;overflow:hidden;isolation:isolate}
-.footer-art{position:absolute;z-index:-1;left:0;bottom:0;width:min(30vw,420px);pointer-events:none;opacity:.32;-webkit-mask-image:radial-gradient(75% 70% at 45% 45%,#000 30%,transparent 72%);mask-image:radial-gradient(75% 70% at 45% 45%,#000 30%,transparent 72%)}
-.footer-art img{display:block;width:100%;height:auto;filter:saturate(.85) contrast(1.05)}
-@media (max-width:799px){.footer-art{width:52vw;opacity:.2;bottom:3rem}}
+.footer-art{display:block;width:min(520px,80%);margin:2.5rem auto -.35rem;pointer-events:none;opacity:.6}
+.footer-art img{display:block;width:100%;height:auto;filter:saturate(.6) brightness(.95)}
+.footer-art+.footer-bottom{margin-top:0}
 /* send button: lower */
 .contact .btn[type=submit]{min-height:44px;height:48px;padding-block:.45em;align-self:start}
 /* privacy note under the form: quieter than the text before it */
@@ -804,3 +804,7 @@ body:has(.hero__title) .cta-bar{display:none}
 .art-cta{margin-top:2rem}
 .art-cta a{color:var(--flame);text-underline-offset:3px}
 .article .page-hero .wrap{display:block}
+
+/* first bar of a section rides the seam between sections */
+.forge-divider.is-seam{position:absolute;top:0;left:50%;translate:-50% -50%;width:min(100% - 2*var(--gutter),var(--wrap));margin:0;z-index:2;pointer-events:none}
+.world{overflow:visible;overflow-x:clip}

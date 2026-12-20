@@ -10,7 +10,7 @@
 :root{
   --plate:#212326; --plate-2:#2a2d31; --plate-3:#353a3f; --seam:#4a5157;
   --chalk:#ece7db; --ash:#c4beb2; --dim:#aba69c;
-  --ember:#ff7d24; --flame:#ffaa2a; --whitehot:#fff1c9; --brass:#e0a100; --rust:#8a3b1e;
+  --ember:#f5821f; --flame:#ffb21e; --whitehot:#fff1c9; --brass:#f7ab00; --rust:#8a3b1e;
   --display:"Karantina","Arial Narrow",Impact,sans-serif;
   --body:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   /* type scale: every size on the site comes from these steps */
@@ -223,7 +223,7 @@ html.intro-play body{overflow:hidden}
 .photo--wide img{aspect-ratio:6/5}
 
 /* Heat text: a scroll-scrubbed cooling ramp (JS sets --heat 1 → 0) */
-.heat{--heat:0;color:var(--chalk);background:linear-gradient(to left,#ff6c22 0%,#ff9a30 14%,#ffbb55 30%,#ffd68e 42%,#fff1c9 49%,var(--chalk) 56%,var(--chalk) 100%);background-size:240% 100%;background-position:calc(var(--heat)*100%) 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.heat{--heat:0;color:var(--chalk);background:linear-gradient(to left,#f5821f 0%,#ff9a1f 14%,#ffb21e 30%,#ffe2a2 42%,#fff1c9 49%,var(--chalk) 56%,var(--chalk) 100%);background-size:240% 100%;background-position:calc(var(--heat)*100%) 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @supports not (background-clip:text){.heat{-webkit-text-fill-color:currentColor}}
 
 /* Forged bar: sits right above each section heading and heats up with the scroll */
@@ -550,7 +550,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 /* contact inputs: light parchment fields with dark text, the clearest contrast on the dark section */
 .contact .field input,.contact .field select,.contact .field textarea{background-color:#ebe5d9;color:#1c1d1f;border-bottom:3px solid #a89a82}
 .contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{background-color:#f1ece2;border-bottom-color:#8c7d64}
-.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#f7f3eb;border-bottom-color:#c4501a}
+.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#f7f3eb;border-bottom-color:#c8641a}
 .contact .field input::placeholder,.contact .field textarea::placeholder{color:#6a6358;opacity:1}
 .contact .field select option{background:#ebe5d9;color:#1c1d1f}
 .contact .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a5a20' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
@@ -591,7 +591,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .wrap.narrow > div{max-width:68ch}
 /* contact tiles: phone in brass, location in forged iron with an ember mark */
 .contact__ways a[href^="tel:"] svg{background:linear-gradient(145deg,#c9a25b,#8f6f34);color:#1a1510}
-.contact__ways a[href*="waze"] svg,.contact__ways a[href*="maps"] svg{background:linear-gradient(145deg,#4a4f55,#2b2e32);color:#ffaa2a}
+.contact__ways a[href*="waze"] svg,.contact__ways a[href*="maps"] svg{background:linear-gradient(145deg,#4a4f55,#2b2e32);color:#ffb21e}
 /* contact inputs: warm stone, lighter than the section but not white */
 .contact .field input,.contact .field select,.contact .field textarea{background-color:#bdb5a6;color:#141516;border-bottom-color:#7d705b}
 .contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{background-color:#c4bcae;border-bottom-color:#6d614e}
@@ -614,7 +614,7 @@ body:has(.page-hero) .site-header{border-bottom-color:#26282b}
 .page-hero .hero__media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#141516 0%,rgb(20 21 22/.35) 18%,transparent 40%);pointer-events:none}
 /* the seam between photo and title: a thin bar of cooling iron */
 .page-hero .wrap{position:relative;padding-block:clamp(1.6rem,4.5vh,3rem) clamp(2rem,6vh,3.6rem)}
-.page-hero .wrap::before{content:"";display:block;width:clamp(72px,9vw,120px);height:3px;margin-bottom:clamp(1rem,2.6vh,1.6rem);background:linear-gradient(to left,#ffd27a,#ff9b2c 45%,#7a2e12)}
+.page-hero .wrap::before{content:"";display:block;width:clamp(72px,9vw,120px);height:3px;margin-bottom:clamp(1rem,2.6vh,1.6rem);background:linear-gradient(to left,#ffe2a2,#ff9a1f 45%,#7a2e12)}
 .page-hero h1{margin-bottom:.3em}
 .page-hero .lead{margin:0;max-width:56ch;color:var(--ash)}
 @media (min-width:1000px){
@@ -629,14 +629,14 @@ body:has(.page-hero) .site-header{border-bottom-color:#26282b}
 /* contact inputs: dark steel fields with a clear frame, as in the rest of the site */
 .contact .field input,.contact .field select,.contact .field textarea{background-color:#212327;color:#f1ece2;border:1px solid #5f646b;border-bottom:2px solid #8a8f96;border-radius:2px}
 .contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover{background-color:#25282c;border-color:#7c8189;border-bottom-color:#a3a8ae}
-.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#26292d;border-color:#ffaa2a;border-bottom-color:#ffaa2a;box-shadow:0 0 0 3px rgb(255 157 46/.22)}
+.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:#26292d;border-color:#ffb21e;border-bottom-color:#ffb21e;box-shadow:0 0 0 3px rgb(255 157 46/.22)}
 .contact .field input::placeholder,.contact .field textarea::placeholder{color:#a8a299}
 .contact .field select option{background:#212327;color:#f1ece2}
 .contact .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d2e' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 /* ---------- bottom sign-up panel, on every page ---------- */
 .cta-bar{position:fixed;inset:auto 0 0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem max(var(--gutter),calc((100% - var(--wrap))/2));background:rgb(13 13 14/.94);border-top:1px solid #2c2e31;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transform:translateY(105%);transition:transform .45s var(--ease);will-change:transform}
-.cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9b2c 30%,#ffd27a 50%,#ff9b2c 70%,transparent)}
+.cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9a1f 30%,#ffe2a2 50%,#ff9a1f 70%,transparent)}
 .cta-bar.is-on{transform:none}
 .cta-bar p{margin:0;display:flex;flex-direction:column;line-height:1.25;max-width:none}
 .cta-bar strong{font:700 var(--s1)/1.1 var(--display);color:var(--chalk);letter-spacing:.01em}
@@ -709,7 +709,7 @@ body:has(.hero__title) .cta-bar{display:none}
 @media (max-width:420px){.hero__side .btn-row .btn{padding-inline:.85rem;font-size:var(--s-1)}}
 
 /* a heading under a forged bar heats right to left in step with the bar (--tip set from the bar's progress) */
-.heat[data-forged]{--tip:-20px;background:linear-gradient(220deg,#ff6c22 calc(var(--tip) - 170px),#ff9a30 calc(var(--tip) - 60px),#ffc25c calc(var(--tip) - 12px),#ffe6ac var(--tip),var(--chalk) calc(var(--tip) + 6px),var(--chalk) 100%);background-size:100% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text}
+.heat[data-forged]{--tip:-20px;background:linear-gradient(220deg,#f5821f calc(var(--tip) - 170px),#ff9a1f calc(var(--tip) - 60px),#ffc85a calc(var(--tip) - 12px),#ffe2a2 var(--tip),var(--chalk) calc(var(--tip) + 6px),var(--chalk) 100%);background-size:100% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text}
 .press{margin-top:1rem;color:var(--dim);font-size:var(--s-1)}.press a{color:var(--flame);text-underline-offset:3px}
 
 /* footer: a forged flower fading into the dark on the left */
@@ -764,7 +764,7 @@ body:has(.hero__title) .cta-bar{display:none}
   .contact .field select option:hover, .contact .field select option:focus-visible {
     background: linear-gradient(90deg, rgb(255 138 36/0), rgb(255 138 36/.14)); border-inline-start-color: var(--flame); color: #fff; outline: none
   }
-  .contact .field select option:checked { color: #ffc46b; font-weight: 700 }
+  .contact .field select option:checked { color: #ffc85a; font-weight: 700 }
 }
 
 /* articles: one reading column, quiet chrome; the list reads like a ledger of rows */
@@ -867,16 +867,16 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .photo--portrait::before{content:"";position:absolute;inset:-14px;z-index:-1;border:1px solid #636a71;pointer-events:none}
 .photo--portrait::after{content:"";position:absolute;inset:-14px;pointer-events:none;
   background:
-   linear-gradient(to left,#ffb04a,#d2691e 60%,transparent) top right/72px 3px no-repeat,
-   linear-gradient(to bottom,#ffb04a,#d2691e 60%,transparent) top right/3px 72px no-repeat,
-   linear-gradient(to right,#ffb04a,#d2691e 60%,transparent) bottom left/72px 3px no-repeat,
-   linear-gradient(to top,#ffb04a,#d2691e 60%,transparent) bottom left/3px 72px no-repeat,
+   linear-gradient(to left,#ffb21e,#c8641a 60%,transparent) top right/72px 3px no-repeat,
+   linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 72px no-repeat,
+   linear-gradient(to right,#ffb21e,#c8641a 60%,transparent) bottom left/72px 3px no-repeat,
+   linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 72px no-repeat,
    radial-gradient(circle,#8d857b 0 2.5px,transparent 3px) top 4px left 4px/8px 8px no-repeat,
    radial-gradient(circle,#8d857b 0 2.5px,transparent 3px) bottom 4px right 4px/8px 8px no-repeat}
 @media (max-width:899px){.photo--portrait{max-width:calc(100% - 28px)}}
 /* menu button: three equal forged bars, drawn to a point at both ends */
 .menu-btn span{width:24px;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 19'%3E%3Cpath fill='%23ece7dc' d='M0 1.5L5.5 0h13L24 1.5L18.5 3h-13zM0 9.5L5.5 8h13L24 9.5L18.5 11h-13zM0 17.5L5.5 16h13L24 17.5L18.5 19h-13z'/%3E%3C/svg%3E") center/24px 19px no-repeat;transition:background-size 0s}
-.menu-btn span::before,.menu-btn span::after{inset-inline:0;width:24px;height:3px;top:8px;opacity:0;clip-path:polygon(0 50%,22% 0,78% 0,100% 50%,78% 100%,22% 100%);background:linear-gradient(90deg,#d2691e,#ffb04a 50%,#d2691e);transition:transform .25s,opacity .15s}
+.menu-btn span::before,.menu-btn span::after{inset-inline:0;width:24px;height:3px;top:8px;opacity:0;clip-path:polygon(0 50%,22% 0,78% 0,100% 50%,78% 100%,22% 100%);background:linear-gradient(90deg,#c8641a,#ffb21e 50%,#c8641a);transition:transform .25s,opacity .15s}
 .menu-btn[aria-expanded="true"] span{background:none}
 .menu-btn[aria-expanded="true"] span::before,.menu-btn[aria-expanded="true"] span::after{width:24px;opacity:1}
 .menu-btn[aria-expanded="true"] span::before{transform:rotate(45deg)}
@@ -901,7 +901,7 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .page-hero .hero__media img{filter:brightness(1.1)}
 @media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 30%,rgb(14 12 11/.2) 46%,transparent 55%)}}
 
-.btn--forge{background:linear-gradient(100deg,#ffaa2a,#ff8f26)}
+.btn--forge{background:linear-gradient(100deg,#ffb21e,#f5821f)}
 
 /* steps: fifth plate is the film (loop behind, full film in the dialog) */
 .stages-wrap{timeline-scope:--s1,--s2,--s3,--s4}
@@ -944,6 +944,9 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 
 .only-m{display:none}
 @media (max-width:759px){.only-d{display:none}.only-m{display:inline}}
-.btn--forge{background:linear-gradient(100deg,#ffc56a,#ffa53c)}
+.btn--forge{background:linear-gradient(100deg,#ffc85a,#ff9a1f)}
 
-.btn--forge{background:linear-gradient(100deg,#ff9d2e,#ff7a1f)}
+.btn--forge{background:linear-gradient(100deg,#ff9a1f,#f5821f)}
+
+/* one orange ramp, drawn from the logo amber (#ffb000): #c8641a rust, #f5821f deep, #ff9a1f, #ffb21e amber, #ffc85a, #ffe2a2 pale */
+.btn--forge{background:linear-gradient(100deg,#ffb21e,#f5821f)}

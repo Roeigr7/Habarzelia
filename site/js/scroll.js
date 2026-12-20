@@ -50,7 +50,7 @@ function heroTitle() {
   tl.call(() => document.documentElement.classList.remove('hero-wait'), null, 0);
   const all = [...h.querySelectorAll('.ch')];
   // the finished title holds a gradient across the letters, white-gold to ember
-  const tone = (k) => gsap.utils.interpolate(['#ffd8a0', '#ffb04a', '#ff9b2c', '#ff7d24'], k);
+  const tone = (k) => gsap.utils.interpolate(['#ffe2a2', '#ffb21e', '#ff9a1f', '#f5821f'], k);
   lines.forEach((line, i) => {
     const chars = line.querySelectorAll('.ch');
     tl.fromTo(chars,
@@ -75,7 +75,7 @@ function pageTitle() {
   h.classList.add('split');
   const all = [...h.querySelectorAll('.ch')];
   const hot = all.filter((c) => c.closest('.hot'));
-  const tone = (k) => gsap.utils.interpolate(['#ffd8a0', '#ffb04a', '#ff9b2c', '#ff7d24'], k);
+  const tone = (k) => gsap.utils.interpolate(['#ffe2a2', '#ffb21e', '#ff9a1f', '#f5821f'], k);
   // the title slides in with CSS; here only the heat runs through it once it has landed
   const tl = gsap.timeline({ delay: 0.2 });
   gsap.set(all, { color: '#ece7db' });
@@ -151,7 +151,7 @@ function spark(svg, x, y, ember) {
   const NS = 'http://www.w3.org/2000/svg';
   const c = document.createElementNS(NS, 'circle');
   c.setAttribute('r', ember ? 1.2 + Math.random() : 1.6 + Math.random() * 1.8);
-  c.setAttribute('fill', Math.random() > 0.5 ? '#ffd27a' : '#ff9b2c');
+  c.setAttribute('fill', Math.random() > 0.5 ? '#ffe2a2' : '#ff9a1f');
   c.setAttribute('cx', x); c.setAttribute('cy', y);
   svg.append(c);
   const to = ember

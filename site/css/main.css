@@ -998,3 +998,10 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .board__img picture{overflow:hidden;background:#141210}
 .board__img::after{inset:-8px}
 @media (max-width:899px){.board__row:last-child a{border-bottom:0;padding-bottom:0}}
+/* FAQ: questions one step smaller; no colour left behind after a tap */
+.faq summary{font-size:calc((var(--s1) + var(--s2)) / 2)}
+@media (hover:none){
+  .faq summary:hover,.faq summary:focus-visible{color:var(--chalk)}
+  .faq details:not(.is-open) summary:hover .ico-plus,.faq details:not(.is-open) summary:focus-visible .ico-plus{fill:#8d857b}
+}
+.faq summary:focus:not(:focus-visible){color:var(--chalk)}

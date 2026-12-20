@@ -1005,3 +1005,4 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
   .faq details:not(.is-open) summary:hover .ico-plus,.faq details:not(.is-open) summary:focus-visible .ico-plus{fill:#8d857b}
 }
 .faq summary:focus:not(:focus-visible){color:var(--chalk)}
+@media (max-width:899px){.board__cta .btn{flex:1 1 100%;font-size:var(--s0);min-height:52px}}

@@ -822,4 +822,4 @@ body:has(.hero__title) .cta-bar{display:none}
 @media (hover:hover){.footer-bottom a:hover{color:var(--chalk)}}
 @media (max-width:799px){.footer-bottom{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.6rem;padding-bottom:4.5rem}.footer-bottom>*{justify-self:center!important}.footer-bottom .legal-links{order:-1}}
 /* every other section: lighter steel with a warm forge glow (Roei 12-20) */
-main>.section:nth-child(odd of .section){background:radial-gradient(85% 60% at 100% 0%,rgb(255 128 44/.14),transparent 66%),radial-gradient(75% 55% at 0% 100%,rgb(255 96 30/.18),transparent 70%),linear-gradient(172deg,#313337 0%,#2b2d31 60%,#2e2a28 100%)}
+main>.section:nth-child(odd of .section){background:radial-gradient(180% 140% at 50% 130%,rgb(255 120 50/.085),transparent 72%),linear-gradient(180deg,#303236 0%,#2e2f32 55%,#312f2e 100%)}

@@ -870,9 +870,7 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
    linear-gradient(to left,#ffb21e,#c8641a 60%,transparent) top right/72px 3px no-repeat,
    linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 72px no-repeat,
    linear-gradient(to right,#ffb21e,#c8641a 60%,transparent) bottom left/72px 3px no-repeat,
-   linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 72px no-repeat,
-   radial-gradient(circle,#8d857b 0 2.5px,transparent 3px) top 4px left 4px/8px 8px no-repeat,
-   radial-gradient(circle,#8d857b 0 2.5px,transparent 3px) bottom 4px right 4px/8px 8px no-repeat}
+   linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 72px no-repeat}
 @media (max-width:899px){.photo--portrait{max-width:calc(100% - 28px)}}
 /* menu button: three equal forged bars, drawn to a point at both ends */
 .menu-btn span{width:24px;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 19'%3E%3Cpath fill='%23ece7dc' d='M0 1.5L5.5 0h13L24 1.5L18.5 3h-13zM0 9.5L5.5 8h13L24 9.5L18.5 11h-13zM0 17.5L5.5 16h13L24 17.5L18.5 19h-13z'/%3E%3C/svg%3E") center/24px 19px no-repeat;transition:background-size 0s}
@@ -1030,3 +1028,4 @@ section[aria-labelledby="a-path"],section[aria-label="תמונות מהדגמו�
 section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[aria-labelledby="a-craft"]{background:linear-gradient(to left,rgb(245 130 31/.07),transparent 55%),#1a1b1d}
 section[aria-labelledby="list-h"]{background:linear-gradient(to top,rgb(245 130 31/.13),transparent 48%),#1b1c1e}
 .section.reviews{background:linear-gradient(180deg,#282b2f,#1f2124)}
+.photo--portrait::before{border:0}

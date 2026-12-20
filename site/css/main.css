@@ -924,3 +924,8 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 }
 
 .faq summary{font:700 var(--s1)/1.2 var(--display)}
+/* contact on phones: the glow moves off the heading and spreads thin */
+@media (max-width:899px){.contact{background:radial-gradient(160% 45% at 0% 46%,rgb(255 105 40/.05),transparent 78%),radial-gradient(150% 38% at 100% 104%,rgb(255 90 31/.07),transparent 80%),#191a1c}}
+/* hero: slightly darker so the title reads */
+.hero:not(.page-hero) .hero__media img{filter:brightness(1.17)}
+@media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.96) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.42) 46%,rgb(14 12 11/.12) 62%,transparent 74%)}}

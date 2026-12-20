@@ -129,7 +129,10 @@ function dividers() {
       // the heading takes the heat in step with the bar: right to left, starting and ending with it
       if (h2) {
         if (!span) span = measure(h2);
-        h2.style.setProperty('--tip', (span.a + (1 - Math.min(1, pr)) * (span.w + 8) - 8).toFixed(1) + 'px');
+        // the hot edge leans a little (15°): top right to bottom left. --tip is the edge's distance along the 105° gradient line
+        const hh = span.h || (span.h = h2.offsetHeight), sl = hh * 0.268;
+        const mid = span.a - 8 - sl / 2 + (1 - Math.min(1, pr)) * (span.w + 16 + sl);
+        h2.style.setProperty('--tip', (mid * 0.966 + hh * 0.1295).toFixed(1) + 'px');
       }
     };
     render(0);

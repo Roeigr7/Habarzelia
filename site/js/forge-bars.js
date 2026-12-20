@@ -140,7 +140,13 @@ export function buildBar(svg, rect) {
   const id = `fb${uid++}`;
   const run = [];
   const seam = svg.classList.contains('is-seam');
-  for (let x = seam ? W + 300 : W - 6; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
+  const term = make(x0);
+  // a seam bar starts exactly at the right edge (the view is shifted by the finial's left extent)
+  let lx = Infinity;
+  for (const p of [...term.main, ...(term.branches || []).flat()]) lx = Math.min(lx, p[0] - p[2] / 2);
+  for (const b of term.blobs || []) lx = Math.min(lx, b.cx - b.r);
+  const right = seam ? W + lx + 2 : W - 6;
+  for (let x = right; x > x0 + tw; x -= 12) run.push([x, Y, BAR_W]);
   // twisted section: the square bar pinches and swells as its corners turn
   const marks = [];
   let helix = '';
@@ -162,7 +168,6 @@ export function buildBar(svg, rect) {
     }
     for (let x = x0 + tw - 8; x > x0 + 4; x -= 16) marks.push(`M${(x + 4.5).toFixed(1)} ${Y - BAR_W}L${(x - 4.5).toFixed(1)} ${Y + BAR_W}`);
   }
-  const term = make(x0);
   const pts = run.concat(term.main);
   let shape = outline(pts);
   let centre = line(pts);

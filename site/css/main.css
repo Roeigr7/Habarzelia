@@ -69,7 +69,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .btn:hover,.btn:focus-visible{color:#1b0d05}
 
 .btn:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--whitehot)}
-.btn:active{transform:translateY(1px) scale(.99);transition-duration:.06s}
+.btn:active{transform:scale(.96);transition-duration:.06s}
 .btn:active::before{filter:brightness(1.08)}
 .ico{display:inline-block;vertical-align:middle}
 .link--arrow{display:inline-flex;align-items:center;gap:.5em}
@@ -524,7 +524,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field select{appearance:none;-webkit-appearance:none;padding-inline-end:.9rem;padding-inline-start:.9rem;padding-left:3rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d2e' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 .contact .field select option{background:#151413;color:var(--chalk)}
-.contact .btn[type=submit]{justify-self:start;padding-inline:5.5em}
+.contact .btn[type=submit]{justify-self:center;padding-inline:5.5em}
 /* about photo: a thin iron frame set off the picture, with forged corner clamps */
 .about .photo--wide,.photo--m,.photo--d{margin:14px}
 .photo--m::before,.photo--d::before{content:"";position:absolute;inset:-12px;border:1px solid rgb(201 162 91/.28);pointer-events:none}
@@ -600,8 +600,8 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field select option{background:#bdb5a6;color:#141516}
 /* press pulse: every button and icon button gives a short, soft beat when tapped */
 /* a small hammer tap: the button is struck down a touch and springs back, no glow */
-@keyframes press-pulse{0%{transform:scale(1)}22%{transform:scale(.93) translateY(1px)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
-.is-pulse{animation:press-pulse .32s cubic-bezier(.3,.7,.4,1)}
+@keyframes press-pulse{0%{transform:scale(1)}30%{transform:scale(.93)}100%{transform:scale(1)}}
+.is-pulse{animation:press-pulse .3s cubic-bezier(.25,.8,.35,1)}
 @media (prefers-reduced-motion:reduce){.is-pulse{animation:none!important}}
 /* ---------- inner-page hero: black bar, a wide photo, then the title on the dark plate ---------- */
 body:has(.page-hero) .site-header::before{opacity:1;background:#0b0b0c;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -718,7 +718,8 @@ body:has(.hero__title) .cta-bar{display:none}
 .footer-art img{display:block;width:100%;height:auto;filter:saturate(.4) brightness(.85)}
 @media (max-width:799px){.footer-art{width:46vw;opacity:.18;bottom:3rem}}
 /* send button: lower */
-.contact .btn[type=submit]{min-height:44px;height:48px;padding-block:.45em;align-self:start}
+.contact .btn[type=submit]{min-height:44px;height:56px;padding-block:0;align-self:start}
+.contact .field input,.contact .field select{height:56px}
 /* privacy note under the form: quieter than the text before it */
 .form small a{color:var(--dim);opacity:.7;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .form small a:hover{opacity:1;color:var(--ash)}

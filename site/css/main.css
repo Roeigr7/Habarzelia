@@ -9,7 +9,7 @@
 /* ===== Tokens: cold mill-scale steel; warmth appears only where there is heat ===== */
 :root{
   --plate:#1c1d1f; --plate-2:#25282b; --plate-3:#2f3337; --seam:#41474c;
-  --chalk:#ece7db; --ash:#c4beb2; --dim:#99948b;
+  --chalk:#ece7db; --ash:#c4beb2; --dim:#aba69c;
   --ember:#ff5a1f; --flame:#ff9d2e; --whitehot:#fff1c9; --brass:#e0a100; --rust:#8a3b1e;
   --display:"Karantina","Arial Narrow",Impact,sans-serif;
   --body:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
@@ -509,7 +509,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
   .stages .stage__text{padding-block:0}
 }
 /* ===== Contact: darker forge floor, fields like iron bars that heat up on focus ===== */
-.contact{background:radial-gradient(90% 45% at 50% 112%,rgb(255 90 31/.12),transparent 70%),#121314;border-top:1px solid #2a2d30}
+.contact{background:radial-gradient(70% 55% at 92% -8%,rgb(255 120 45/.075),transparent 72%),radial-gradient(55% 40% at 18% 108%,rgb(255 90 31/.10),transparent 75%),radial-gradient(120% 70% at 60% 120%,rgb(255 105 40/.06),transparent 70%),#121314;border-top:1px solid #2a2d30}
 .contact .form{background:transparent;border:0;padding:0;gap:1.35rem}
 .contact .field label{color:var(--ash);font-weight:700;letter-spacing:.01em}
 .contact .field input,.contact .field select,.contact .field textarea{background:#151413;border:0;border-bottom:2px solid #3a3631;border-radius:0;transition:border-color .25s,background-color .25s}
@@ -518,7 +518,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field textarea::placeholder{color:#8d857b}
 .contact__ways svg{background:#171513;clip-path:polygon(4% 6%,52% 0,96% 5%,100% 50%,95% 96%,48% 100%,3% 94%,0 48%)}
 .contact__ways a[href^="https://wa.me"] svg{background:#2a8a64;color:#fff}
-.contact .form small{color:#99948b}
+.contact .form small{color:var(--dim)}
 /* contact: a faint forged-scale grain over the dark floor */
 .contact{position:relative;isolation:isolate}
 .contact::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .5 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -710,7 +710,7 @@ body:has(.hero__title) .cta-bar{display:none}
 @media (max-width:420px){.hero__side .btn-row .btn{padding-inline:.85rem;font-size:var(--s-1)}}
 
 /* a heading under a forged bar heats right to left in step with the bar (--tip set from the bar's progress) */
-.heat[data-forged]{--tip:100%;background:linear-gradient(105deg,var(--chalk) 0,var(--chalk) calc(var(--tip) - 6px),#ffd58a var(--tip),#ffb04a calc(var(--tip) + 12px),#ff8a24 calc(var(--tip) + 60px),#ff5a1f calc(var(--tip) + 170px));background-size:100% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text}
+.heat[data-forged]{--tip:100%;background:linear-gradient(75deg,var(--chalk) 0,var(--chalk) calc(var(--tip) - 6px),#ffd58a var(--tip),#ffb04a calc(var(--tip) + 12px),#ff8a24 calc(var(--tip) + 60px),#ff5a1f calc(var(--tip) + 170px));background-size:100% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text}
 .press{margin-top:1rem;color:var(--dim);font-size:var(--s-1)}.press a{color:var(--flame);text-underline-offset:3px}
 
 /* footer: a forged flower fading into the dark on the left */

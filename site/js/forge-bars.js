@@ -32,6 +32,16 @@ const scrollDn = (x0, y = Y, h = LEFT, w = taper(2.6, 1.3)) => walk(x0, y, h, 12
 const last = (pts) => pts[pts.length - 1];
 const ell = (cx, cy, r) => ({ d: `M${cx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0Z`, cx, cy, r });
 
+
+// helpers for the larger finials: parametric centrelines and closed shapes
+const P = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+const ring = (cx, cy, r, w = 6, a0 = 0) => P(96, (t) => [cx + r * Math.cos(a0 + t * 2 * Math.PI), cy + r * Math.sin(a0 + t * 2 * Math.PI), w]);
+const ray = (cx, cy, ang, r0, len, wf) => P(30, (s) => [cx + Math.cos(ang) * (r0 + len * s), cy + Math.sin(ang) * (r0 + len * s), wf(s)]);
+const lens = (mx) => (s) => 1.2 + mx * Math.pow(Math.sin(Math.PI * s), 0.8);
+const blade = (len, wmax, wav = 0, amp = 0) => (x0) => P(90, (s) => [x0 - len * s, Y + (wav ? amp * Math.sin(s * Math.PI * wav) * (1 - s) : 0), s < 0.06 ? lerp(5, wmax, s / 0.06) : s < 0.78 ? lerp(wmax, wmax * 0.8, (s - 0.06) / 0.72) : lerp(wmax * 0.8, 0.6, Math.pow((s - 0.78) / 0.22, 0.9))]);
+const guard = (x, h, w = 7) => [P(20, (t) => [x, Y - h + 2 * h * t, w])];
+const balls = (pts) => pts.map(([x, y, r]) => ell(x, y, r));
+
 // Each finial: [start offset, twisted length, builder]. A builder returns the main centreline
 // and optionally side branches (centrelines) and solid blobs (path data).
 const TERMINALS = {
@@ -75,6 +85,59 @@ const TERMINALS = {
   twistunder: [150, 200, (x0) => ({ main: scrollDn(x0) })],
   // 20 lance: broad leaf-shaped point after a collar
   lance: [125, 0, (x0) => { const m = walk(x0, Y, LEFT, 56, 1.8, () => 0, (s) => (s < 0.12 ? BAR_W : s < 0.2 ? lerp(BAR_W, 4, (s - 0.12) / 0.08) : 4 + 22 * Math.sin(Math.PI * Math.pow((s - 0.2) / 0.8, 0.65)))); return { main: m, blobs: [{ d: `M${x0 - 4} ${Y - 9}h-7v18h7z`, cx: x0 - 7.5, cy: Y, r: 9 }] }; }],
+  // ---- round 2 (Roei 12-20): swords, rings, flowers and more ----
+  // 21 straight sword: cross-guard with ball ends, long blade to a point
+  sword: [270, 0, (x0) => ({ main: blade(240, 15)(x0 - 6), branches: guard(x0, 24), blobs: balls([[x0, Y - 26, 5], [x0, Y + 26, 5]]) })],
+  // 22 sabre: the blade sweeps upward
+  sabre: [270, 0, (x0) => ({ main: walk(x0 - 6, Y, LEFT, 110, 2.2, () => 0.0028, (s) => (s < 0.06 ? lerp(5, 14, s / 0.06) : s < 0.8 ? 14 : lerp(14, 0.6, (s - 0.8) / 0.2))), branches: guard(x0, 20) })],
+  // 23 dagger with S-curled quillons
+  dagger: [190, 0, (x0) => ({ main: blade(150, 13)(x0 - 6), branches: [walk(x0, Y, -Math.PI / 2, 46, 1.5, sc(0.004, 0.09, 1.4), taper(3, 1)), walk(x0, Y, Math.PI / 2, 46, 1.5, neg(sc(0.004, 0.09, 1.4)), taper(3, 1))] })],
+  // 24 flamberge: a wavy blade
+  flamberge: [280, 0, (x0) => ({ main: blade(250, 13, 7, 6)(x0 - 6), branches: guard(x0, 22), blobs: balls([[x0, Y - 24, 4.5], [x0, Y + 24, 4.5]]) })],
+  // 25 single large ring
+  ring: [110, 0, (x0) => ({ main: walk(x0, Y, LEFT, 10, 2, () => 0, () => BAR_W), branches: [ring(x0 - 20 - 30, Y, 30, 6.5)] })],
+  // 26 three rings shrinking along the bar
+  rings3: [170, 0, (x0) => ({ main: walk(x0, Y, LEFT, 4, 2, () => 0, () => BAR_W), branches: [ring(x0 - 8 - 22, Y, 22, 6), ring(x0 - 8 - 44 - 16, Y, 16, 5.5), ring(x0 - 8 - 44 - 32 - 11, Y, 11, 5)] })],
+  // 27 two rings stacked over and under the end
+  ringstack: [90, 0, (x0) => ({ main: walk(x0, Y, LEFT, 8, 2, () => 0, () => BAR_W), branches: [ring(x0 - 36, Y - 20, 20, 5.5), ring(x0 - 36, Y + 20, 20, 5.5)] })],
+  // 28 ring holding a ball
+  ringball: [110, 0, (x0) => ({ main: walk(x0, Y, LEFT, 6, 2, () => 0, () => BAR_W), branches: [ring(x0 - 12 - 30, Y, 30, 6)], blobs: balls([[x0 - 42, Y, 11]]) })],
+  // 29 five-petal flower on a ball
+  flower5: [120, 0, (x0) => { const cx = x0 - 46; return { main: walk(x0, Y, LEFT, 16, 2, () => 0, taper(5, 1)), branches: [0, 1, 2, 3, 4].map((i) => ray(cx, Y, i * 2 * Math.PI / 5, 6, 30, lens(10))), blobs: balls([[cx, Y, 8]]) }; }],
+  // 30 twisted flower: curved petals turning like a pinwheel
+  pinwheel: [120, 0, (x0) => { const cx = x0 - 46; return { main: walk(x0, Y, LEFT, 16, 2, () => 0, taper(5, 1)), branches: [0, 1, 2, 3, 4, 5].map((i) => walk(cx + 6 * Math.cos(i * Math.PI / 3), Y + 6 * Math.sin(i * Math.PI / 3), i * Math.PI / 3, 34, 1, () => 0.045, lens(8))), blobs: balls([[cx, Y, 7]]) }; }],
+  // 31 rosette: eight small scrolls around a boss
+  rosette: [120, 0, (x0) => { const cx = x0 - 46; return { main: walk(x0, Y, LEFT, 16, 2, () => 0, taper(5, 1)), branches: [...Array(8)].map((_, i) => walk(cx + 8 * Math.cos(i * Math.PI / 4), Y + 8 * Math.sin(i * Math.PI / 4), i * Math.PI / 4, 50, 0.8, sc(0.01, 0.25, 1.5), taper(1.6, 1).bind ? (s) => lerp(4.5, 1.6, s) : 0)), blobs: balls([[cx, Y, 8]]) }; }],
+  // 32 tulip: two broad petals cupping a bud
+  tulip: [150, 0, (x0) => { const m = walk(x0, Y, LEFT, 30, 2, () => 0, taper(5, 1)); const e = last(m); const pet = (d) => walk(e[0], Y, LEFT + d * 0.35, 60, 1.3, (s) => d * (0.004 + 0.05 * s * s), (s) => lerp(5, 1.8, s)); return { main: m, branches: [pet(1), pet(-1), ray(e[0], Y, LEFT, 0, 46, lens(11))] }; }],
+  // 33 fleur: a lance between two scrolls rolled back
+  fleur: [150, 0, (x0) => { const m = walk(x0, Y, LEFT, 30, 2, () => 0, taper(5, 1)); const e = last(m); return { main: ray(e[0], Y, LEFT, 0, 62, lens(11)), branches: [m, walk(e[0], Y, LEFT + 0.9, 70, 1.3, neg(sc(0.006, 0.08, 1.3)), (s) => lerp(5, 2, s)), walk(e[0], Y, LEFT - 0.9, 70, 1.3, sc(0.006, 0.08, 1.3), (s) => lerp(5, 2, s))], blobs: balls([[e[0] + 2, Y, 6]]) }; }],
+  // 34 trident
+  trident: [170, 0, (x0) => { const m = walk(x0, Y, LEFT, 20, 2, () => 0, () => BAR_W); const e = last(m); const prong = (dy) => P(60, (s) => [e[0] - 120 * s, Y + dy * Math.min(1, s * 3.2), s < 0.7 ? 5 : s < 0.8 ? lerp(5, 11, (s - 0.7) / 0.1) : lerp(11, 0.6, (s - 0.8) / 0.2)]); return { main: prong(0), branches: [m, prong(-22), prong(22), P(20, (t) => [e[0], Y - 22 + 44 * t, 6])] }; }],
+  // 35 arrowhead
+  arrow: [110, 0, (x0) => ({ main: walk(x0, Y, LEFT, 30, 2, () => 0, () => BAR_W - 1), blobs: [{ d: `M${x0 - 52} ${Y}L${x0 - 14} ${Y - 18}L${x0 - 24} ${Y}L${x0 - 14} ${Y + 18}Z`, cx: x0 - 30, cy: Y, r: 20 }] })],
+  // 36 coiled: the bar wound into loops, then a ball
+  coil: [200, 0, (x0) => { const m = P(160, (t) => { const th = t * 2 * Math.PI * 4; return [x0 - 5.2 * th - 13 * Math.sin(th), Y - 13 + 13 * Math.cos(th), 5.5]; }); const e = last(m); return { main: m, blobs: balls([[e[0] - 6, Y, 7]]) }; }],
+  // 37 basket twist: four wires swell into a cage, then a ball
+  basket: [150, 0, (x0) => { const L = 84; const wire = (a) => P(50, (s) => [x0 - L * s, Y + a * Math.sin(Math.PI * s), 4]); return { main: walk(x0 - L, Y, LEFT, 12, 2, () => 0, taper(5, 1)), branches: [wire(-20), wire(-7), wire(7), wire(20)], blobs: balls([[x0 - L - 30, Y, 9]]) }; }],
+  // 38 clock spring: a flat spiral of three turns
+  spiral: [110, 0, (x0) => { const R = 30, cx = x0, cy = Y - R; return { main: P(220, (t) => { const th = Math.PI / 2 + t * 5 * Math.PI; const r = R * (1 - 0.88 * t); return [cx + r * Math.cos(th), cy + r * Math.sin(th), lerp(7, 2.4, t)]; }) }; }],
+  // 39 vine: a scroll with two leaves
+  vine: [170, 0, (x0) => { const m = walk(x0, Y, LEFT, 110, 2.1, sc(0.005, 0.06, 1.5), taper(2.6, 1.3)); const a = m[30], b = m[70]; return { main: m, branches: [ray(a[0], a[1], LEFT + 1.9, 2, 30, lens(8)), ray(b[0], b[1], -0.7, 2, 26, lens(7))] }; }],
+  // 40 oak leaf with lobed edge
+  oakleaf: [170, 0, (x0) => ({ main: walk(x0, Y, LEFT, 80, 1.9, (s) => (s > 0.25 ? 0.005 : 0), (s) => (s < 0.2 ? lerp(BAR_W, 3.5, s / 0.2) : 3.5 + 22 * Math.sin(Math.PI * Math.pow((s - 0.2) / 0.8, 0.8)) * (0.78 + 0.22 * Math.cos(((s - 0.2) / 0.8) * Math.PI * 9)))) })],
+  // 41 grapes: a cluster of balls under a curl
+  grapes: [150, 0, (x0) => { const m = walk(x0, Y, LEFT, 70, 2, sc(0.005, 0.07, 1.5), taper(3, 1.2)); const g = x0 - 40; return { main: m, blobs: balls([[g, Y + 12, 7], [g - 14, Y + 12, 7], [g - 28, Y + 12, 7], [g - 7, Y + 24, 7], [g - 21, Y + 24, 7], [g - 14, Y + 36, 7]]), branches: [P(10, (t) => [g - 14, Y + 4 * t, 3])] }; }],
+  // 42 loop: the bar thrown into one open loop, then a drawn point
+  loop: [190, 0, (x0) => ({ main: walk(x0, Y, LEFT, 150, 1.4, (s) => (s > 0.15 && s < 0.65 ? 2 * Math.PI / (0.5 * 150 * 1.4) : 0), (s) => (s < 0.75 ? BAR_W - 1 : lerp(BAR_W - 1, 0.6, (s - 0.75) / 0.25))) })],
+  // 43 anchor: barbed arms swept back
+  anchor: [130, 0, (x0) => { const m = walk(x0, Y, LEFT, 40, 2, () => 0, () => BAR_W); const e = last(m); const arm = (d) => walk(e[0], Y, d > 0 ? Math.PI / 2 : -Math.PI / 2, 50, 1.3, () => -d * 0.032, (s) => (s < 0.75 ? 5.5 : lerp(12, 0.6, (s - 0.75) / 0.25))); return { main: m, branches: [arm(1), arm(-1), P(20, (t) => [x0 - 12, Y - 16 + 32 * t, 6])], blobs: balls([[x0 - 12, Y - 18, 4], [x0 - 12, Y + 18, 4]]) }; }],
+  // 44 sun: a ring with rays
+  sun: [110, 0, (x0) => { const cx = x0 - 44, r = 16; return { main: walk(x0, Y, LEFT, 12, 2, () => 0, () => BAR_W), branches: [ring(cx, Y, r, 5), ...[...Array(12)].map((_, i) => ray(cx, Y, i * Math.PI / 6, r + 5, i % 2 ? 9 : 16, (s) => lerp(4, 0.8, s)))], blobs: balls([[cx, Y, 6]]) }; }],
+  // 45 shepherd's crook with a small turned tip
+  crook: [130, 0, (x0) => ({ main: walk(x0, Y, LEFT, 120, 1.9, (s) => (s < 0.15 ? 0 : s < 0.85 ? 0.026 : -0.05), (s) => (s < 0.85 ? BAR_W - 1 : lerp(BAR_W - 1, 3, (s - 0.85) / 0.15))) })],
+  // 46 axe: a half-moon blade on a spear point
+  axe: [150, 0, (x0) => { const bx = x0 - 34; return { main: blade(110, 8)(x0), blobs: [{ d: `M${bx} ${Y - 6}L${bx} ${Y - 10}C${bx - 4} ${Y - 26} ${bx - 14} ${Y - 38} ${bx - 34} ${Y - 42}C${bx - 26} ${Y - 22} ${bx - 26} ${Y + 22} ${bx - 34} ${Y + 42}C${bx - 14} ${Y + 38} ${bx - 4} ${Y + 26} ${bx} ${Y + 10}L${bx} ${Y + 6}Z`, cx: bx - 18, cy: Y, r: 40 }] }; }],
 };
 const ALIAS = { scroll: 'curl', twist: 'spear' };
 export const BAR_KINDS = Object.keys(TERMINALS);
@@ -94,6 +157,28 @@ function outline(pts) {
   return `M${L.map(f).join('L')}A${(tip[2] / 2).toFixed(1)} ${(tip[2] / 2).toFixed(1)} 0 0 1 ${f(R[R.length - 1])}L${R.reverse().map(f).join('L')}Z`;
 }
 const line = (pts) => `M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}`;
+
+// a seam finial never points into a photo: photo above -> straight or down, photo below -> straight or up
+function orient(svg) {
+  if (!svg.__ext) return;
+  const [upExt, downExt] = svg.__ext;
+  const sec = svg.closest('section');
+  const top = sec.getBoundingClientRect().top;
+  const near = (els, test) => [...els].some((im) => { const r = im.getBoundingClientRect(); return r.width > 120 && test(r); });
+  const prev = sec.previousElementSibling;
+  const lastBlock = prev && prev.lastElementChild;
+  const above = prev && (near(prev.querySelectorAll('img,video'), (r) => Math.abs(r.bottom - top) < 60)
+    || (lastBlock && lastBlock.querySelector('img,video') && Math.abs(lastBlock.getBoundingClientRect().bottom - top) < 60));
+  const below = near(sec.querySelectorAll('img,video'), (r) => r.top - top > -10 && r.top - top < 90);
+  const curlsUp = upExt > downExt + 3, curlsDown = downExt > upExt + 3;
+  svg.classList.toggle('is-flipped', (above && curlsUp) || (below && curlsDown));
+}
+
+// re-check once layout settles (lazy photos, video metadata, fonts) and whenever the page height changes
+let orientT;
+const reorient = () => { clearTimeout(orientT); orientT = setTimeout(() => document.querySelectorAll('.forge-divider.is-seam').forEach(orient), 150); };
+addEventListener('load', reorient);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(reorient).observe(document.body);
 
 let uid = 0;
 const el = (tag, attrs, parent) => {
@@ -161,6 +246,7 @@ export function buildBar(svg, rect) {
     const bx = svg.querySelector('.bar-cold').getBBox().x;
     svg.setAttribute('viewBox', `${bx} 0 ${W} ${BAR_H}`);
   }
+  if (seam) { const bb = svg.querySelector('.bar-cold').getBBox(); svg.__ext = [Y - bb.y, bb.y + bb.height - Y]; orient(svg); }
   const L = reveal.getTotalLength();
   reveal.style.strokeDasharray = `${L} ${L}`;
   reveal.style.strokeDashoffset = L;

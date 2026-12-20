@@ -10,8 +10,7 @@
         <li><a href="https://waze.com/ul?q=%D7%94%D7%91%D7%A8%D7%96%D7%9C%D7%99%D7%94%20%D7%A8%D7%95%D7%97%D7%9E%D7%94&amp;navigate=yes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>קיבוץ רוחמה, צפון הנגב<small>בוויז: "הברזליה". חניה בשפע ליד הנפחייה</small></span></a></li>
       </ul>
     </div>
-    <form class="form" name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
-      <input type="hidden" name="form-name" value="contact">
+    <form class="form" name="contact" method="POST" action="/api/contact" data-contact>
       <p class="hp"><label>לא למילוי <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <div class="row">
         <div class="field"><label for="f-name">שם מלא</label><input id="f-name" name="name" autocomplete="name" required></div>
@@ -31,6 +30,7 @@
       </div>
       <div class="field"><label for="f-msg">ספרו לי עוד</label><textarea id="f-msg" name="message" placeholder="כמה משתתפים, מה חוגגים, תאריכים שנוחים לכם"></textarea></div>
       <button class="btn" type="submit" data-spark>שליחה</button>
+      <p class="form__status" role="status" aria-live="polite" hidden></p>
       <small>אחזור אליכם בהקדם. הפרטים משמשים רק לתיאום ולא יועברו לאחרים. <a href="/privacy/">מדיניות פרטיות</a></small>
     </form>
   </div>

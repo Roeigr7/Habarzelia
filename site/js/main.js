@@ -352,3 +352,24 @@ document.addEventListener('click', (e) => {
   t = setTimeout(done, 2000);
   history.replaceState(null, '', '#' + id);
 }, true);
+
+/* ---------- contact form: posts to the Vercel function; if mail isn't available, hands the message to WhatsApp ---------- */
+document.querySelectorAll('form[data-contact]').forEach((form) => {
+  const status = form.querySelector('.form__status');
+  const btn = form.querySelector('button[type="submit"]');
+  const say = (html) => { status.hidden = false; status.innerHTML = html; };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    const data = Object.fromEntries(new FormData(form));
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'שולח...';
+    let res = null, body = {};
+    try { res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }); body = await res.json().catch(() => ({})); } catch {}
+    btn.disabled = false; btn.textContent = label;
+    if (res && res.ok && body.ok) { location.href = '/thanks/'; return; }
+    if (res && res.status === 400) { say('נא למלא שם ומספר טלפון תקין.'); return; }
+    const text = `היי אמנון, אני ${data.name || ''}. ${data.topic || ''}${data.message ? '\n' + data.message : ''}\nטלפון: ${data.phone || ''}`;
+    const wa = 'https://wa.me/972542420588?text=' + encodeURIComponent(text);
+    say(`השליחה לא הצליחה כרגע. <a href="${wa}" target="_blank" rel="noopener">שלחו את אותה הודעה בוואטסאפ</a> או התקשרו ל־<a href="tel:+972542420588" dir="ltr">054-242-0588</a>.`);
+  });
+});

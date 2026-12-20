@@ -14,6 +14,8 @@ const pages = {
   about: 'about/index.html',
   gallery: 'gallery/index.html',
   thanks: 'thanks/index.html',
+  privacy: 'privacy/index.html',
+  accessibility: 'accessibility/index.html',
   notFound: '404.html',
 };
 

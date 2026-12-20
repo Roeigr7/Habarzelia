@@ -445,6 +445,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .slide{flex:0 0 clamp(16rem,28vw,26rem);scroll-snap-align:start}
 .slide figure{margin:0}
 .slide__img{overflow:hidden;aspect-ratio:4/5;background:#141210;transform-origin:50% 100%}
+.slide__img picture{display:block;width:100%;height:100%}
 .slide__img img{width:100%;height:100%;object-fit:cover;transform:scale(1.14)}
 .slide figcaption{margin-top:.75rem;font:700 var(--s1) var(--display);color:var(--chalk);letter-spacing:.02em}
 .carousel__ui{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,2.5vw,2rem);margin-top:var(--space-l)}
@@ -691,3 +692,12 @@ body:has(.hero__title) .cta-bar{display:none}
 /* inner-page hero: static, no entrance motion */
 .page-hero .hero__media img{animation:none}
 .page-hero .heat{--heat:1}
+
+/* legal pages: text-only hero, plain prose */
+.page-hero.page-hero--text{min-height:auto;padding-top:calc(4.75rem + clamp(3rem,9vw,6.5rem))}
+.page-hero--text .wrap{padding-bottom:clamp(2rem,5vw,3.5rem)}
+.legal h2{font:700 var(--s2) var(--display);color:var(--chalk);margin:2.2rem 0 .6rem}
+.legal ul{padding-inline-start:1.2rem;display:grid;gap:.4rem}
+.legal a,.form small a{color:var(--flame);text-underline-offset:3px}
+.legal-links{display:inline-flex;gap:1.2rem;flex-wrap:wrap}
+.legal-links a{color:inherit}

@@ -941,3 +941,7 @@ section[aria-labelledby="faq-title"]{background:linear-gradient(180deg,#25282c,#
 .board__cta{margin-top:var(--space-l);gap:1rem;flex-wrap:wrap}
 .board__cta .btn{min-height:60px;padding-inline:2.2em;font-size:var(--s1)}
 @media (max-width:599px){.board__cta .btn{flex:1 1 100%}}
+
+.only-m{display:none}
+@media (max-width:759px){.only-d{display:none}.only-m{display:inline}}
+.btn--forge{background:linear-gradient(100deg,#ffc56a,#ffa53c)}

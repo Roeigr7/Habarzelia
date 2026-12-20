@@ -91,7 +91,7 @@ function heatHeadings() {
     if (el.dataset.forged) return; // driven by the bar above it
     el.style.setProperty('--heat', 0);
     if (el.closest('.page-hero, .hero')) {
-      gsap.to(el, { '--heat': 1, duration: 1.6, ease: 'power2.inOut', delay: 0.5 });
+      el.style.setProperty('--heat', 1);
       return;
     }
     ScrollTrigger.create({ trigger: el, start: 'top 88%', end: 'top 32%', scrub: 0.5, onUpdate: (st) => el.style.setProperty('--heat', st.progress.toFixed(3)) });
@@ -219,7 +219,6 @@ const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.
 export async function initScroll() {
   await window.__barsReady;
   heroTitle();
-  pageTitle();
   for (const step of [smooth, stepsSnap, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
     await yieldTask();
     step();

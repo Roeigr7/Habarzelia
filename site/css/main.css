@@ -764,7 +764,7 @@ body:has(.hero__title) .cta-bar{display:none}
   .contact .field select option:hover, .contact .field select option:focus-visible {
     background: linear-gradient(90deg, rgb(255 138 36/0), rgb(255 138 36/.14)); border-inline-start-color: var(--flame); color: #fff; outline: none
   }
-  .contact .field select option:checked { color: #ffc85a; font-weight: 700 }
+  .contact .field select option:checked { color: #ffc85a; font-weight: 700; background: rgb(255 178 30/.07) }
 }
 
 /* articles: one reading column, quiet chrome; the list reads like a ledger of rows */

@@ -497,7 +497,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      const frame = (ms) => { const T = ms * 0.001; gl.uniform4f(uO, (T * 0.016) % 1, (T * 0.032) % 1, (T * 0.025) % 1, (T * 0.011) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+      const frame = (ms) => { const T = ms * 0.001; gl.uniform4f(uO, (T * 0.009) % 1, (T * 0.018) % 1, (T * 0.014) % 1, (T * 0.006) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       let last = 0;
       draw = (ms) => {
         raf = 0;

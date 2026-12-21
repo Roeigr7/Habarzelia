@@ -1269,3 +1269,14 @@ section[aria-labelledby="about-title"]{position:relative;isolation:isolate}
 @media (max-width:899px){.sec-bg--follow picture{left:auto;top:0;bottom:auto;width:100%}.sec-bg--follow img{opacity:.5;object-position:62% 100%}}
 .sec-bg--follow picture{height:min(100svh,100%)}
 .sec-bg--follow img,.sec-bg--follow:not(#x) img{opacity:.72}
+/* 12-21 11:34 Roei: backgrounds much weaker (melting into the plate) and moving more with the scroll */
+.sec-bg--follow img,.sec-bg--follow:not(#x) img{opacity:.38}
+.sec-bg--coals img,.sec-bg--coals:not(#x) img{opacity:.13}
+#services{view-timeline-name:--svc}
+section[aria-labelledby="about-title"]{view-timeline-name:--abt}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .sec-bg--follow img{scale:1.5;transform-origin:50% 100%;animation:sec-follow-drift linear both;animation-timeline:--svc;animation-range:entry 0% exit 100%}
+  @keyframes sec-follow-drift{from{translate:0 24%}to{translate:0 -6%}}
+  .sec-bg--coals picture{animation:sec-coals-drift linear both;animation-timeline:--abt;animation-range:entry 0% exit 100%}
+  @keyframes sec-coals-drift{from{transform:translate3d(0,-42%,0)}to{transform:translate3d(0,34%,0)}}
+}}

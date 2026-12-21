@@ -1070,3 +1070,19 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 52px no-repeat,
   linear-gradient(to right,#ffb21e,#c8641a 60%,transparent) bottom left/52px 3px no-repeat,
   linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 52px no-repeat}
+/* 12-21 08:25: hero midway between the original and the lifted photo (amnon-anvil3) */
+.hero:not(.page-hero) .hero__media img{filter:brightness(1.2)}
+@media (min-width:1000px){.hero:not(.page-hero)::before{background:linear-gradient(to left,rgb(14 12 11/.89) 0%,rgb(14 12 11/.73) 30%,rgb(14 12 11/0) 53%),linear-gradient(to top,rgb(14 12 11/.5) 0%,transparent 26%)}}
+@media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.82) 29%,rgb(14 12 11/.18) 45%,transparent 54%)}}
+/* review cards: thin iron frame with a rivet top and bottom, under the hot corners */
+.review figure{background:
+  linear-gradient(to left,#ffb21e,#c8641a 60%,transparent) top right/52px 3px no-repeat,
+  linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 52px no-repeat,
+  linear-gradient(to right,#ffb21e,#c8641a 60%,transparent) bottom left/52px 3px no-repeat,
+  linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 52px no-repeat,
+  radial-gradient(circle,#a49c91 0 2.5px,transparent 3px) top 7px left 7px/8px 8px no-repeat,
+  radial-gradient(circle,#a49c91 0 2.5px,transparent 3px) bottom 7px right 7px/8px 8px no-repeat,
+  linear-gradient(#6c737a,#6c737a) top/100% 1px no-repeat,
+  linear-gradient(#6c737a,#6c737a) bottom/100% 1px no-repeat,
+  linear-gradient(#6c737a,#6c737a) left/1px 100% no-repeat,
+  linear-gradient(#6c737a,#6c737a) right/1px 100% no-repeat}

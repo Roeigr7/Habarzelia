@@ -1016,7 +1016,7 @@ body:has(.hero__title) .cta-bar{display:none}
 /* ===== Surfaces: ONE cool steel scale. Every section background comes from these five steps.
    Neighbours are always at least one step apart; photos sit on the dark steps, reading on the lighter ones.
    Warm colour is reserved for heat (bars, headings, buttons), never for a plate. ===== */
-:root{--surf-0:#0f1011;--surf-1:#16171a;--surf-2:#1d1f22;--surf-3:#24272a;--surf-4:#2b2e32;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .028 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E")}
+:root{--surf-0:#1c1e21;--surf-1:#23262a;--surf-2:#292c31;--surf-3:#2e3237;--surf-4:#33373c;--dim:#b9b4aa;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .028 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E")}
 body{background-color:var(--surf-3)}
 .section{background-color:var(--surf-3)}
 .section--iron,.plate{background:var(--surf-1)}
@@ -1040,3 +1040,19 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 }
 .footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
 @media (max-width:799px){.footer-bottom{justify-content:flex-start}.footer-bottom>span:first-child{flex:0 1 auto;order:0}}
+
+/* lighter site (Roei 12-21): the scale is lifted; neighbours differ by step AND by finish (grain, soft lift, gradient) */
+:root{--grain-2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E")}
+section[aria-labelledby="services-title"]{background:var(--grain-2),var(--surf-3)}
+section[aria-labelledby="about-title"]{background:radial-gradient(120% 90% at 12% 0%,#3a3f45 0%,transparent 60%),var(--surf-4)}
+.section.reviews{background:var(--grain),linear-gradient(180deg,var(--surf-4),var(--surf-2))}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-4) 0%,transparent 62%),var(--surf-1)}
+section[aria-labelledby="ws-what"],section[aria-labelledby="c-goal"],section[aria-labelledby="l-what"],section[aria-labelledby="a-story"],section[aria-labelledby="list-h"]{background:linear-gradient(180deg,var(--surf-4),var(--surf-3) 70%)}
+section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[aria-labelledby="a-craft"]{background:var(--grain-2),var(--surf-3)}
+.section.contact{background-color:var(--surf-1)}
+.site-footer{background:var(--surf-0)}
+/* hero back to the brighter version */
+.hero:not(.page-hero) .hero__media img{filter:brightness(1.28)}
+.page-hero .hero__media img{filter:brightness(1.18)}
+@media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 30%,rgb(14 12 11/.2) 46%,transparent 55%)}}
+.review figure{background:linear-gradient(180deg,var(--surf-1),var(--surf-0))}

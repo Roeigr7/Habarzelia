@@ -1122,3 +1122,8 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .hero:not(.page-hero) .hero__media img{inset:3.6rem 0 auto 0;height:min(66svh,108vw);object-position:50% 12%;filter:brightness(1.36);-webkit-mask-image:linear-gradient(to top,transparent 0,#000 30%);mask-image:linear-gradient(to top,transparent 0,#000 30%)}
   .hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.96) 0%,rgb(14 12 11/.9) 34%,rgb(14 12 11/.3) 46%,transparent 54%)}
 }
+/* 12-21 08:40 phones: the photo covers the whole hero again (Roei), bright, with a veil only behind the text */
+@media (max-width:999px){
+  .hero:not(.page-hero) .hero__media img{inset:0;height:100%;object-position:50% 30%;filter:brightness(1.4) contrast(1.04);-webkit-mask-image:none;mask-image:none}
+  .hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.94) 0%,rgb(14 12 11/.84) 28%,rgb(14 12 11/.5) 42%,transparent 55%)}
+}

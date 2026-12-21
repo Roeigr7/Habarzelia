@@ -173,10 +173,11 @@ document.querySelectorAll('main picture img').forEach((img) => {
   const pic = img.closest('picture');
   const cap = img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt || '';
   pic.classList.add('zoomable');
-  pic.setAttribute('role', 'button'); pic.tabIndex = 0;
-  pic.setAttribute('aria-label', `הגדלה: ${cap}`);
+  // the button role sits on the img: <picture> may not carry a role
+  img.setAttribute('role', 'button'); img.tabIndex = 0;
+  img.setAttribute('aria-label', `הגדלה: ${cap}`);
   pic.dataset.caption = cap;
-  pic.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
+  img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
 });
 // the right size for this screen: the smallest WebP at least as wide as the screen in device pixels
 const fullOf = (el) => {
@@ -466,8 +467,14 @@ document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Da
     gl.viewport(0, 0, cv.width, cv.height);
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
     // the noise comes from a small repeating texture, not from maths in the shader: phone GPUs (mediump floats) cannot compute a sin-hash, and the flames stood still there
-    const fs = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform sampler2D N;uniform vec4 O;
-void main(){vec2 u=vec2(v.x,1.-v.y);float k=smoothstep(.80,.30,u.y);vec2 q=vec2(u.x*18.,u.y*6.)/64.;
+    // highp where the phone has it: at mediump the slow noise offsets move in visible steps (the flames looked stuck, then jumped)
+    const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;uniform sampler2D t;uniform sampler2D N;uniform vec4 O;uniform float A;
+void main(){vec2 u=vec2(v.x,1.-v.y);float k=smoothstep(.80,.30,u.y)*A;vec2 q=vec2(u.x*18.,u.y*6.)/64.;
 float a=texture2D(N,q+vec2(0.,O.x)).r*.65+texture2D(N,q*2.+vec2(.37,O.y)).g*.35-.5;
 float b=texture2D(N,q*1.5+vec2(.61,O.z)).g*.65+texture2D(N,q*3.+vec2(.13,O.y)).r*.35-.5;
 vec3 c=texture2D(t,u+vec2(a*.032,b*.075)*k).rgb;
@@ -480,7 +487,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uO = gl.getUniformLocation(pr, 'O');
+    const uO = gl.getUniformLocation(pr, 'O'), uA = gl.getUniformLocation(pr, 'A');
     const noise = new Uint8Array(64 * 64 * 4);
     for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 256;
     gl.activeTexture(gl.TEXTURE1);
@@ -497,12 +504,19 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      const frame = (ms) => { const T = ms * 0.001; gl.uniform4f(uO, (T * 0.009) % 1, (T * 0.018) % 1, (T * 0.014) % 1, (T * 0.006) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-      let last = 0;
+      // T is the fire's own clock: it only advances while frames are drawn, so the flames never leap after a pause; amp eases the movement in from the still picture
+      let T = 0, amp = 0, last = 0;
+      const frame = (dt) => {
+        T += dt; amp = Math.min(1, amp + dt / 1.4);
+        const e = amp * amp * (3 - 2 * amp);
+        gl.uniform1f(uA, e);
+        gl.uniform4f(uO, (T * 0.009) % 1, (T * 0.018) % 1, (T * 0.014) % 1, (T * 0.006) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
       draw = (ms) => {
         raf = 0;
-        if (!visible || document.hidden) return;
-        if (ms - last > 30) { last = ms; frame(ms); }
+        if (!visible || document.hidden) { last = 0; return; }
+        if (!last) last = ms - 33;
+        if (ms - last > 24) { frame(Math.min(0.05, (ms - last) * 0.001)); last = ms; }
         raf = requestAnimationFrame(draw);
       };
       window.__fireFrame = frame;
@@ -512,6 +526,9 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     };
     img.src = '/img/contact-fire-2172.webp';
   };
+  // prepared well before it comes into view (so the swap from the still picture is never seen), drawn only when near the screen
+  const pre = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { pre.disconnect(); start(); } }, { rootMargin: '2400px 0px' });
+  pre.observe(box);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible && !started) start();

@@ -374,7 +374,7 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
   const label = btn.textContent;
   const say = (kind, html) => { status.hidden = false; status.className = 'form__status is-' + kind; status.innerHTML = html; };
   const rules = {
-    name: (v) => (v.trim().length >= 2 ? '' : 'נא לכתוב שם'),
+    name: (v) => (v.trim() ? '' : 'נא לכתוב שם'),
     phone: (v) => (/^0\d{8,9}$|^\+?972\d{8,9}$/.test(v.replace(/[\s\-()]/g, '')) ? '' : 'נא לכתוב מספר טלפון תקין, למשל 050-1234567'),
     email: (v) => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'כתובת האימייל לא תקינה'),
   };

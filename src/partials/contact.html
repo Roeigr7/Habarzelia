@@ -13,8 +13,8 @@
     <form class="form" name="contact" method="POST" action="/api/contact/" data-contact>
       <p class="hp"><label>לא למילוי <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <div class="row">
-        <div class="field"><label for="f-name">שם מלא</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="f-phone">טלפון</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required></div>
+        <div class="field"><label for="f-name">שם מלא <span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="f-phone">טלפון <span class="req" aria-hidden="true">*</span></label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required></div>
       </div>
       <div class="row">
         <div class="field"><label for="f-email">אימייל <span class="muted">(לא חובה)</span></label><input id="f-email" name="email" type="email" autocomplete="email" dir="ltr"></div>

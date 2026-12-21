@@ -1,6 +1,7 @@
-// Contact form -> email via Resend (https://resend.com).
-// Vercel env vars: RESEND_API_KEY (required), CONTACT_TO (inbox, comma-separated),
-// CONTACT_FROM (optional, a verified sender, default onboarding@resend.dev).
+// Contact form -> lead sheet + email.
+// Primary: a Google Apps Script web app bound to the leads sheet (appends a row and emails the team).
+//   Vercel env vars: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN.
+// Fallback: email via Resend: RESEND_API_KEY, CONTACT_TO (comma-separated), CONTACT_FROM (optional).
 const WA = 'https://wa.me/972542420588';
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clip = (s, n) => String(s || '').trim().slice(0, n);
@@ -25,6 +26,22 @@ module.exports = async (req, res) => {
   if (b.company) return reply(200, true); // honeypot: pretend success
   const f = { name: clip(b.name, 120), phone: clip(b.phone, 40), email: clip(b.email, 160), topic: clip(b.topic, 80), message: clip(b.message, 4000) };
   if (!f.name || !/^[\d\s+()\-]{7,}$/.test(f.phone)) return reply(400, false, { error: 'invalid' });
+
+  const ref = String(req.headers.referer || '');
+  f.page = clip(ref.replace(/^https?:\/\/[^/]+/, '') || '/', 200);
+
+  const hook = process.env.SHEET_WEBHOOK_URL;
+  if (hook) {
+    const r = await fetch(hook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...f, token: process.env.SHEET_WEBHOOK_TOKEN || '' }),
+      redirect: 'follow',
+    }).catch(() => null);
+    const out = r && r.ok ? await r.json().catch(() => null) : null;
+    if (out && out.ok) return reply(200, true);
+    if (!process.env.RESEND_API_KEY) return reply(502, false, { error: 'send-failed', wa: WA });
+  }
 
   const key = process.env.RESEND_API_KEY, to = process.env.CONTACT_TO;
   if (!key || !to) return reply(503, false, { error: 'not-configured', wa: WA });

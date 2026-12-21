@@ -1117,3 +1117,8 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @media (hover:hover){.footer-bottom a:hover{color:#000}}
 .site-footer a.credit::after{background:#141516}
 .footer-bottom{border-top-color:rgb(20 21 22/.28)}
+/* 12-21 08:37 phones: the hero photo is no longer blown up to the full screen height. It fills the top part at near its real size (sharp, smithy visible around him) and melts into the dark where the text sits */
+@media (max-width:999px){
+  .hero:not(.page-hero) .hero__media img{inset:3.6rem 0 auto 0;height:min(66svh,108vw);object-position:50% 12%;filter:brightness(1.36);-webkit-mask-image:linear-gradient(to top,transparent 0,#000 30%);mask-image:linear-gradient(to top,transparent 0,#000 30%)}
+  .hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.96) 0%,rgb(14 12 11/.9) 34%,rgb(14 12 11/.3) 46%,transparent 54%)}
+}

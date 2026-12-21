@@ -470,7 +470,7 @@ document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Da
 void main(){vec2 u=vec2(v.x,1.-v.y);float k=smoothstep(.80,.30,u.y);vec2 q=vec2(u.x*18.,u.y*6.)/64.;
 float a=texture2D(N,q+vec2(0.,O.x)).r*.65+texture2D(N,q*2.+vec2(.37,O.y)).g*.35-.5;
 float b=texture2D(N,q*1.5+vec2(.61,O.z)).g*.65+texture2D(N,q*3.+vec2(.13,O.y)).r*.35-.5;
-vec3 c=texture2D(t,u+vec2(a*.036,b*.085)*k).rgb;
+vec3 c=texture2D(t,u+vec2(a*.032,b*.075)*k).rgb;
 gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const pr = gl.createProgram();
@@ -497,7 +497,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      const frame = (ms) => { const T = ms * 0.001; gl.uniform4f(uO, (T * 0.030) % 1, (T * 0.062) % 1, (T * 0.047) % 1, (T * 0.021) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+      const frame = (ms) => { const T = ms * 0.001; gl.uniform4f(uO, (T * 0.016) % 1, (T * 0.032) % 1, (T * 0.025) % 1, (T * 0.011) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       let last = 0;
       draw = (ms) => {
         raf = 0;

@@ -95,7 +95,14 @@ td.go svg{width:22px;height:22px;display:block}
 .more{display:flex;justify-content:center;padding:16px}
 
 /* stats */
-.sec{margin:44px 0 0}
+.sec{margin:0}.sec .tiles{margin-top:20px}
+.views{background:#fff;border-bottom:1px solid var(--line)}
+.views .wrap{display:flex;gap:6px}
+.view{display:inline-flex;align-items:center;gap:10px;min-height:62px;padding:0 22px;font-weight:700;font-size:1.1rem;text-decoration:none;color:var(--ink-2);border-bottom:4px solid transparent;margin-bottom:-1px}
+.view svg{width:24px;height:24px}
+.view:hover{color:var(--ink)}
+.view[aria-current=page]{color:var(--ink);border-bottom-color:var(--brass)}
+@media (max-width:520px){.view{flex:1;justify-content:center;padding:0 10px}}
 .sec h2{margin:0 0 16px;font-size:1.55rem}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .tile{padding:20px 22px}
@@ -212,8 +219,13 @@ textarea{min-height:130px;resize:vertical}
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
     </div>
   </header>
+  <nav class="views" aria-label="עמודים"><div class="wrap">
+    <a href="#" class="view" data-v="leads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>הפניות</a>
+    <a href="#stats" class="view" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>נתונים</a>
+  </div></nav>
 
   <main class="wrap">
+    <div id="vLeads">
     <div class="hello"><h1 id="hi">שלום אמנון</h1><p id="summary"></p></div>
 
     <div class="bar">
@@ -231,9 +243,10 @@ textarea{min-height:130px;resize:vertical}
     </div>
     <div class="cards" id="cards"></div>
     <div class="more" id="moreBox" hidden><button class="btn btn--ghost" id="more" type="button">להציג עוד פניות</button></div>
+    </div>
 
     <section class="sec" id="stats" aria-labelledby="statsH" hidden>
-      <h2 id="statsH">נתונים</h2>
+      <div class="hello"><h1 id="statsH">נתונים</h1><p>תמונת מצב של כל הפניות מהאתר</p></div>
       <div class="tiles">
         <div class="card tile"><h3>פניות החודש</h3><b id="tMonth">0</b><p id="tMonthSub"></p></div>
         <div class="card tile"><h3>מחכות לך</h3><b id="tNew">0</b><p>פניות במצב "חדש"</p></div>
@@ -389,7 +402,6 @@ textarea{min-height:130px;resize:vertical}
     return [...m].sort((a, b) => b[1] - a[1]);
   }
   function stats(counts) {
-    $('stats').hidden = false;
     const now = new Date(), ym = (d) => d.getFullYear() * 12 + d.getMonth(), cur = ym(now);
     const inMonth = (k) => leads.filter((l) => l.d && ym(l.d) === k).length;
     const thisM = inMonth(cur), lastM = inMonth(cur - 1);
@@ -481,7 +493,15 @@ textarea{min-height:130px;resize:vertical}
 
   // ---------- login ----------
   function showLogin() { $('app').hidden = true; $('login').hidden = false; $('pw').focus(); }
-  function showApp() { $('login').hidden = true; $('app').hidden = false; $('loading').hidden = true; $('tablebox').hidden = false; }
+  function route() {
+    const st = location.hash === '#stats';
+    $('vLeads').hidden = st;
+    $('stats').hidden = !st || !lastSync;
+    document.querySelectorAll('.view').forEach((a) => a.setAttribute('aria-current', a.dataset.v === (st ? 'stats' : 'leads') ? 'page' : 'false'));
+    document.title = (st ? 'נתונים' : 'הפניות שלי') + ' · הברזליה';
+  }
+  window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+  function showApp() { $('login').hidden = true; $('app').hidden = false; $('loading').hidden = true; $('tablebox').hidden = false; route(); }
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('loginErr').textContent = '';

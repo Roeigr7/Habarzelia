@@ -1212,3 +1212,5 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @media (max-width:899px){.contact-fire i{background-image:image-set(url(/img/contact-fire-2172.avif) type("image/avif"),url(/img/contact-fire-2172.webp) type("image/webp"))}}
 /* 12-21 10:50 open mobile menu: not flat black: a soft smeared steel light on the left, where there is no text, and a faint lift from the top */
 @media (max-width:1060px){.nav-list{background:radial-gradient(95% 62% at -8% 40%,rgb(86 93 101/.42),rgb(60 65 71/.18) 45%,transparent 74%),radial-gradient(120% 55% at 50% 112%,rgb(255 90 31/.16),transparent 70%),linear-gradient(180deg,#15171a,#0e0f10 55%,#0d0c0b)}}
+/* 12-21 10:52 works section (Roei): a little darker, with a faint grain */
+.works,.works:not(#x){background:var(--grain),radial-gradient(120% 70% at 50% 0%,rgb(255 255 255/.035),transparent 70%),linear-gradient(180deg,#212428,#1b1d20)}

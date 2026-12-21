@@ -1333,3 +1333,7 @@ section[aria-labelledby="faq-title"]{view-timeline-name:--faq}
 section[aria-labelledby="about-title"]{background:radial-gradient(120% 90% at 12% 0%,#363a40 0%,transparent 60%),var(--surf-3)}
 /* 18:03 Roei: reviews without background picture and without the smeared blotches: flat plate */
 .section.reviews{background:var(--surf-4)}
+/* 18:04 Roei: home FAQ gets the flames picture (moved from reviews) and a flat plate without the smeared gradients */
+section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
+.bgf--faq:not(#x) img{object-position:50% 100%;opacity:.12}
+@media (max-width:899px){.bgf--faq:not(#x) img{object-position:58% 100%;opacity:.12}}

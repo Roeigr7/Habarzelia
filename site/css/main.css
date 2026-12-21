@@ -1392,3 +1392,16 @@ section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg
 /* 19:24 Roei (first sheet): About = 7 ember glow from below, reviews = 4 dark bronze */
 section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60% at 50% 100%,#3b2519 0%,rgb(59 37 25/0) 78%),#1a1a1c}
 .section.reviews:not(#x){background:radial-gradient(90% 85% at 92% 0%,#382d23 0%,rgb(56 45 35/0) 62%),#231e18}
+
+/* 19:49 Roei: light SVG flames (no sparks) rising with the scroll at the bottom of the services section.
+   One static image moved only by a compositor transform: no blend, no mask, no fixed layer */
+.svc-flames{position:absolute;inset:auto 0 0 0;z-index:-1;height:min(60%,520px);overflow:clip;pointer-events:none}
+.svc-flames img{position:absolute;left:0;bottom:0;width:100%;height:118%;object-fit:cover;object-position:50% 100%;opacity:.12}
+@media (max-width:899px){.svc-flames{height:min(42%,420px)}.svc-flames img{width:180%;left:-40%}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .svc-flames img{animation:svc-flames-rise linear both;animation-timeline:--svc;animation-range:cover 0% cover 100%}
+  @keyframes svc-flames-rise{from{transform:translateY(16%)}to{transform:translateY(0)}}
+}}
+/* 19:49 Roei: the reel quote stays still but looks the way the old word animation ended: chalk letters with the ember glow */
+.reel blockquote{color:#ece7db;text-shadow:0 0 22px rgb(255 120 40/.55)}
+.reel blockquote cite{text-shadow:none}

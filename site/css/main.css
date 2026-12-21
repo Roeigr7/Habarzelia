@@ -1485,3 +1485,13 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
   .contact__or{display:flex;align-items:center;gap:.8rem;margin:1.5rem 0 .4rem;color:var(--dim);font-size:.95rem}
   .contact__or::before,.contact__or::after{content:"";flex:1;height:1px;background:#4a4e55}
 }
+/* 12-21 Roei: carousel progress bars on phones = half the screen, centred; services cards: bigger titles, text block flows from the bottom so the title never sits on the text */
+@media (max-width:899px){.carousel__progress,.carousel__progress:not(#x){flex:0 0 50%}.carousel__ui{justify-content:center}}
+#services .svc-ui{margin-top:1.2rem}
+#services .board .board__row a{display:flex!important;flex-direction:column;justify-content:flex-end;gap:.35rem;padding:0 1.1rem 1.1rem!important;box-sizing:border-box}
+#services .board .board__img{position:absolute!important;inset:0;height:auto!important}
+#services .board .board__row h3,#services .board .board__row p{position:relative!important;inset:auto!important;bottom:auto!important}
+#services .board .board__row h3{font-size:clamp(1.95rem,2.4vw,2.3rem)!important;line-height:1.05}
+#services .board .board__row p{font-size:1rem}
+/* 12-21 Roei: "לפרטים והרשמה" is not full width on phones */
+@media (max-width:899px){#services .board__cta{justify-content:center}#services .board__cta .btn{flex:0 0 auto;padding-inline:2.2em}}

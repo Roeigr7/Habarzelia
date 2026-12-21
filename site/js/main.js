@@ -541,6 +541,21 @@ if (rvList && rvUi) {
   paint();
 }
 
+/* ---------- home services on phones: swipe row with the same progress bar ---------- */
+const svList = document.querySelector('#services .board');
+const svUi = document.querySelector('#services .svc-ui');
+if (svList && svUi) {
+  const bar = svUi.querySelector('span');
+  const paint = () => {
+    const max = svList.scrollWidth - svList.clientWidth;
+    svUi.hidden = max < 4;
+    bar.style.transform = `scaleX(${max > 0 ? (Math.abs(svList.scrollLeft) + svList.clientWidth) / svList.scrollWidth : 1})`;
+  };
+  svList.addEventListener('scroll', paint, { passive: true });
+  addEventListener('resize', paint);
+  paint();
+}
+
 // copyright year follows the calendar
 document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Date().getFullYear(); });
 

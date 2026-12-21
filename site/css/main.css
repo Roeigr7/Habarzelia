@@ -1178,3 +1178,8 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   rgb(46 43 41);background-blend-mode:normal,screen,normal}}
 /* bright hero photos (gallery): toned down so the title over them stays readable */
 .page-hero--bright .hero__media img{filter:brightness(.74) contrast(1.06) saturate(.95)}
+/* 12-21 10:25 mobile menu: opens fast, no line above the first item */
+@media (max-width:1060px){
+  .nav-list{border-top:0;transition:clip-path .18s ease-out,visibility 0s .18s}
+  .nav-list.is-open{transition:clip-path .18s ease-out}
+}

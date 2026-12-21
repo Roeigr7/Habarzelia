@@ -3,3 +3,7 @@
 name = "habarzelia"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+
+# Public key only (safe to commit); the matching VAPID_PRIVATE_KEY is a dashboard secret.
+[vars]
+VAPID_PUBLIC_KEY = "BFMFKtHUaT6xKWGeMvDARxCPnnndSru8HJY8_EeC03nsRlXuatt0qYAVG5WIpEMBDSiesFo6xZGWEpXMMIyZHFQ"

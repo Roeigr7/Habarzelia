@@ -394,16 +394,16 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
   const toast = () => {
     const back = document.createElement('div');
     back.className = 'sent-pop';
-    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true">✓</span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p></div>';
+    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="hot-head" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".45" stop-color="#ffb21e"/><stop offset=".75" stop-color="#fff1c9"/><stop offset="1" stop-color="#ffb21e"/></linearGradient></defs><g class="sent-pop__spark" fill="#ffb21e"><circle cx="14" cy="50" r="1.6"/><circle cx="9" cy="43" r="1.2"/><circle cx="20" cy="56" r="1.1"/><circle cx="6" cy="52" r="1"/></g><g class="sent-pop__hammer"><rect x="29" y="22" width="6" height="36" rx="2" fill="#7a4a26" transform="rotate(-35 32 40)"/><rect x="12" y="12" width="28" height="14" rx="2" fill="url(#hot-head)" transform="rotate(-35 32 40)"/></g></svg></span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p><button type="button" class="btn sent-pop__done">מעולה, תודה</button></div>';
     document.body.append(back);
     const box = back.firstChild;
     const close = () => { clearTimeout(t); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); };
     const onKey = (ev) => { if (ev.key === 'Escape') close(); };
     const t = setTimeout(close, 5000);
     back.addEventListener('click', (ev) => { if (ev.target === back) close(); });
-    box.querySelector('.sent-pop__x').addEventListener('click', close);
+    box.querySelector('.sent-pop__x').addEventListener('click', close); box.querySelector('.sent-pop__done').addEventListener('click', close);
     document.addEventListener('keydown', onKey);
-    requestAnimationFrame(() => { back.classList.add('is-on'); box.querySelector('.sent-pop__x').focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { back.classList.add('is-on'); box.querySelector('.sent-pop__done').focus({ preventScroll: true }); });
   };
   const waLink = (data) => 'https://wa.me/972542420588?text=' + encodeURIComponent(`היי אמנון, אני ${data.name || ''}. ${data.topic || ''}${data.message ? '\n' + data.message : ''}\nטלפון: ${data.phone || ''}`);
   form.addEventListener('submit', async (e) => {

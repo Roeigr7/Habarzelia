@@ -108,6 +108,12 @@ module.exports = async (req, res) => {
     const out = await sheet({ action: 'pushsub', sub: { endpoint: clip(sub.endpoint, 1000), keys: { p256dh: clip(sub.keys.p256dh, 200), auth: clip(sub.keys.auth, 100) } } });
     return send(out.ok ? 200 : 502, out);
   }
+  if (action === 'pushdel' && req.method === 'POST') {
+    const endpoint = clip(b.endpoint, 1000);
+    if (!/^https:\/\//.test(endpoint)) return send(400, { ok: false, error: 'bad-sub' });
+    const out = await sheet({ action: 'pushdel', endpoint });
+    return send(out.ok ? 200 : 502, out);
+  }
   if (action === 'pushtest' && req.method === 'POST') return send(200, { ok: true, sent: await notify([{ name: 'בדיקה', topic: 'ככה תיראה התראה על פנייה חדשה' }]) });
   return send(400, { ok: false, error: 'bad-action' });
 };

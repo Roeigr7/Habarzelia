@@ -584,7 +584,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 /* buttons: a short press so every tap shows */
 .carousel__btn,.tabs button,.menu-btn,.lightbox__close,.vdialog__close,.faq summary,.video-thumb,.masonry button{transition-property:transform,color,background-color,border-color,opacity;transition-duration:.18s}
 /* mobile menu: "home" first item only in the hamburger */
-@media (min-width:1061px){.nav-list .nav-home{display:none}}
+@media (min-width:1061px){.nav-list .nav-m{display:none}}
 
 @keyframes hb-show{to{opacity:1}}
 .page-hero h1.split{display:block;text-wrap:wrap}

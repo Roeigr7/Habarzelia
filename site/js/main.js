@@ -386,3 +386,23 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     say(`השליחה לא הצליחה כרגע. <a href="${wa}" target="_blank" rel="noopener">שלחו את אותה הודעה בוואטסאפ</a> או התקשרו ל־<a href="tel:+972542420588" dir="ltr">054-242-0588</a>.`);
   });
 });
+
+/* ---------- reviews: a side-scrolling row with the same arrows and progress bar as the carousels ---------- */
+const rvList = document.querySelector('.reviews__list');
+const rvUi = document.querySelector('[data-reviews-ui]');
+if (rvList && rvUi) {
+  const bar = rvUi.querySelector('.carousel__progress span');
+  const paint = () => {
+    const max = rvList.scrollWidth - rvList.clientWidth;
+    rvUi.hidden = max < 4;
+    bar.style.transform = `scaleX(${max > 0 ? (Math.abs(rvList.scrollLeft) + rvList.clientWidth) / rvList.scrollWidth : 1})`;
+  };
+  rvList.addEventListener('scroll', paint, { passive: true });
+  addEventListener('resize', paint);
+  rvUi.querySelectorAll('.carousel__btn').forEach((b) => b.addEventListener('click', () => {
+    const card = rvList.querySelector('.review');
+    const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(rvList).columnGap || 0);
+    rvList.scrollBy({ left: (b.dataset.dir === 'next' ? -1 : 1) * step, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  paint();
+}

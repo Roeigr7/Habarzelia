@@ -1093,3 +1093,11 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .hero:not(.page-hero)::before{background:linear-gradient(to left,rgb(14 12 11/.9) 0%,rgb(14 12 11/.76) 30%,rgb(14 12 11/0) 50%),linear-gradient(to top,rgb(14 12 11/.35) 0%,transparent 16%)}
 }
 @media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 28%,rgb(14 12 11/.22) 43%,transparent 51%)}}
+/* reviews as one side-scrolling row on every screen, with the carousel arrows and progress bar */
+.reviews__list{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:0;overscroll-behavior-x:contain}
+.reviews__list::-webkit-scrollbar{display:none}
+.review{scroll-snap-align:start}
+@media (min-width:760px){.reviews__list{grid-template-columns:none;grid-auto-columns:calc((100% - 1rem)/2)}}
+@media (min-width:1100px){.reviews__list{grid-template-columns:none;grid-auto-columns:calc((100% - 2rem)/3)}}
+.reviews__ui[hidden]{display:none}
+.reviews__count{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em}

@@ -217,7 +217,7 @@
         <h2 id="reviews-title" class="heat">מה אומרים אחרי הסדנה</h2>
         <p class="reviews__score"><a href="https://maps.google.com/?cid=1364214108116064690" target="_blank" rel="noopener"><span class="reviews__top"><strong>5.0</strong> <span class="review__stars" aria-hidden="true">★★★★★</span></span><span class="reviews__count">214 ביקורות בגוגל</span></a></p>
       </div>
-      <ul class="reviews__list">
+      <ul class="reviews__list" tabindex="0" aria-label="ביקורות, גללו הצידה">
         <li class="review">
           <figure>
             <span class="review__stars" aria-label="5 מתוך 5 כוכבים">★★★★★</span>
@@ -261,6 +261,11 @@
           </figure>
         </li>
       </ul>
+      <div class="carousel__ui reviews__ui" data-reviews-ui>
+        <button type="button" class="carousel__btn" data-dir="prev" aria-label="לביקורות הקודמות"><svg viewBox="0 0 64 24" aria-hidden="true" focusable="false"><path d="M4 11.2h33.5l2.2-1.4h3.3l-2.6-6.3L61 12 40.4 20.5l2.6-6.3h-3.3l-2.2-1.4H4z"/><path d="M27 8.6h2.4v6.8H27zM31.4 8.6h2.4v6.8h-2.4z"/></svg></button>
+        <div class="carousel__progress" aria-hidden="true"><span></span></div>
+        <button type="button" class="carousel__btn carousel__btn--next" data-dir="next" aria-label="לביקורות הבאות"><svg viewBox="0 0 64 24" aria-hidden="true" focusable="false"><path d="M4 11.2h33.5l2.2-1.4h3.3l-2.6-6.3L61 12 40.4 20.5l2.6-6.3h-3.3l-2.2-1.4H4z"/><path d="M27 8.6h2.4v6.8H27zM31.4 8.6h2.4v6.8h-2.4z"/></svg></button>
+      </div>
     </div>
   </section>
 

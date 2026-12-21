@@ -203,9 +203,10 @@ textarea{min-height:130px;resize:vertical}
 .tbtn.is-on{border-color:var(--brass);color:#ffd36b}
 @media (max-width:600px){.notif{flex-wrap:wrap;padding:14px 16px}.notif__act{width:100%}}
 .del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
-.del__ask{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:8px 2px;color:#a3261b;font:inherit;font-weight:600;cursor:pointer}
 .del__ask svg{width:18px;height:18px}
-.del__ask:hover{text-decoration:underline;text-underline-offset:3px}
+#rows tr,#cards .lead{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.is-pressing{transition:transform .5s ease,background-color .5s ease;transform:scale(.985);background-color:#fdeceb!important}
+#delDlg .dlg{max-width:440px}
 .del__box{background:#fdeceb;border:1px solid #f1c3bf;border-radius:12px;padding:14px 16px}
 .del__box p{margin:0 0 12px;color:#5c1610}
 .del__btns{display:flex;gap:10px;flex-wrap:wrap}
@@ -215,6 +216,11 @@ textarea{min-height:130px;resize:vertical}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .demo{background:#fff1c2;color:#6e4a00;text-align:center;padding:10px;font-weight:600}
 .loading{padding:60px 20px;text-align:center;color:var(--ink-2);font-size:1.15rem}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-inline-start:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.25;animation:dot 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.dots i{animation-duration:2s;transform:none!important}}
 
 /* cards on small screens */
 .cards{display:none}
@@ -296,7 +302,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <div class="search"><label for="q" class="sr">חיפוש</label><input id="q" type="search" placeholder="חיפוש לפי שם, טלפון או נושא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
     </div>
 
-    <div class="loading" id="loading">טוען את הפניות…</div>
+    <div class="loading" id="loading">טוען את הפניות <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="card tablebox" id="tablebox" hidden>
       <table>
         <thead><tr id="heads"><th data-k="date">תאריך</th><th data-k="name">שם</th><th data-k="phone">טלפון</th><th data-k="topic">נושא</th><th data-k="msg">הודעה</th><th data-k="status">מצב</th><th data-k="notes">מה ענית / הערות</th><th><span class="sr">פתיחה</span></th></tr></thead>
@@ -340,7 +346,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <textarea id="dNotes" placeholder="למשל: דיברנו, נקבעה סדנה ל-15 בחודש"></textarea>
       <div class="savebar"><button class="btn" id="dSave" type="button">שמירת ההערה</button><span id="dMsg" role="status"></span></div>
       <div class="del">
-        <button class="del__ask" id="dDel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>מחיקת הפנייה</button>
+        <button class="btn btn--danger del__ask" id="dDel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>מחיקת הפנייה</button>
         <div class="del__box" id="dDelBox" hidden>
           <p><b>למחוק את הפנייה של <span id="dDelName"></span>?</b><br>היא תימחק מהדשבורד ומגוגל שיטס, ואי אפשר לבטל את זה.</p>
           <div class="del__btns"><button class="btn btn--danger" id="dDelYes" type="button">כן, למחוק</button><button class="btn btn--ghost" id="dDelNo" type="button">ביטול</button></div>
@@ -361,6 +367,17 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <div class="savebar"><button class="btn" type="submit">הוספה לרשימה</button><span id="aMsgOut" role="status"></span></div>
     </div>
   </form>
+</dialog>
+
+<dialog id="delDlg" aria-labelledby="xH">
+  <div class="dlg">
+    <div class="dlg__body">
+      <h2 id="xH" style="margin:0 0 8px">למחוק את הפנייה של <span id="xName"></span>?</h2>
+      <p style="margin:0 0 16px;color:var(--ink-2)">היא תימחק מהדשבורד ומגוגל שיטס, ואי אפשר לבטל את זה.</p>
+      <div class="del__btns"><button class="btn btn--danger" id="xYes" type="button">כן, למחוק</button><button class="btn btn--ghost" id="xNo" type="button">ביטול</button></div>
+      <span id="xMsg" role="status"></span>
+    </div>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -398,6 +415,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   async function load(quiet) {
     if (dlgOpen()) return; // don't redraw under an open card
+    busy(true);
     try {
       const j = await api('list');
       sheetUrl = j.url || sheetUrl;
@@ -407,8 +425,11 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       render();
     } catch (e) {
       if (e.message !== 'login' && !quiet) { $('loading').hidden = false; $('loading').textContent = 'לא הצלחנו לטעון את הפניות. בדוק את החיבור לאינטרנט ולחץ "רענון".'; }
-    }
+    } finally { busy(false); }
   }
+  // Three moving dots next to "updated" whenever the list is loading.
+  const DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  function busy(on) { const u = $('updated'); u.classList.toggle('is-busy', on); if (on) u.innerHTML = 'טוען' + DOTS; else tick(); }
 
   // ---------- render ----------
   const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -487,7 +508,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     tick();
   }
   function tick() {
-    if (!lastSync) return;
+    if (!lastSync || $('updated').classList.contains('is-busy')) return;
     const m = Math.floor((Date.now() - lastSync) / 60000);
     $('updated').textContent = m < 1 ? 'מעודכן עכשיו' : m === 1 ? 'עודכן לפני דקה' : 'עודכן לפני ' + m + ' דקות';
     $('sheetLink').href = sheetUrl || '#';
@@ -555,7 +576,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     const l = current, before = { status: l.status, notes: l.notes };
     Object.assign(l, patch);
     drawSt(); render();
-    $('dMsg').className = ''; $('dMsg').textContent = 'שומר…';
+    $('dMsg').className = ''; $('dMsg').innerHTML = 'שומר' + DOTS;
     try {
       const j = await api('update', { row: l.row, date: l.rawDate, phone: l.phone, ...patch });
       if (j.row) l.row = j.row;
@@ -574,16 +595,44 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   // ---------- delete (asks once inside the card) ----------
   $('dDel').addEventListener('click', () => { $('dDel').hidden = true; $('dDelBox').hidden = false; $('dDelNo').focus(); });
   $('dDelNo').addEventListener('click', () => { $('dDelBox').hidden = true; $('dDel').hidden = false; });
-  $('dDelYes').addEventListener('click', async () => {
-    const l = current; if (!l) return;
-    const yes = $('dDelYes'); yes.disabled = true; yes.textContent = 'מוחק…';
+  async function doDelete(l, btn, onErr) {
+    btn.disabled = true; btn.innerHTML = 'מוחק' + DOTS;
     try {
       await api('delete', { row: l.row, date: l.rawDate, phone: l.phone, name: l.name });
       leads = leads.filter((x) => x !== l);
-      dlg.close(); render(); toast('הפנייה נמחקה'); load(true);
-    } catch (e) {
-      if (e.message !== 'login') { $('dMsg').className = 'err'; $('dMsg').textContent = 'לא נמחק. נסה שוב בעוד רגע.'; }
-    } finally { yes.disabled = false; yes.textContent = 'כן, למחוק'; }
+      if (dlg.open) dlg.close(); if (delDlg.open) delDlg.close();
+      render(); toast('הפנייה נמחקה'); load(true);
+    } catch (e) { if (e.message !== 'login') onErr('לא נמחק. נסה שוב בעוד רגע.'); }
+    finally { btn.disabled = false; btn.textContent = 'כן, למחוק'; }
+  }
+  $('dDelYes').addEventListener('click', () => current && doDelete(current, $('dDelYes'), (t) => { $('dMsg').className = 'err'; $('dMsg').textContent = t; }));
+  // Long press (or right click) on a lead in the list asks to delete it.
+  const delDlg = $('delDlg'); let delLead = null;
+  function askDelete(row) {
+    if (delDlg.open) return;
+    delLead = leads.find((x) => String(x.row) === String(row)); if (!delLead) return;
+    $('xName').textContent = delLead.name || delLead.phone || 'הזאת'; $('xMsg').textContent = ''; $('xMsg').className = '';
+    delDlg.showModal(); $('xNo').focus();
+  }
+  $('xNo').addEventListener('click', () => delDlg.close());
+  delDlg.addEventListener('click', (e) => { if (e.target === delDlg) delDlg.close(); });
+  $('xYes').addEventListener('click', () => delLead && doDelete(delLead, $('xYes'), (t) => { $('xMsg').className = 'err'; $('xMsg').textContent = t; }));
+  let pressT = 0, pressEl = null, pressXY = null, longFired = false;
+  const endPress = () => { clearTimeout(pressT); if (pressEl) pressEl.classList.remove('is-pressing'); pressEl = null; };
+  // The finger lifting after a long press sends one click: swallow it, wherever it lands (the new dialog's backdrop too).
+  document.addEventListener('pointerup', () => { if (longFired) setTimeout(() => { longFired = false; }, 400); }, true);
+  document.addEventListener('click', (e) => { if (longFired) { e.stopImmediatePropagation(); e.preventDefault(); longFired = false; } }, true);
+  ['rows', 'cards'].forEach((id) => {
+    const box = $(id);
+    box.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('a')) return;
+      const el = e.target.closest('[data-row]'); if (!el) return;
+      longFired = false; pressEl = el; pressXY = [e.clientX, e.clientY]; el.classList.add('is-pressing');
+      pressT = setTimeout(() => { longFired = true; const r = el.dataset.row; endPress(); if (navigator.vibrate) navigator.vibrate(25); askDelete(r); }, 550);
+    });
+    box.addEventListener('pointermove', (e) => { if (pressEl && pressXY && Math.hypot(e.clientX - pressXY[0], e.clientY - pressXY[1]) > 10) endPress(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => box.addEventListener(t, endPress));
+    box.addEventListener('contextmenu', (e) => { const el = e.target.closest('[data-row]'); if (el && !e.target.closest('a')) { e.preventDefault(); endPress(); askDelete(el.dataset.row); } });
   });
 
   // ---------- add ----------
@@ -592,7 +641,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     e.preventDefault();
     const f = { name: $('aName').value.trim(), phone: $('aPhone').value.trim(), email: $('aEmail').value.trim(), topic: $('aTopic').value, message: $('aMsg').value.trim(), notes: $('aNotes').value.trim() };
     if (!f.name && !f.phone) { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'צריך לפחות שם או טלפון.'; return; }
-    $('aMsgOut').className = ''; $('aMsgOut').textContent = 'שומר…';
+    $('aMsgOut').className = ''; $('aMsgOut').innerHTML = 'שומר' + DOTS;
     try { await api('add', f); addDlg.close(); toast('הפנייה נוספה לרשימה'); load(true); }
     catch { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'לא נשמר. נסה שוב בעוד רגע.'; }
   });
@@ -608,7 +657,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   $('rows').addEventListener('click', (e) => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-row]'); if (tr) open(tr.dataset.row); });
   $('rows').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-row]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(tr.dataset.row); } });
   $('cards').addEventListener('click', (e) => { const c = e.target.closest('[data-row]'); if (c) open(c.dataset.row); });
-  $('refresh').addEventListener('click', async () => { $('updated').textContent = 'מרענן…'; await load(); toast('הרשימה עודכנה'); });
+  $('refresh').addEventListener('click', async () => { await load(); toast('הרשימה עודכנה'); });
   $('logout').addEventListener('click', async () => { try { await api('logout', {}); } catch {} showLogin(); });
 
   // ---------- login ----------

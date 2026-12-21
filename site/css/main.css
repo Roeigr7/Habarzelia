@@ -1201,3 +1201,10 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 /* 12-21 10:45 contact fire, live version: a canvas (drawn by main.js) sits exactly over the still image and replaces it once it runs */
 .contact-fire canvas{position:absolute;bottom:0;left:50%;width:var(--fw);aspect-ratio:3/1;transform:translateX(-50%);display:block}
 .contact-fire.is-live i{display:none}
+/* 12-21 10:45 mobile menu and top bar move as one: the menu plate starts at the very top of the screen, behind the logo and the button, and wipes down in a single motion; the bar keeps its own background, so nothing changes separately */
+@media (max-width:1060px){
+  .nav-list{inset:0 0 auto 0;height:100dvh;z-index:-1;padding-top:4.75rem;transition:clip-path .22s cubic-bezier(.3,.7,.3,1),visibility 0s .22s}
+  .nav-list.is-open{transition:clip-path .22s cubic-bezier(.3,.7,.3,1)}
+  .site-header:has(.nav-list.is-open)::before{opacity:0;transition:none}
+  body:has(.page-hero) .site-header:has(.nav-list.is-open)::before{opacity:1}
+}

@@ -1344,3 +1344,5 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .stage--film .stage__media:has(.reel__video.is-playing) picture{visibility:hidden}
 .stages .stage--film::after{background:linear-gradient(to top,rgb(13 12 11/.82) 0%,rgb(13 12 11/.4) 38%,rgb(13 12 11/.1) 70%)}
 @media (min-width:900px){.stages .stage--film::after,.stages .stage--film:not(#x)::after{background:linear-gradient(to left,rgb(13 12 11/.82) 0%,rgb(13 12 11/.45) 36%,rgb(13 12 11/.08) 70%)}}
+/* 18:10 Roei: parallax backgrounds much weaker, 5% */
+.bgf:not(#x) img,.bgf--svc:not(#x) img,.bgf--abt:not(#x) img,.bgf--wrk:not(#x) img,.bgf--faq:not(#x) img{opacity:.05}

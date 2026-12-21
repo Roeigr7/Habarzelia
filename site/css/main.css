@@ -1169,10 +1169,12 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 }
 /* 12-21 09:52 contact: Roei's fire image, screened onto the plate so it has no edges and belongs to the background; it sits whole below the form */
 .section.contact{padding-bottom:clamp(12rem,20vw,24rem);background:
+  linear-gradient(to top,rgb(46 43 41/0) 0,rgb(46 43 41/0) 34%,rgb(46 43 41/.18) 48%,rgb(46 43 41/.45) 62%,rgb(46 43 41/.75) 78%,rgb(46 43 41/.93) 90%,rgb(46 43 41) 100%) 50% 100%/100% max(26.7vw,367px) no-repeat,
   image-set(url(/img/contact-fire-2172.avif) type("image/avif"),url(/img/contact-fire-2172.webp) type("image/webp")) 50% 100%/max(80%,1100px) auto no-repeat,
-  rgb(46 43 41);background-blend-mode:screen,normal}
+  rgb(46 43 41);background-blend-mode:normal,screen,normal}
 @media (max-width:899px){.section.contact{padding-bottom:58vw;background:
+  linear-gradient(to top,rgb(46 43 41/0) 0,rgb(46 43 41/0) 34%,rgb(46 43 41/.18) 48%,rgb(46 43 41/.45) 62%,rgb(46 43 41/.75) 78%,rgb(46 43 41/.93) 90%,rgb(46 43 41) 100%) 50% 100%/100% 77vw no-repeat,
   image-set(url(/img/contact-fire-1200.avif) type("image/avif"),url(/img/contact-fire-1200.webp) type("image/webp")) 50% 100%/230% auto no-repeat,
-  rgb(46 43 41);background-blend-mode:screen,normal}}
+  rgb(46 43 41);background-blend-mode:normal,screen,normal}}
 /* bright hero photos (gallery): toned down so the title over them stays readable */
 .page-hero--bright .hero__media img{filter:brightness(.74) contrast(1.06) saturate(.95)}

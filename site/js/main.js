@@ -406,3 +406,6 @@ if (rvList && rvUi) {
   }));
   paint();
 }
+
+// copyright year follows the calendar
+document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Date().getFullYear(); });

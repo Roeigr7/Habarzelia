@@ -1158,3 +1158,6 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .sec-bg picture{animation:sec-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
   @keyframes sec-drift{from{transform:translate3d(0,-10%,0)}to{transform:translate3d(0,10%,0)}}
 }}
+
+/* credit on its own row under the legal links */
+.footer-bottom,.footer-bottom:not(#x){display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;row-gap:.55rem}

@@ -1446,3 +1446,7 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .facts dd{font-size:1.12rem;line-height:1.35}
 /* workshops: the items section is text only (the 4 photos moved up to the first section) */
 .ws-items{max-width:760px}
+/* 12-21 Roei option 2: items as a plain 2-column list with orange diamonds (no boxes, so they don't look like buttons) */
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem 1.5rem;margin-top:1.4rem}
+.items li{border:0;padding:0 1.3rem 0 0;position:relative;font-size:1.1rem}
+.items li::before{content:"";position:absolute;right:0;top:.55em;width:8px;height:8px;background:#f5921c;transform:rotate(45deg)}

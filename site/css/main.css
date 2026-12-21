@@ -1500,7 +1500,7 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 /* 12-21 Roei: every content photo grows a little into its normal size as it scrolls into view (scroll-driven, compositor only), and gives a small press response when it is tapped */
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
-    main picture img:not(.hero *,.page-hero *,.reel *,.contact-fire *,.svc-flames *){animation:img-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+    main picture img:not(.hero *,.page-hero *,.reel *,.contact-fire *,.svc-flames *,#services .board *){animation:img-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
   }
 }
 @keyframes img-in{from{scale:.94;opacity:.6}to{scale:1;opacity:1}}
@@ -1511,3 +1511,6 @@ a:active img,button:active img{filter:brightness(1.15);translate:0 2px}
 @media (max-width:799px){.footer-flower,.footer-flower:not(#x){left:-1.4rem}.footer-bottom .legal-links,.footer-bottom .credit{white-space:nowrap}}
 section[aria-labelledby="world-title"]{background:var(--grain),var(--surf-0)}
 section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){background:var(--grain-2),var(--surf-3)}
+/* 12-21 Roei: services swipe row on phones = smooth native momentum, no grey scrollbar; the cards' photos no longer run the in-view zoom (it was tied to the sideways scroll) */
+@media (max-width:899px){#services .board{scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:var(--gutter,1.25rem)}#services .board::-webkit-scrollbar{display:none}#services .board .board__row{scroll-snap-align:start;scroll-snap-stop:normal}}
+#services .svc-ui .carousel__progress span{transition:transform .12s linear}

@@ -1495,3 +1495,6 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 #services .board .board__row p{font-size:1rem}
 /* 12-21 Roei: "לפרטים והרשמה" is not full width on phones */
 @media (max-width:899px){#services .board__cta{justify-content:center}#services .board__cta .btn{flex:0 0 auto;padding-inline:2.2em}}
+/* 12-21 Roei: quote band a touch darker, and more room between the quote and its name */
+.reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.58),rgb(14 13 12/.58)),radial-gradient(60% 55% at 50% 50%,rgb(12 11 10/.6),transparent 80%)}
+.reel blockquote cite,.reel blockquote cite:not(#x){margin-top:2.2rem}

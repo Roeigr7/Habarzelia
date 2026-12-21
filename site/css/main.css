@@ -1346,3 +1346,5 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 @media (min-width:900px){.stages .stage--film::after,.stages .stage--film:not(#x)::after{background:linear-gradient(to left,rgb(13 12 11/.82) 0%,rgb(13 12 11/.45) 36%,rgb(13 12 11/.08) 70%)}}
 /* 18:10 Roei: parallax backgrounds much weaker, 5% */
 .bgf:not(#x) img,.bgf--svc:not(#x) img,.bgf--abt:not(#x) img,.bgf--wrk:not(#x) img,.bgf--faq:not(#x) img{opacity:.05}
+/* 18:13 Roei: footer about text breaks after "אמנון גרינשפן." on large screens only */
+@media (max-width:899px){.br-d{display:none}}

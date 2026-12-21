@@ -49,6 +49,7 @@ a{color:inherit}
 .tbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid #4a4f55;background:#2c2f33;color:#f2efe8;text-decoration:none;font-weight:600;font-size:.95rem}
 .tbtn:hover{background:#373b40}
 .tbtn svg{width:18px;height:18px;flex:none}
+.tbtn .rdots{display:none;min-width:18px;justify-content:center}.tbtn.is-busy svg{display:none}.tbtn.is-busy .rdots{display:inline-flex}.rdots .dots{margin:0}
 
 /* hello */
 .hello{padding:24px 0 4px}
@@ -272,8 +273,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   <header class="top">
     <div class="wrap">
       <a class="brand" href="/dashboard/"><img src="/logo.svg" alt="" width="61" height="46"><div><b>הפניות שלי</b><span>הברזליה · כל הפניות מהאתר</span></div></a>
-      <span class="top__meta" id="updated" aria-live="polite"></span>
-      <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="t">רענון</span></button>
+      <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="rdots" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span></span><span class="t">רענון</span></button>
       <a class="tbtn" id="sheetLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span class="t">גוגל שיטס</span></a>
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
     </div>
@@ -446,7 +446,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   // Three moving dots next to "updated" whenever the list is loading.
   const DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
-  function busy(on) { const u = $('updated'); u.classList.toggle('is-busy', on); if (on) u.innerHTML = 'טוען' + DOTS; else tick(); }
+  function busy(on) { const r = $('refresh'); r.classList.toggle('is-busy', on); r.setAttribute('aria-busy', on ? 'true' : 'false'); }
 
   // ---------- render ----------
   const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -525,9 +525,6 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     tick();
   }
   function tick() {
-    if (!lastSync || $('updated').classList.contains('is-busy')) return;
-    const m = Math.floor((Date.now() - lastSync) / 60000);
-    $('updated').textContent = m < 1 ? 'מעודכן עכשיו' : m === 1 ? 'עודכן לפני דקה' : 'עודכן לפני ' + m + ' דקות';
     $('sheetLink').href = sheetUrl || '#';
   }
 

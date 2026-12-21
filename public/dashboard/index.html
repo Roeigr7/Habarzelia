@@ -321,7 +321,7 @@ textarea{min-height:130px;resize:vertical}
   }
   async function api(action, body) {
     if (DEMO) return demoApi(action, body);
-    const r = await fetch('/api/dash?action=' + action, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...body }), credentials: 'same-origin' } : { credentials: 'same-origin' });
+    const r = await fetch('/api/dash/?action=' + action, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...body }), credentials: 'same-origin' } : { credentials: 'same-origin' });
     if (r.status === 401 && action !== 'login') { showLogin(); throw new Error('login'); }
     const j = await r.json().catch(() => ({ ok: false }));
     if (!j.ok) throw new Error(j.error || 'failed');

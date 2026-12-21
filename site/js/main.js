@@ -394,7 +394,7 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
   const toast = () => {
     const back = document.createElement('div');
     back.className = 'sent-pop';
-    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true"><img src="/img/sent-hammer.webp" width="240" height="228" alt="" decoding="async"><i class="sent-pop__flash"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i></span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p><button type="button" class="btn sent-pop__done">מעולה, תודה</button></div>';
+    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true"><img src="/img/sent-hammer.webp" width="245" height="240" alt="" decoding="async"><i class="sent-pop__flash"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i></span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p><button type="button" class="btn sent-pop__done">מעולה, תודה</button></div>';
     document.body.append(back);
     const box = back.firstChild;
     const close = () => { clearTimeout(t); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); };
@@ -412,12 +412,12 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     const bad = Object.keys(rules).map((n) => form.elements[n]).filter((i) => i && !check(i));
     if (bad.length) { say('error', 'יש לתקן את השדות המסומנים באדום.'); bad[0].focus(); return; }
     const data = Object.fromEntries(new FormData(form));
-    btn.disabled = true; btn.textContent = 'שולח...'; status.hidden = true;
+    btn.disabled = true; btn.classList.add('is-sending'); btn.innerHTML = 'שולח<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'; status.hidden = true;
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
     let res = null, body = {};
     try { res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal }); body = await res.json().catch(() => ({})); } catch {}
     clearTimeout(timer);
-    btn.disabled = false; btn.textContent = label;
+    btn.disabled = false; btn.classList.remove('is-sending'); btn.textContent = label;
     if (res && res.ok && body.ok) {
       form.reset();
       toast();

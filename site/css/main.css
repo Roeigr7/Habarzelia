@@ -1467,3 +1467,10 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 #services .board{display:grid!important;grid-template-columns:repeat(3,1fr);gap:1.6rem}
 #services .board .board__row{aspect-ratio:4/5}
 @media(max-width:899px){#services .board{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:1rem;margin-inline:calc(-1*var(--gutter,1.25rem));padding:8px var(--gutter,1.25rem)}#services .board .board__row{flex:0 0 78%;scroll-snap-align:center}}
+/* 12-21 Roei: the form's orange corner marks float 8px outside the card, like the photos */
+.contact form.form:not(#x){position:relative;background:rgb(24 25 27/.66)}
+.contact form.form::after{content:"";position:absolute;inset:-8px;pointer-events:none;background:
+  linear-gradient(to left,#ffb21e,#c8641a 60%,transparent) top right/64px 3px no-repeat,
+  linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 64px no-repeat,
+  linear-gradient(to right,#ffb21e,#c8641a 60%,transparent) bottom left/64px 3px no-repeat,
+  linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 64px no-repeat}

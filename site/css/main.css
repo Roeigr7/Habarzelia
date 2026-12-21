@@ -1422,3 +1422,5 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
   @supports (animation-timeline:scroll()){.scroll-cue{animation:cue-out linear both;animation-timeline:scroll(root);animation-range:0 160px}@keyframes cue-out{to{opacity:0;visibility:hidden}}}
 }
 .intro-play .scroll-cue{visibility:hidden}
+/* 22:45 Roei: on phones the contact fire sits below the form card, whole, not under it */
+@media (max-width:899px){.section.contact,.section.contact:not(#x){padding-bottom:calc(var(--space-l,2.5rem) + 64vw)}}

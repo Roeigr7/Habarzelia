@@ -1240,3 +1240,25 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 }}
 .sec-bg--fire img{opacity:.3}
 @media (max-width:899px){.sec-bg--fire img{opacity:.3}}
+/* 12-21 11:18 two forge backgrounds, both weak. Services: sparks off the anvil, anchored bottom-right (where the image is cut). About: the coals, mirrored on desktop so the fire sits under the text column and not behind the photo; on phones it sits behind the text block above the photo */
+section[aria-labelledby="about-title"]{position:relative;isolation:isolate}
+.sec-bg--sparks picture{inset:auto 0 -4% auto;left:auto;right:0;width:100%}
+.sec-bg--sparks img{opacity:.24}
+.sec-bg--coals picture{inset:auto auto -4% 0;width:100%}
+.sec-bg--coals img{opacity:.2;transform:scaleX(-1)}
+@media (max-width:899px){
+  .sec-bg--sparks picture{left:auto;right:-6vw;bottom:-2%;width:230vw}
+  .sec-bg--sparks img{opacity:.24}
+  .sec-bg--coals picture{inset:auto;left:-14vw;top:5%;bottom:auto;width:215vw}
+  .sec-bg--coals img{opacity:.2;transform:none}
+}
+/* 11:19 Roei: mirror so the bright part is not where the text is. Services: anvil bottom-left, sparks fly right. About: coals in the gap between the photo and the text column */
+.sec-bg--sparks picture{inset:auto auto -4% 0;right:auto;left:0}
+.sec-bg--sparks img{opacity:.2;transform:scaleX(-1)}
+.sec-bg--coals picture{left:23%}
+.sec-bg--coals img{transform:none}
+@media (max-width:899px){
+  .sec-bg--sparks picture{right:auto;left:-6vw}
+  .sec-bg--sparks img{opacity:.2}
+  .sec-bg--coals picture{left:-14vw}
+}

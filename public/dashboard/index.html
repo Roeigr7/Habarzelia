@@ -273,7 +273,6 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     <div class="wrap">
       <a class="brand" href="/dashboard/"><img src="/logo.svg" alt="" width="61" height="46"><div><b>הפניות שלי</b><span>הברזליה · כל הפניות מהאתר</span></div></a>
       <span class="top__meta" id="updated" aria-live="polite"></span>
-      <button class="tbtn" id="bell" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="t">התראות</span></button>
       <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="t">רענון</span></button>
       <a class="tbtn" id="sheetLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span class="t">גוגל שיטס</span></a>
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
@@ -779,11 +778,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   async function drawPush() {
     const st = await pushState().catch(() => 'none');
-    const bell = $('bell'), box = $('notif');
-    bell.hidden = st === 'none';
-    bell.classList.toggle('is-on', st === 'on');
-    bell.querySelector('.t').textContent = st === 'on' ? 'התראות פועלות' : 'התראות';
-    bell.title = st === 'on' ? 'לחיצה שולחת התראת בדיקה' : 'הפעלת התראות על פניות חדשות';
+    const box = $('notif');
     const later = Number(localStorage.getItem('hb-notif-later') || 0) > Date.now();
     box.hidden = st === 'on' || st === 'none' || later;
     $('notifOn').hidden = st !== 'off';
@@ -810,13 +805,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   $('notifOn').addEventListener('click', enablePush);
   $('notifX').addEventListener('click', () => { localStorage.setItem('hb-notif-later', String(Date.now() + 7 * 864e5)); $('notif').hidden = true; });
-  $('bell').addEventListener('click', async () => {
-    const st = await pushState();
-    if (st === 'on') { try { const j = await api('pushtest', {}); toast(j.sent ? 'נשלחה התראת בדיקה לטלפון' : 'לא נמצא מכשיר לשליחה'); } catch (e) {} return; }
-    if (st === 'off') return enablePush();
-    localStorage.removeItem('hb-notif-later'); await drawPush(); $('notif').scrollIntoView({ block: 'center' });
-  });
-  if (DEMO) { $('bell').hidden = false; $('notif').hidden = false; } else drawPush();
+  if (DEMO) { $('notif').hidden = false; } else drawPush();
   if (DEMO) $('demoBar').hidden = false;
   load();
 })();

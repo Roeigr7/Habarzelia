@@ -1453,7 +1453,6 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 /* 12-21 Roei: legal links + credit quieter (still 4.9:1 on the footer), and no line above them on phones */
 .footer-bottom a,.site-footer .footer-bottom a.credit{color:#8f8b84;font-size:.82rem}
 .site-footer .footer-bottom a.credit:hover,.site-footer .footer-bottom a.credit:focus-visible{color:var(--flame)}
-@media (max-width:799px){.footer-bottom,.footer-bottom:not(#x){border-top:0;margin-top:1.5rem;padding-top:0}}
 
 /* 12-21 Roei picked option 2: home services as tall photo cards with the text over the photo; phones swipe sideways */
 #services .board .board__row a{display:block!important;position:relative;padding:0!important;border:0!important;height:100%}
@@ -1507,3 +1506,6 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 @keyframes img-in{from{scale:.94;opacity:.6}to{scale:1;opacity:1}}
 a img,button img{transition:filter .15s,translate .15s}
 a:active img,button:active img{filter:brightness(1.15);translate:0 2px}
+/* 12-21 Roei: divider line above the legal row is back on phones; a thin divider between the two legal links */
+.footer-bottom .legal-links a+a{border-inline-start:1px solid #4a4e55;padding-inline-start:.85rem}
+@media (max-width:799px){.footer-flower,.footer-flower:not(#x){left:-1.4rem}.footer-bottom .legal-links,.footer-bottom .credit{white-space:nowrap}}

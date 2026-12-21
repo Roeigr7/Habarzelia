@@ -667,6 +667,9 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     let busy = false;
     const fit = () => {
       if (busy) return; busy = true;
+      // the flower stands on the footer's bottom edge and reaches up to the "באים לחשל" heading
+      const h2 = grid.querySelectorAll('h2')[0];
+      if (h2) ff.style.height = Math.max(120, Math.round(foot.getBoundingClientRect().bottom - h2.getBoundingClientRect().top)) + 'px';
       grid.style.paddingInlineEnd = '';
       let pad = 0;
       for (let k = 0; k < 4; k++) { const n = overlap(); if (n <= 0.5) break; pad += Math.ceil(n); grid.style.paddingInlineEnd = pad + 'px'; }

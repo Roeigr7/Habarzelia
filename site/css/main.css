@@ -1409,3 +1409,5 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .contact form.form,.contact form.form:not(#x){box-shadow:none}
 /* 19:59 Roei: the services flames barely visible */
 .svc-flames img,.svc-flames:not(#x) img{opacity:.05}
+/* the still fire picture is fetched only once the contact section is near (it is far below the first view) */
+@media (prefers-reduced-motion:no-preference){.contact-fire:not(.is-near) i{background-image:none}}

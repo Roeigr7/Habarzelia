@@ -41,7 +41,10 @@ function picture(attrs) {
   const imgCls = get('imgclass');
   const big = widths[widths.length - 1];
   const h = Math.round((meta.h / meta.w) * realW(big));
-  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="/img/${name}-${big}.webp" width="${realW(big)}" height="${h}" alt="${get('alt') || ''}"${imgCls ? ` class="${imgCls}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
+  // below-the-fold photos carry their sources in data-* until the page has loaded (main.js swaps them in),
+  // so on a slow phone they never compete with the first screen for bandwidth
+  const ss = eager ? 'srcset' : 'data-srcset', sr = eager ? 'src' : 'data-src';
+  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" ${ss}="${set('avif')}" sizes="${sizes}"><source type="image/webp" ${ss}="${set('webp')}" sizes="${sizes}"><img ${sr}="/img/${name}-${big}.webp" width="${realW(big)}" height="${h}" alt="${get('alt') || ''}"${imgCls ? ` class="${imgCls}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
 }
 
 function htmlPartials() {

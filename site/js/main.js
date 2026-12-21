@@ -14,6 +14,21 @@ window.__barsReady = (async () => {
   for (let i = 0; i < svgs.length; i++) { await pause(); buildBar(svgs[i], rects[i]); }
 })();
 
+/* ---------- below-the-fold photos: their sources go in once the first screen has loaded and painted ---------- */
+{
+  const wake = () => document.querySelectorAll('source[data-srcset], img[data-src]').forEach((el) => {
+    if (el.dataset.srcset) { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); }
+    if (el.dataset.src) { el.src = el.dataset.src; el.removeAttribute('data-src'); }
+  });
+  // after load and an idle moment (or at once when the visitor starts scrolling)
+  let done = false, res;
+  window.__afterFirst = new Promise((r) => { res = r; });
+  const fire = () => { if (done) return; done = true; wake(); res(); };
+  const go = () => (window.requestIdleCallback ? requestIdleCallback(() => setTimeout(fire, 300), { timeout: 1200 }) : setTimeout(fire, 600));
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  addEventListener('scroll', fire, { once: true, passive: true });
+}
+
 /* ---------- header, nav ---------- */
 const header = document.querySelector('.site-header');
 const onScroll = () => header && header.classList.toggle('is-solid', scrollY > 40);
@@ -101,7 +116,13 @@ function startReelVideo() {
   // silent background loop: loaded as soon as the page is up, playing before the section scrolls in
   v.muted = true; v.defaultMuted = true; v.preload = 'auto';
   v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
-  if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
+  // the file (1.7MB+) is fetched only once the band is within two screens, so it never competes with the first view
+  const near = new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return;
+    near.disconnect();
+    if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
+  }, { rootMargin: '2000px 0px' });
+  window.__afterFirst.then(() => near.observe(v));
   new IntersectionObserver(([en]) => {
     if (!en.isIntersecting) return v.pause();
     v.play().catch(() => {});
@@ -540,7 +561,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     img.src = '/img/contact-fire-2172.webp';
   };
   // prepared well before it comes into view (so the swap from the still picture is never seen), drawn only when near the screen
-  const pre = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { pre.disconnect(); start(); } }, { rootMargin: '2400px 0px' });
+  const pre = new IntersectionObserver(([e]) => { if (e.isIntersecting) box.classList.add('is-near'); if (e.isIntersecting && !started) { pre.disconnect(); start(); } }, { rootMargin: '2400px 0px' });
   pre.observe(box);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;

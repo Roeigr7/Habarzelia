@@ -1147,3 +1147,14 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .nav-list a:not(.btn)::after{content:"";position:absolute;inset-inline:.55rem;bottom:.18rem;height:2px;background:linear-gradient(to left,#ffe2a2,#ffb21e 30%,#f5821f 65%,#c8641a);clip-path:polygon(0 50%,7% 0,93% 0,100% 50%,93% 100%,7% 100%);transform:scaleX(0);transform-origin:100% 50%;transition:transform .14s ease-out}
   .nav-list a:not(.btn):hover::after,.nav-list a:not(.btn):focus-visible::after,.nav-list a:not(.btn)[aria-current="page"]::after{transform:scaleX(1)}
 }
+
+/* 12-21 09:02 services: the smithy's tool wall behind the section, faint, drifting slower than the page (pure CSS scroll timeline, no JS) */
+#services{position:relative;isolation:isolate}
+.sec-bg{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+.sec-bg picture{display:block;position:absolute;inset:-14% 0}
+.sec-bg img{width:100%;height:100%;object-fit:cover;opacity:.17;filter:grayscale(.55) contrast(1.05)}
+.sec-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,var(--surf-3) 0%,transparent 16%,transparent 84%,var(--surf-3) 100%)}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .sec-bg picture{animation:sec-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  @keyframes sec-drift{from{transform:translate3d(0,-10%,0)}to{transform:translate3d(0,10%,0)}}
+}}

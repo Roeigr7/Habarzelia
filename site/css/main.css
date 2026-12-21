@@ -1167,3 +1167,10 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .footer-bottom,.footer-bottom:not(#x){padding-bottom:0}
   .wa-float{bottom:1rem}
 }
+/* 12-21 09:52 contact: Roei's fire image, screened onto the plate so it has no edges and belongs to the background */
+.section.contact{background:
+  image-set(url(/img/contact-fire-2172.avif) type("image/avif"),url(/img/contact-fire-2172.webp) type("image/webp")) 50% 100%/max(100%,1200px) auto no-repeat,
+  rgb(46 43 41);background-blend-mode:screen,normal}
+@media (max-width:899px){.section.contact{padding-bottom:62vw;background:
+  image-set(url(/img/contact-fire-1200.avif) type("image/avif"),url(/img/contact-fire-1200.webp) type("image/webp")) 50% 100%/230% auto no-repeat,
+  rgb(46 43 41);background-blend-mode:screen,normal}}

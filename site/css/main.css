@@ -521,7 +521,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 /* contact: a faint forged-scale grain over the dark floor */
 .contact{position:relative;isolation:isolate}
 .contact::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .5 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.contact .field select{appearance:none;-webkit-appearance:none;padding-inline-end:.9rem;padding-inline-start:.9rem;padding-left:3rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}
+.contact .field select{cursor:pointer;appearance:none;-webkit-appearance:none;padding-inline-end:.9rem;padding-inline-start:.9rem;padding-right:3rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1.1rem center;background-size:16px}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d2e' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 .contact .field select option{background:#151413;color:var(--chalk)}
 .contact .btn[type=submit]{justify-self:center;padding-inline:5.5em}
@@ -658,7 +658,7 @@ body.cta-on .wa-float{transform:translateY(calc(-1 * var(--cta-h,72px)))}
 .cta-bar .cta-sub{font-size:var(--s0);color:var(--ash)}
 @media (max-width:999px){.cta-bar .cta-sub{display:none}}
 @media (max-width:599px){.cta-bar strong{font-size:var(--s1)}.cta-bar .cta-long{display:none}.cta-bar .cta-short{display:inline}}
-.contact .field select,.contact .field select:hover,.contact .field select:focus{background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}
+.contact .field select,.contact .field select:hover,.contact .field select:focus{background-repeat:no-repeat;background-position:right 1.1rem center;background-size:16px}
 .intro__close{position:absolute;top:1rem;inset-inline-start:auto;inset-inline-end:1rem;z-index:3}
 body:has(.hero__title) .cta-bar{display:none}
 /* video modal: the film over a blurred copy of itself, edge to edge */

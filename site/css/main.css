@@ -1348,3 +1348,18 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .bgf:not(#x) img,.bgf--svc:not(#x) img,.bgf--abt:not(#x) img,.bgf--wrk:not(#x) img,.bgf--faq:not(#x) img{opacity:.05}
 /* 18:13 Roei: footer about text breaks after "אמנון גרינשפן." on large screens only */
 @media (max-width:899px){.br-d{display:none}}
+/* 18:40 Roei: sent popup = only the hammer (no coloured glow/shadow around it), ONE strike, a short burst of sparks where it hits */
+.sent-pop__ok img,.sent-pop__ok img:not(#x){filter:none}
+.sent-pop.is-on .sent-pop__ok img{animation:pop-strike .9s cubic-bezier(.5,0,.75,0) .15s both}
+@keyframes pop-strike{0%{transform:rotate(-24deg)}45%{transform:rotate(3deg);animation-timing-function:ease-out}60%{transform:rotate(-2.5deg)}75%,100%{transform:none}}
+.sent-pop__sp{left:88%;top:46%;width:3px;height:3px;background:#ffd27a;box-shadow:none}
+.sent-pop.is-on .sent-pop__sp{animation:pop-spark .6s cubic-bezier(.2,.7,.3,1) .55s both}
+@keyframes pop-spark{0%{opacity:0;transform:none}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+.sent-pop.is-on .sent-pop__sp:nth-of-type(1){--dx:26px;--dy:-22px}
+.sent-pop.is-on .sent-pop__sp:nth-of-type(2){--dx:34px;--dy:-4px}
+.sent-pop.is-on .sent-pop__sp:nth-of-type(3){--dx:30px;--dy:16px}
+.sent-pop.is-on .sent-pop__sp:nth-of-type(4){--dx:12px;--dy:-30px}
+.sent-pop.is-on .sent-pop__sp:nth-of-type(5){--dx:18px;--dy:28px}
+.sent-pop.is-on .sent-pop__sp:nth-of-type(6){--dx:-6px;--dy:-26px}
+.sent-pop.is-on .sent-pop__sp:nth-of-type(7){--dx:40px;--dy:8px;width:2px;height:2px}
+@media (prefers-reduced-motion:reduce){.sent-pop.is-on .sent-pop__sp{animation:none}}

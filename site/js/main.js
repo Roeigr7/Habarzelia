@@ -395,7 +395,7 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
   const toast = () => {
     const back = document.createElement('div');
     back.className = 'sent-pop';
-    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true"><img src="/img/hammer-hot.webp" width="245" height="240" alt="" decoding="async"><i class="sent-pop__flash"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i></span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p><button type="button" class="btn sent-pop__done">מעולה, תודה</button></div>';
+    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true"><img src="/img/hammer-hot.webp" width="245" height="240" alt="" decoding="async"><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i></span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p><button type="button" class="btn sent-pop__done">מעולה, תודה</button></div>';
     document.body.append(back);
     const box = back.firstChild;
     const close = () => { clearTimeout(t); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); };
@@ -421,6 +421,12 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     btn.disabled = false; btn.classList.remove('is-sending'); btn.textContent = label;
     if (res && res.ok && body.ok) {
       form.reset();
+      // a clean form after a successful send: no red fields, no status line, nothing re-validated on the way out
+      form.querySelectorAll('.field.is-invalid').forEach((f) => f.classList.remove('is-invalid'));
+      form.querySelectorAll('.field__err').forEach((el) => el.remove());
+      form.querySelectorAll('[aria-invalid]').forEach((el) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); });
+      status.hidden = true; status.className = 'form__status'; status.textContent = '';
+      if (form.contains(document.activeElement)) document.activeElement.blur();
       toast();
       return;
     }

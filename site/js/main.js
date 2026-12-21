@@ -391,6 +391,20 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     input.addEventListener('input', () => { if (input.closest('.field').classList.contains('is-invalid')) check(input); });
     input.addEventListener('blur', () => { if (input.value) check(input); });
   });
+  const toast = () => {
+    const back = document.createElement('div');
+    back.className = 'sent-pop';
+    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true">✓</span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p></div>';
+    document.body.append(back);
+    const box = back.firstChild;
+    const close = () => { clearTimeout(t); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); };
+    const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+    const t = setTimeout(close, 5000);
+    back.addEventListener('click', (ev) => { if (ev.target === back) close(); });
+    box.querySelector('.sent-pop__x').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    requestAnimationFrame(() => { back.classList.add('is-on'); box.querySelector('.sent-pop__x').focus({ preventScroll: true }); });
+  };
   const waLink = (data) => 'https://wa.me/972542420588?text=' + encodeURIComponent(`היי אמנון, אני ${data.name || ''}. ${data.topic || ''}${data.message ? '\n' + data.message : ''}\nטלפון: ${data.phone || ''}`);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -406,8 +420,7 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     btn.disabled = false; btn.textContent = label;
     if (res && res.ok && body.ok) {
       form.reset();
-      say('ok', '<strong>✓ הפנייה נשלחה בהצלחה!</strong> תודה, אחזור אליכם בהקדם.');
-      status.setAttribute('tabindex', '-1'); status.focus({ preventScroll: true }); status.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      toast();
       return;
     }
     if (res && res.status === 400) { say('error', 'נא למלא שם ומספר טלפון תקין.'); return; }

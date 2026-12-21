@@ -1231,3 +1231,12 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
   @keyframes sec-fire-drift{from{transform:translate3d(0,-14%,0)}to{transform:translate3d(0,14%,0)}}
 }}
+/* 12-21 11:11 services background = Roei's coals-and-sparks image: anchored to the bottom-left corner of the section (where the image itself is cut), full width, weak enough not to disturb the text, sparks drifting across the rest */
+.sec-bg--fire picture{inset:auto auto -4% 0;top:auto;left:0;width:100%;aspect-ratio:1912/823;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%)}
+.sec-bg--fire img{object-fit:cover;opacity:.42}
+@media (max-width:899px){.sec-bg--fire picture{left:-12vw;bottom:-3%;width:230vw}.sec-bg--fire img{opacity:.36}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  @keyframes sec-fire-drift{from{transform:translate3d(0,-9%,0)}to{transform:translate3d(0,7%,0)}}
+}}
+.sec-bg--fire img{opacity:.3}
+@media (max-width:899px){.sec-bg--fire img{opacity:.3}}

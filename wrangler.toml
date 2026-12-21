@@ -1,0 +1,5 @@
+# Cloudflare Pages settings (build: npm run build). Secrets are set in the Cloudflare dashboard:
+# SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN, DASHBOARD_PASSWORD.
+name = "habarzelia"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

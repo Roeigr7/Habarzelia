@@ -3,7 +3,6 @@ import { buildBar } from './forge-bars.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -28,16 +27,11 @@ function heatColor(h) {
   return 'rgb(255,240,192)';
 }
 
-/* ---- smooth scrolling ---- */
-let lenis;
-function smooth() {
-  // while the steps snap (html.steps-snap) the browser scrolls natively so CSS snap can work
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true, prevent: () => document.documentElement.classList.contains('steps-snap') });
-  window.__hbLenis = lenis; // in-page links (main.js) glide with it
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
+/* ---- scrolling: the browser's own, threaded scroll (no JS smoothing).
+   Lenis made every frame wait for the main thread and added a lag after each wheel move;
+   native scrolling runs on the compositor, so it follows the finger/wheel at once and never stalls ---- */
+let lenis = null;
+function smooth() {}
 
 /* ---- hero title: each line is drawn up out of the dark, letters glowing then cooling ---- */
 function heroTitle() {
@@ -259,8 +253,7 @@ function contactLanding() {
   };
   const land = (smooth) => {
     const to = target();
-    if (lenis && smooth) lenis.scrollTo(to, { duration: 0.8, force: true });
-    else { lenis?.scrollTo(to, { immediate: true, force: true }); window.scrollTo(0, to); }
+    window.scrollTo({ top: to, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   };
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href$="#contact"]');

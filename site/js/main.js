@@ -138,8 +138,13 @@ const ctaBar = document.querySelector('.hero__title') ? null : document.querySel
 if (ctaBar) {
   const ends = [...document.querySelectorAll('#contact, .site-footer')];
   const seen = new Set();
+  // touches the page only when the panel actually changes state: a class or custom property written
+  // on <body> on every scroll event restyles the whole page and costs frames
+  let was = null;
   const update = () => {
     const on = scrollY > innerHeight * 0.6 && seen.size === 0;
+    if (on === was) return;
+    was = on;
     ctaBar.classList.toggle('is-on', on);
     document.body.classList.toggle('cta-on', on);
     document.body.style.setProperty('--cta-h', ctaBar.offsetHeight + 'px');
@@ -147,6 +152,7 @@ if (ctaBar) {
   const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); update(); });
   ends.forEach((el) => io.observe(el));
   addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', () => { was = null; update(); }, { passive: true });
   update();
 }
 
@@ -361,8 +367,7 @@ document.addEventListener('click', (e) => {
   const top = jumpTop(el);
   let t = 0;
   const done = () => { clearTimeout(t); window.__hbJumping = false; };
-  if (window.__hbLenis && !reduce) window.__hbLenis.scrollTo(top, { duration: 0.8, force: true, onComplete: done });
-  else window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+  window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   t = setTimeout(done, 2000);
   history.replaceState(null, '', '#' + id);
 }, true);
@@ -469,7 +474,9 @@ document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Da
     const gl = cv.getContext('webgl', { premultipliedAlpha: false, antialias: false });
     if (!gl) return;
     const small = matchMedia('(max-width: 899px)').matches;
-    cv.width = small ? 1500 : 1800; cv.height = cv.width / 3;
+    // drawn at the size it is shown (never more than the screen's real pixels): every extra pixel is shader work on each frame
+    const shown = box.clientWidth * (small ? 2.3 : Math.max(0.8, 1100 / Math.max(1, box.clientWidth)));
+    cv.width = Math.round(Math.min(small ? 1200 : 1800, shown * Math.min(devicePixelRatio || 1, small ? 1.5 : 2)) / 3) * 3; cv.height = cv.width / 3;
     gl.viewport(0, 0, cv.width, cv.height);
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
     // the noise comes from a small repeating texture, not from maths in the shader: phone GPUs (mediump floats) cannot compute a sin-hash, and the flames stood still there

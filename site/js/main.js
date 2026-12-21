@@ -450,3 +450,62 @@ if (rvList && rvUi) {
 
 // copyright year follows the calendar
 document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Date().getFullYear(); });
+
+/* Contact fire: the still image is redrawn on a canvas with noise that scrolls upward, so the flames lick and rise while the coals stay put. Runs only while the fire is on screen; without WebGL or with reduced motion the still image stays. */
+(() => {
+  const box = document.querySelector('.contact-fire');
+  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let started = false, visible = false, raf = 0, draw = null;
+  const start = () => {
+    started = true;
+    const cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl', { premultipliedAlpha: false, antialias: false });
+    if (!gl) return;
+    const small = matchMedia('(max-width: 899px)').matches;
+    cv.width = small ? 900 : 1440; cv.height = cv.width / 3;
+    gl.viewport(0, 0, cv.width, cv.height);
+    const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    const fs = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float T;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return n(p)*.6+n(p*2.03)*.3+n(p*4.01)*.1;}
+void main(){vec2 u=vec2(v.x,1.-v.y);float k=smoothstep(.80,.30,u.y);vec2 q=vec2(u.x*18.,u.y*6.);
+float a=fb(q+vec2(0.,T*1.6))-.5,b=fb(q*1.7+vec2(5.2,T*2.3))-.5;
+vec3 c=texture2D(t,u+vec2(a*.030,b*.075)*k).rgb;
+gl_FragColor=vec4(c*(1.+.10*(fb(vec2(u.x*4.,T*1.2))-.5)*k),1.);}`;
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const uT = gl.getUniformLocation(pr, 'T');
+    const img = new Image();
+    img.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      let last = 0;
+      draw = (ms) => {
+        raf = 0;
+        if (!visible || document.hidden) return;
+        if (ms - last > 30) { last = ms; gl.uniform1f(uT, ms * 0.00085); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        raf = requestAnimationFrame(draw);
+      };
+      gl.uniform1f(uT, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      box.appendChild(cv); box.classList.add('is-live');
+      if (visible) raf = requestAnimationFrame(draw);
+    };
+    img.src = small ? '/img/contact-fire-1200.webp' : '/img/contact-fire-2172.webp';
+  };
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !started) start();
+    if (visible && draw && !raf) raf = requestAnimationFrame(draw);
+  }, { rootMargin: '300px 0px' }).observe(box);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && draw && !raf) raf = requestAnimationFrame(draw); });
+})();

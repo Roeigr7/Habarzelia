@@ -1198,3 +1198,6 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @media (prefers-reduced-motion:reduce){.contact-fire i{animation:none}.cf-flame--b{display:none}}
 /* 12-21 10:42 Roei: the swaying fire looked bad: the fire stands still again */
 .contact-fire i{animation:none}.contact-fire .cf-flame--b{display:none}
+/* 12-21 10:45 contact fire, live version: a canvas (drawn by main.js) sits exactly over the still image and replaces it once it runs */
+.contact-fire canvas{position:absolute;bottom:0;left:50%;width:var(--fw);aspect-ratio:3/1;transform:translateX(-50%);display:block}
+.contact-fire.is-live i{display:none}

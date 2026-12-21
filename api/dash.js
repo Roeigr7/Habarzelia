@@ -91,6 +91,10 @@ module.exports = async (req, res) => {
     const out = await sheet(p);
     return send(out.ok ? 200 : 502, out);
   }
+  if (action === 'delete' && req.method === 'POST') {
+    const out = await sheet({ action: 'delete', row: Number(b.row) || 0, date: clip(b.date, 40), phone: clip(b.phone, 40), name: clip(b.name, 120) });
+    return send(out.ok ? 200 : 502, out);
+  }
   if (action === 'add' && req.method === 'POST') {
     const p = { action: 'add', name: clip(b.name, 120), phone: clip(b.phone, 40), email: clip(b.email, 160), topic: clip(b.topic, 80), message: clip(b.message, 4000), notes: clip(b.notes, 4000), status: STATUS.includes(b.status) ? b.status : 'חדש' };
     if (!p.name && !p.phone) return send(400, { ok: false, error: 'invalid' });

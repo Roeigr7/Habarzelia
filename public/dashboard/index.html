@@ -202,6 +202,15 @@ textarea{min-height:130px;resize:vertical}
 .notif__x{background:none;border:0;color:var(--muted,#5b5f66);font:inherit;font-weight:600;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tbtn.is-on{border-color:var(--brass);color:#ffd36b}
 @media (max-width:600px){.notif{flex-wrap:wrap;padding:14px 16px}.notif__act{width:100%}}
+.del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
+.del__ask{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:8px 2px;color:#a3261b;font:inherit;font-weight:600;cursor:pointer}
+.del__ask svg{width:18px;height:18px}
+.del__ask:hover{text-decoration:underline;text-underline-offset:3px}
+.del__box{background:#fdeceb;border:1px solid #f1c3bf;border-radius:12px;padding:14px 16px}
+.del__box p{margin:0 0 12px;color:#5c1610}
+.del__btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn.btn--danger{background:#b3261e;color:#fff}
+.btn.btn--danger:hover{background:#9a1f18}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--plate);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50;box-shadow:0 10px 30px rgb(0 0 0/.3)}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .demo{background:#fff1c2;color:#6e4a00;text-align:center;padding:10px;font-weight:600}
@@ -330,6 +339,13 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <label class="lbl" for="dNotes">מה ענית / הערות</label>
       <textarea id="dNotes" placeholder="למשל: דיברנו, נקבעה סדנה ל-15 בחודש"></textarea>
       <div class="savebar"><button class="btn" id="dSave" type="button">שמירת ההערה</button><span id="dMsg" role="status"></span></div>
+      <div class="del">
+        <button class="del__ask" id="dDel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>מחיקת הפנייה</button>
+        <div class="del__box" id="dDelBox" hidden>
+          <p><b>למחוק את הפנייה של <span id="dDelName"></span>?</b><br>היא תימחק מהדשבורד ומגוגל שיטס, ואי אפשר לבטל את זה.</p>
+          <div class="del__btns"><button class="btn btn--danger" id="dDelYes" type="button">כן, למחוק</button><button class="btn btn--ghost" id="dDelNo" type="button">ביטול</button></div>
+        </div>
+      </div>
     </div>
   </div>
 </dialog>
@@ -529,6 +545,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     drawSt();
     $('dNotes').value = l.notes;
     $('dMsg').textContent = ''; $('dMsg').className = '';
+    $('dDelBox').hidden = true; $('dDel').hidden = false; $('dDelName').textContent = l.name || l.phone || 'הזאת';
     dlg.showModal();
   }
   function drawSt() {
@@ -554,6 +571,20 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
   [dlg, addDlg].forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
   dlg.addEventListener('close', () => { current = null; });
+  // ---------- delete (asks once inside the card) ----------
+  $('dDel').addEventListener('click', () => { $('dDel').hidden = true; $('dDelBox').hidden = false; $('dDelNo').focus(); });
+  $('dDelNo').addEventListener('click', () => { $('dDelBox').hidden = true; $('dDel').hidden = false; });
+  $('dDelYes').addEventListener('click', async () => {
+    const l = current; if (!l) return;
+    const yes = $('dDelYes'); yes.disabled = true; yes.textContent = 'מוחק…';
+    try {
+      await api('delete', { row: l.row, date: l.rawDate, phone: l.phone, name: l.name });
+      leads = leads.filter((x) => x !== l);
+      dlg.close(); render(); toast('הפנייה נמחקה'); load(true);
+    } catch (e) {
+      if (e.message !== 'login') { $('dMsg').className = 'err'; $('dMsg').textContent = 'לא נמחק. נסה שוב בעוד רגע.'; }
+    } finally { yes.disabled = false; yes.textContent = 'כן, למחוק'; }
+  });
 
   // ---------- add ----------
   $('addBtn').addEventListener('click', () => { $('addForm').reset(); $('aMsgOut').textContent = ''; addDlg.showModal(); $('aName').focus(); });
@@ -628,6 +659,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     return new Promise((ok) => setTimeout(() => {
       if (action === 'list') ok({ ok: true, url: '#', rows: JSON.parse(JSON.stringify(R)) });
       else if (action === 'update') { const r = R.find((x) => x.row === b.row); if (b.status) r.v[7] = b.status; if (b.notes != null) r.v[8] = b.notes; ok({ ok: true, row: b.row }); }
+      else if (action === 'delete') { const i = R.findIndex((x) => x.row === b.row); if (i >= 0) R.splice(i, 1); ok({ ok: true }); }
       else if (action === 'add') { const d = new Date(); R.push({ row: R.length + 2, iso: d.toISOString(), v: [d.toLocaleDateString('en-GB') + ' ' + hhmm(d), b.name, b.phone, b.email, b.topic, b.message, 'הוזן ידנית', 'חדש', b.notes] }); ok({ ok: true }); }
       else ok({ ok: true });
     }, 250));

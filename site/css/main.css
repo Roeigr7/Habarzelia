@@ -1509,3 +1509,5 @@ a:active img,button:active img{filter:brightness(1.15);translate:0 2px}
 /* 12-21 Roei: divider line above the legal row is back on phones; a thin divider between the two legal links */
 .footer-bottom .legal-links a+a{border-inline-start:1px solid #4a4e55;padding-inline-start:.85rem}
 @media (max-width:799px){.footer-flower,.footer-flower:not(#x){left:-1.4rem}.footer-bottom .legal-links,.footer-bottom .credit{white-space:nowrap}}
+section[aria-labelledby="world-title"]{background:var(--grain),var(--surf-0)}
+section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){background:var(--grain-2),var(--surf-3)}

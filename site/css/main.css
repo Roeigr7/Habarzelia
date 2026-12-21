@@ -1196,3 +1196,5 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @keyframes cf-glow{0%,100%{filter:brightness(1)}40%{filter:brightness(1.14)}70%{filter:brightness(.94)}}
 @media (max-width:899px){.contact-fire{--fw:230%;height:77vw}.contact-fire i{background-image:image-set(url(/img/contact-fire-1200.avif) type("image/avif"),url(/img/contact-fire-1200.webp) type("image/webp"))}}
 @media (prefers-reduced-motion:reduce){.contact-fire i{animation:none}.cf-flame--b{display:none}}
+/* 12-21 10:42 Roei: the swaying fire looked bad: the fire stands still again */
+.contact-fire i{animation:none}.contact-fire .cf-flame--b{display:none}

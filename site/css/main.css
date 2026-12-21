@@ -1374,3 +1374,6 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .lightbox__close:not(#x):hover,.vdialog__close:not(#x):hover,.intro .intro__close:not(#x):hover,.lightbox__nav:not(#x):hover,.sent-pop__x:not(#x):hover,
 .lightbox__close:not(#x):focus-visible,.vdialog__close:not(#x):focus-visible,.intro .intro__close:not(#x):focus-visible,.lightbox__nav:not(#x):focus-visible,.sent-pop__x:not(#x):focus-visible{background:rgb(64 68 73/.96);color:var(--flame);outline:none}
 .sent-pop__x:not(#x){width:40px;height:40px;top:.6rem;inset-inline-end:.6rem}
+/* 19:07 Roei picked from the steel-only sheet: About = graphite with a light from the top (3), reviews = steel with a fine grain (5) */
+section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(120% 90% at 15% 0%,var(--surf-4) 0%,transparent 60%),#202226}
+.section.reviews:not(#x){background:var(--grain),var(--surf-1)}

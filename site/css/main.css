@@ -1474,3 +1474,14 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
   linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 64px no-repeat,
   linear-gradient(to right,#ffb21e,#c8641a 60%,transparent) bottom left/64px 3px no-repeat,
   linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 64px no-repeat}
+/* 12-21 Roei, contact on phones = option 3: WhatsApp / phone / Waze as three tiles in a row (no plates), then "או השאירו פרטים" and the form */
+.contact__or{display:none}
+@media (max-width:899px){
+  .contact .contact__ways{display:grid!important;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1.4rem 0 0}
+  .contact .contact__ways li{display:block!important;width:100%;margin:0!important}
+  .contact .contact__ways a{flex-direction:column;gap:.45rem;text-align:center;font-size:.85rem;padding:.4rem .2rem;width:100%;box-sizing:border-box}
+  .contact .contact__ways a span small,.contact .ct-region{display:none}
+  .contact .contact__ways svg{width:42px;height:42px;padding:9px}
+  .contact__or{display:flex;align-items:center;gap:.8rem;margin:1.5rem 0 .4rem;color:var(--dim);font-size:.95rem}
+  .contact__or::before,.contact__or::after{content:"";flex:1;height:1px;background:#4a4e55}
+}

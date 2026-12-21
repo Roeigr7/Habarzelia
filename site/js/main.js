@@ -542,3 +542,37 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
   }, { rootMargin: '300px 0px' }).observe(box);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && draw && !raf) raf = requestAnimationFrame(draw); });
 })();
+
+/* ---------- footer flower: the footer text always keeps at least 8px from it (the columns make room on the left) ---------- */
+{
+  const ff = document.querySelector('.footer-flower');
+  const foot = ff && ff.closest('.site-footer');
+  const grid = foot && foot.querySelector('.footer-grid');
+  if (ff && grid) {
+    const r = document.createRange();
+    const overlap = () => {
+      const f = ff.getBoundingClientRect();
+      if (!f.width) return 0;
+      let need = 0;
+      const walk = document.createTreeWalker(foot, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.data.trim() && !ff.contains(n) ? 1 : 2) });
+      for (let n; (n = walk.nextNode());) {
+        r.selectNodeContents(n);
+        for (const b of r.getClientRects()) if (b.bottom > f.top && b.top < f.bottom && b.left < f.right + 8) need = Math.max(need, f.right + 8 - b.left);
+      }
+      return need;
+    };
+    let busy = false;
+    const fit = () => {
+      if (busy) return; busy = true;
+      grid.style.paddingInlineEnd = '';
+      let pad = 0;
+      for (let k = 0; k < 4; k++) { const n = overlap(); if (n <= 0.5) break; pad += Math.ceil(n); grid.style.paddingInlineEnd = pad + 'px'; }
+      requestAnimationFrame(() => { busy = false; });
+    };
+    const img = ff.querySelector('img');
+    if (img && !img.complete) img.addEventListener('load', fit, { once: true });
+    let w = 0;
+    new ResizeObserver(() => { if (innerWidth !== w) { w = innerWidth; fit(); } }).observe(foot);
+    document.fonts && document.fonts.ready.then(fit);
+  }
+}

@@ -1262,3 +1262,10 @@ section[aria-labelledby="about-title"]{position:relative;isolation:isolate}
   .sec-bg--sparks img{opacity:.2}
   .sec-bg--coals picture{left:-14vw}
 }
+/* 12-21 11:27 services: Roei's dark-forge image fills the screen behind the section and stays with you from the section's first line to its last (sticky, no JS); it is masked at the section's top and bottom so it never ends in a hard line */
+.sec-bg--follow{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9rem,#000 calc(100% - 9rem),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 9rem,#000 calc(100% - 9rem),transparent 100%)}
+.sec-bg--follow picture{position:sticky;inset:auto;top:0;left:auto;width:100%;height:100vh;height:100svh;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none;animation:none}
+.sec-bg--follow img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:.5;transform:none}
+@media (max-width:899px){.sec-bg--follow picture{left:auto;top:0;bottom:auto;width:100%}.sec-bg--follow img{opacity:.5;object-position:62% 100%}}
+.sec-bg--follow picture{height:min(100svh,100%)}
+.sec-bg--follow img,.sec-bg--follow:not(#x) img{opacity:.72}

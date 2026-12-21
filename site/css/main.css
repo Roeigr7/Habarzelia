@@ -1450,3 +1450,7 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .items{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem 1.5rem;margin-top:1.4rem}
 .items li{border:0;padding:0 1.3rem 0 0;position:relative;font-size:1.1rem}
 .items li::before{content:"";position:absolute;right:0;top:.55em;width:8px;height:8px;background:#f5921c;transform:rotate(45deg)}
+/* 12-21 Roei: legal links + credit quieter (still 4.9:1 on the footer), and no line above them on phones */
+.footer-bottom a,.site-footer .footer-bottom a.credit{color:#8f8b84;font-size:.82rem}
+.site-footer .footer-bottom a.credit:hover,.site-footer .footer-bottom a.credit:focus-visible{color:var(--flame)}
+@media (max-width:799px){.footer-bottom,.footer-bottom:not(#x){border-top:0;margin-top:1.5rem;padding-top:0}}

@@ -1407,3 +1407,5 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .reel blockquote cite{text-shadow:none}
 /* 19:51 Roei: no dark halo around the contact form card */
 .contact form.form,.contact form.form:not(#x){box-shadow:none}
+/* 19:59 Roei: the services flames barely visible */
+.svc-flames img,.svc-flames:not(#x) img{opacity:.05}

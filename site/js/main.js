@@ -462,17 +462,16 @@ document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Da
     const gl = cv.getContext('webgl', { premultipliedAlpha: false, antialias: false });
     if (!gl) return;
     const small = matchMedia('(max-width: 899px)').matches;
-    cv.width = small ? 900 : 1440; cv.height = cv.width / 3;
+    cv.width = small ? 1500 : 1800; cv.height = cv.width / 3;
     gl.viewport(0, 0, cv.width, cv.height);
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-    const fs = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float T;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){return n(p)*.6+n(p*2.03)*.3+n(p*4.01)*.1;}
-void main(){vec2 u=vec2(v.x,1.-v.y);float k=smoothstep(.80,.30,u.y);vec2 q=vec2(u.x*18.,u.y*6.);
-float a=fb(q+vec2(0.,T*1.6))-.5,b=fb(q*1.7+vec2(5.2,T*2.3))-.5;
-vec3 c=texture2D(t,u+vec2(a*.030,b*.075)*k).rgb;
-gl_FragColor=vec4(c*(1.+.10*(fb(vec2(u.x*4.,T*1.2))-.5)*k),1.);}`;
+    // the noise comes from a small repeating texture, not from maths in the shader: phone GPUs (mediump floats) cannot compute a sin-hash, and the flames stood still there
+    const fs = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform sampler2D N;uniform vec4 O;
+void main(){vec2 u=vec2(v.x,1.-v.y);float k=smoothstep(.80,.30,u.y);vec2 q=vec2(u.x*18.,u.y*6.)/64.;
+float a=texture2D(N,q+vec2(0.,O.x)).r*.65+texture2D(N,q*2.+vec2(.37,O.y)).g*.35-.5;
+float b=texture2D(N,q*1.5+vec2(.61,O.z)).g*.65+texture2D(N,q*3.+vec2(.13,O.y)).r*.35-.5;
+vec3 c=texture2D(t,u+vec2(a*.032,b*.075)*k).rgb;
+gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
@@ -481,7 +480,16 @@ gl_FragColor=vec4(c*(1.+.10*(fb(vec2(u.x*4.,T*1.2))-.5)*k),1.);}`;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uT = gl.getUniformLocation(pr, 'T');
+    const uO = gl.getUniformLocation(pr, 'O');
+    const noise = new Uint8Array(64 * 64 * 4);
+    for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 256;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, noise);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.uniform1i(gl.getUniformLocation(pr, 'N'), 1);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(gl.getUniformLocation(pr, 't'), 0);
     const img = new Image();
     img.onload = () => {
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -489,18 +497,20 @@ gl_FragColor=vec4(c*(1.+.10*(fb(vec2(u.x*4.,T*1.2))-.5)*k),1.);}`;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      const frame = (ms) => { const T = ms * 0.001; gl.uniform4f(uO, (T * 0.009) % 1, (T * 0.018) % 1, (T * 0.014) % 1, (T * 0.006) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       let last = 0;
       draw = (ms) => {
         raf = 0;
         if (!visible || document.hidden) return;
-        if (ms - last > 30) { last = ms; gl.uniform1f(uT, ms * 0.00085); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        if (ms - last > 30) { last = ms; frame(ms); }
         raf = requestAnimationFrame(draw);
       };
-      gl.uniform1f(uT, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      window.__fireFrame = frame;
+      frame(0);
       box.appendChild(cv); box.classList.add('is-live');
       if (visible) raf = requestAnimationFrame(draw);
     };
-    img.src = small ? '/img/contact-fire-1200.webp' : '/img/contact-fire-2172.webp';
+    img.src = '/img/contact-fire-2172.webp';
   };
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;

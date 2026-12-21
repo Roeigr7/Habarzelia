@@ -49,6 +49,7 @@ a{color:inherit}
 .tbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid #4a4f55;background:#2c2f33;color:#f2efe8;text-decoration:none;font-weight:600;font-size:.95rem}
 .tbtn:hover{background:#373b40}
 .tbtn svg{width:18px;height:18px;flex:none}
+.tbtn .rdots{display:none;min-width:18px;justify-content:center}.tbtn.is-busy svg{display:none}.tbtn.is-busy .rdots{display:inline-flex}.rdots .dots{margin:0}
 
 /* hello */
 .hello{padding:24px 0 4px}
@@ -120,7 +121,8 @@ td.go svg{width:18px;height:18px;display:block}
 .st-נקבע{background:var(--s-set-bg);color:var(--s-set)}
 .st-לא{background:var(--s-no-bg);color:var(--s-no)}
 .empty{padding:48px 20px;text-align:center;color:var(--ink-2);font-size:1.1rem}
-.more{display:flex;justify-content:center;padding:16px}
+.more{display:flex;justify-content:center;padding:20px 16px;color:var(--ink-2)}
+.more #more{display:none}.no-io .more #more{display:inline-flex}.no-io .more__tx{display:none}
 
 /* stats */
 .sec{margin:0}.sec .tiles{margin-top:20px}
@@ -133,11 +135,16 @@ td.go svg{width:18px;height:18px;display:block}
 @media (max-width:520px){.view{flex:1;justify-content:center;padding:0 10px}}
 .sec h2{margin:0 0 16px;font-size:1.4rem}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.waitlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.waitlist button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:start;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;font:inherit;color:inherit;cursor:pointer}
+.waitlist button:hover{background:#ece9e3}
+.waitlist b{font-weight:600}.waitlist small{color:#a3261b;font-weight:600;white-space:nowrap}
 .tile{padding:20px 22px}
 .tile h3{font-weight:600;margin:0;font-size:.95rem;color:var(--ink-2);font-weight:600}
 .tile b{display:block;font-size:2.2rem;line-height:1.1;margin:.35rem 0 .2rem}
 .tile p{margin:0;color:var(--ink-3);font-size:.95rem}
 .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+.grid2--even{grid-template-columns:1fr 1fr}
 .panel{padding:20px 22px}
 .panel h3{margin:0 0 4px;font-size:1.05rem;font-weight:600}
 .panel .sub{margin:0 0 14px;color:var(--ink-3);font-size:.92rem}
@@ -203,9 +210,10 @@ textarea{min-height:130px;resize:vertical}
 .tbtn.is-on{border-color:var(--brass);color:#ffd36b}
 @media (max-width:600px){.notif{flex-wrap:wrap;padding:14px 16px}.notif__act{width:100%}}
 .del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
-.del__ask{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:8px 2px;color:#a3261b;font:inherit;font-weight:600;cursor:pointer}
 .del__ask svg{width:18px;height:18px}
-.del__ask:hover{text-decoration:underline;text-underline-offset:3px}
+#rows tr,#cards .lead{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.is-pressing{transition:transform .5s ease,background-color .5s ease;transform:scale(.985);background-color:#fdeceb!important}
+#delDlg .dlg{max-width:440px}
 .del__box{background:#fdeceb;border:1px solid #f1c3bf;border-radius:12px;padding:14px 16px}
 .del__box p{margin:0 0 12px;color:#5c1610}
 .del__btns{display:flex;gap:10px;flex-wrap:wrap}
@@ -215,6 +223,11 @@ textarea{min-height:130px;resize:vertical}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .demo{background:#fff1c2;color:#6e4a00;text-align:center;padding:10px;font-weight:600}
 .loading{padding:60px 20px;text-align:center;color:var(--ink-2);font-size:1.15rem}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-inline-start:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.25;animation:dot 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.dots i{animation-duration:2s;transform:none!important}}
 
 /* cards on small screens */
 .cards{display:none}
@@ -260,9 +273,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   <header class="top">
     <div class="wrap">
       <a class="brand" href="/dashboard/"><img src="/logo.svg" alt="" width="61" height="46"><div><b>הפניות שלי</b><span>הברזליה · כל הפניות מהאתר</span></div></a>
-      <span class="top__meta" id="updated" aria-live="polite"></span>
-      <button class="tbtn" id="bell" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="t">התראות</span></button>
-      <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="t">רענון</span></button>
+      <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="rdots" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span></span><span class="t">רענון</span></button>
       <a class="tbtn" id="sheetLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span class="t">גוגל שיטס</span></a>
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
     </div>
@@ -296,7 +307,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <div class="search"><label for="q" class="sr">חיפוש</label><input id="q" type="search" placeholder="חיפוש לפי שם, טלפון או נושא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
     </div>
 
-    <div class="loading" id="loading">טוען את הפניות…</div>
+    <div class="loading" id="loading">טוען את הפניות <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="card tablebox" id="tablebox" hidden>
       <table>
         <thead><tr id="heads"><th data-k="date">תאריך</th><th data-k="name">שם</th><th data-k="phone">טלפון</th><th data-k="topic">נושא</th><th data-k="msg">הודעה</th><th data-k="status">מצב</th><th data-k="notes">מה ענית / הערות</th><th><span class="sr">פתיחה</span></th></tr></thead>
@@ -304,7 +315,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       </table>
     </div>
     <div class="cards" id="cards"></div>
-    <div class="more" id="moreBox" hidden><button class="btn btn--ghost" id="more" type="button">להציג עוד פניות</button></div>
+    <div class="more" id="moreBox" hidden><span class="more__tx">טוען עוד פניות <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span><button class="btn btn--ghost" id="more" type="button">להציג עוד פניות</button></div>
     </div>
 
     <section class="sec" id="stats" aria-labelledby="statsH" hidden>
@@ -314,14 +325,26 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
         <div class="card tile"><h3>מחכות לך</h3><b id="tNew">0</b><p>פניות במצב "חדש"</p></div>
         <div class="card tile"><h3>נקבעו</h3><b id="tSet">0</b><p id="tSetSub"></p></div>
         <div class="card tile"><h3>סה"כ פניות</h3><b id="tAll">0</b><p id="tAllSub"></p></div>
+        <div class="card tile"><h3>השבוע</h3><b id="tWeek">0</b><p id="tWeekSub"></p></div>
+        <div class="card tile"><h3>ממתינות מעל 3 ימים</h3><b id="tLate">0</b><p>פניות חדשות שעוד לא טופלו</p></div>
+        <div class="card tile"><h3>פניות מהאתר</h3><b id="tSrc">0</b><p id="tSrcSub"></p></div>
+        <div class="card tile"><h3>היום הכי עמוס</h3><b id="tBusy">-</b><p id="tBusySub"></p></div>
       </div>
       <div class="grid2">
         <div class="card panel"><h3>פניות בכל חודש</h3><p class="sub">12 החודשים האחרונים</p><div class="months" id="months"></div><div class="mlabels" id="mlabels" aria-hidden="true"></div></div>
         <div class="card panel"><h3>על מה פונים</h3><p class="sub">לפי הנושא שבחרו בטופס</p><ul class="hbars" id="topics"></ul></div>
       </div>
-      <div class="grid2" style="grid-template-columns:1fr 1fr">
+      <div class="grid2 grid2--even">
         <div class="card panel"><h3>מצב הפניות</h3><p class="sub">כמה פניות בכל מצב</p><ul class="hbars" id="statuses"></ul></div>
         <div class="card panel"><h3>מאיפה באו</h3><p class="sub">מאיזה עמוד באתר שלחו את הטופס</p><ul class="hbars" id="pages"></ul></div>
+      </div>
+      <div class="grid2 grid2--even">
+        <div class="card panel"><h3>באיזה יום פונים</h3><p class="sub">ימי השבוע, לפי פניות עם תאריך</p><ul class="hbars" id="wdays"></ul></div>
+        <div class="card panel"><h3>באיזו שעה פונים</h3><p class="sub">חלקי היום, לפי פניות עם תאריך</p><ul class="hbars" id="hours"></ul></div>
+      </div>
+      <div class="grid2 grid2--even">
+        <div class="card panel"><h3>מה הכי נסגר</h3><p class="sub">אחוז הפניות שנקבעו, לפי נושא</p><ul class="hbars" id="conv"></ul></div>
+        <div class="card panel"><h3>מחכות הכי הרבה זמן</h3><p class="sub">פניות במצב "חדש" שעוד לא חזרת אליהן</p><ul class="waitlist" id="waiting"></ul></div>
       </div>
     </section>
     <p class="foot">הכל מסונכרן עם גוגל שיטס: מה שמשנים כאן נשמר שם, ומה שמשנים שם מופיע כאן.</p>
@@ -340,7 +363,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <textarea id="dNotes" placeholder="למשל: דיברנו, נקבעה סדנה ל-15 בחודש"></textarea>
       <div class="savebar"><button class="btn" id="dSave" type="button">שמירת ההערה</button><span id="dMsg" role="status"></span></div>
       <div class="del">
-        <button class="del__ask" id="dDel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>מחיקת הפנייה</button>
+        <button class="btn btn--danger del__ask" id="dDel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>מחיקת הפנייה</button>
         <div class="del__box" id="dDelBox" hidden>
           <p><b>למחוק את הפנייה של <span id="dDelName"></span>?</b><br>היא תימחק מהדשבורד ומגוגל שיטס, ואי אפשר לבטל את זה.</p>
           <div class="del__btns"><button class="btn btn--danger" id="dDelYes" type="button">כן, למחוק</button><button class="btn btn--ghost" id="dDelNo" type="button">ביטול</button></div>
@@ -361,6 +384,17 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <div class="savebar"><button class="btn" type="submit">הוספה לרשימה</button><span id="aMsgOut" role="status"></span></div>
     </div>
   </form>
+</dialog>
+
+<dialog id="delDlg" aria-labelledby="xH">
+  <div class="dlg">
+    <div class="dlg__body">
+      <h2 id="xH" style="margin:0 0 8px">למחוק את הפנייה של <span id="xName"></span>?</h2>
+      <p style="margin:0 0 16px;color:var(--ink-2)">היא תימחק מהדשבורד ומגוגל שיטס, ואי אפשר לבטל את זה.</p>
+      <div class="del__btns"><button class="btn btn--danger" id="xYes" type="button">כן, למחוק</button><button class="btn btn--ghost" id="xNo" type="button">ביטול</button></div>
+      <span id="xMsg" role="status"></span>
+    </div>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -398,6 +432,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   async function load(quiet) {
     if (dlgOpen()) return; // don't redraw under an open card
+    busy(true);
     try {
       const j = await api('list');
       sheetUrl = j.url || sheetUrl;
@@ -407,8 +442,11 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       render();
     } catch (e) {
       if (e.message !== 'login' && !quiet) { $('loading').hidden = false; $('loading').textContent = 'לא הצלחנו לטעון את הפניות. בדוק את החיבור לאינטרנט ולחץ "רענון".'; }
-    }
+    } finally { busy(false); }
   }
+  // Three moving dots next to "updated" whenever the list is loading.
+  const DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  function busy(on) { const r = $('refresh'); r.classList.toggle('is-busy', on); r.setAttribute('aria-busy', on ? 'true' : 'false'); }
 
   // ---------- render ----------
   const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -487,9 +525,6 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     tick();
   }
   function tick() {
-    if (!lastSync) return;
-    const m = Math.floor((Date.now() - lastSync) / 60000);
-    $('updated').textContent = m < 1 ? 'מעודכן עכשיו' : m === 1 ? 'עודכן לפני דקה' : 'עודכן לפני ' + m + ' דקות';
     $('sheetLink').href = sheetUrl || '#';
   }
 
@@ -526,6 +561,29 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     bars($('topics'), tally((l) => l.topic || 'לא צוין').slice(0, 7), leads.length);
     bars($('statuses'), STATUS.map((s) => [s, counts[s], cls(s)]), leads.length);
     bars($('pages'), tally((l) => pageName(l.page)).slice(0, 6), leads.length);
+    // ---- more numbers ----
+    const DAY = 864e5, dated = leads.filter((l) => l.d);
+    const sow = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()); // Sunday
+    const wk = dated.filter((l) => l.d >= sow).length, pwk = dated.filter((l) => l.d >= new Date(sow - 7 * DAY) && l.d < sow).length;
+    $('tWeek').textContent = wk; $('tWeekSub').textContent = 'בשבוע שעבר: ' + pwk;
+    const late = leads.filter((l) => l.status === 'חדש' && l.d && now - l.d > 3 * DAY);
+    $('tLate').textContent = late.length;
+    const fb = leads.filter((l) => /פייסבוק/.test(l.page)).length, site = leads.filter((l) => String(l.page).startsWith('/')).length;
+    $('tSrc').textContent = site; $('tSrcSub').textContent = 'מפייסבוק: ' + fb + ' · הוזנו ידנית: ' + (leads.length - site - fb);
+    const WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+    const wd = WD.map((n, i) => ['יום ' + n, dated.filter((l) => l.d.getDay() === i).length]);
+    bars($('wdays'), wd, dated.length);
+    const top = wd.reduce((a, b) => (b[1] > a[1] ? b : a), ['-', 0]);
+    $('tBusy').textContent = top[1] ? top[0].replace('יום ', '') : '-'; $('tBusySub').textContent = top[1] ? top[1] + ' פניות ביום הזה' : 'אין עדיין מספיק נתונים';
+    const PARTS = [['בוקר (6-12)', 6, 12], ['צהריים (12-16)', 12, 16], ['אחר הצהריים (16-20)', 16, 20], ['ערב (20-24)', 20, 24], ['לילה (0-6)', 0, 6]];
+    const timed = dated.filter((l) => /\d:\d/.test(l.rawDate) || l.d.getHours() || l.d.getMinutes());
+    bars($('hours'), PARTS.map(([n, a, b]) => [n, timed.filter((l) => l.d.getHours() >= a && l.d.getHours() < b).length]), timed.length);
+    const byTopic = new Map();
+    leads.forEach((l) => { const k = l.topic || 'לא צוין', v = byTopic.get(k) || [0, 0]; v[0]++; if (l.status === 'נקבע') v[1]++; byTopic.set(k, v); });
+    const conv = [...byTopic].filter(([, v]) => v[0] >= 3).map(([k, v]) => [k, v[1], v[0]]).sort((a, b) => b[1] / b[2] - a[1] / a[2]).slice(0, 6);
+    $('conv').innerHTML = conv.map(([k, n, t]) => `<li><span class="lab">${esc(k)}</span><span class="val">${Math.round(n / t * 100)}% <small style="font-weight:400;color:var(--ink-3)">(${n} מתוך ${t})</small></span><span class="track"><i class="st-נקבע" style="width:${n / t * 100}%"></i></span></li>`).join('') || '<li class="lab" style="color:var(--ink-3)">אין עדיין נתונים</li>';
+    const oldest = leads.filter((l) => l.status === 'חדש' && l.d).sort((a, b) => a.d - b.d).slice(0, 5);
+    $('waiting').innerHTML = oldest.map((l) => { const d = Math.floor((now - l.d) / DAY); return `<li><button type="button" data-row="${l.row}"><span><b>${esc(l.name || 'ללא שם')}</b><br><span style="color:var(--ink-3)">${esc(l.topic || '')}</span></span><small>${d < 1 ? 'היום' : d === 1 ? 'יום אחד' : d + ' ימים'}</small></button></li>`; }).join('') || '<li style="color:var(--ink-3)">אין פניות שמחכות. כל הכבוד!</li>';
   }
 
   // ---------- lead card ----------
@@ -555,7 +613,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     const l = current, before = { status: l.status, notes: l.notes };
     Object.assign(l, patch);
     drawSt(); render();
-    $('dMsg').className = ''; $('dMsg').textContent = 'שומר…';
+    $('dMsg').className = ''; $('dMsg').innerHTML = 'שומר' + DOTS;
     try {
       const j = await api('update', { row: l.row, date: l.rawDate, phone: l.phone, ...patch });
       if (j.row) l.row = j.row;
@@ -574,16 +632,44 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   // ---------- delete (asks once inside the card) ----------
   $('dDel').addEventListener('click', () => { $('dDel').hidden = true; $('dDelBox').hidden = false; $('dDelNo').focus(); });
   $('dDelNo').addEventListener('click', () => { $('dDelBox').hidden = true; $('dDel').hidden = false; });
-  $('dDelYes').addEventListener('click', async () => {
-    const l = current; if (!l) return;
-    const yes = $('dDelYes'); yes.disabled = true; yes.textContent = 'מוחק…';
+  async function doDelete(l, btn, onErr) {
+    btn.disabled = true; btn.innerHTML = 'מוחק' + DOTS;
     try {
       await api('delete', { row: l.row, date: l.rawDate, phone: l.phone, name: l.name });
       leads = leads.filter((x) => x !== l);
-      dlg.close(); render(); toast('הפנייה נמחקה'); load(true);
-    } catch (e) {
-      if (e.message !== 'login') { $('dMsg').className = 'err'; $('dMsg').textContent = 'לא נמחק. נסה שוב בעוד רגע.'; }
-    } finally { yes.disabled = false; yes.textContent = 'כן, למחוק'; }
+      if (dlg.open) dlg.close(); if (delDlg.open) delDlg.close();
+      render(); toast('הפנייה נמחקה'); load(true);
+    } catch (e) { if (e.message !== 'login') onErr('לא נמחק. נסה שוב בעוד רגע.'); }
+    finally { btn.disabled = false; btn.textContent = 'כן, למחוק'; }
+  }
+  $('dDelYes').addEventListener('click', () => current && doDelete(current, $('dDelYes'), (t) => { $('dMsg').className = 'err'; $('dMsg').textContent = t; }));
+  // Long press (or right click) on a lead in the list asks to delete it.
+  const delDlg = $('delDlg'); let delLead = null;
+  function askDelete(row) {
+    if (delDlg.open) return;
+    delLead = leads.find((x) => String(x.row) === String(row)); if (!delLead) return;
+    $('xName').textContent = delLead.name || delLead.phone || 'הזאת'; $('xMsg').textContent = ''; $('xMsg').className = '';
+    delDlg.showModal(); $('xNo').focus();
+  }
+  $('xNo').addEventListener('click', () => delDlg.close());
+  delDlg.addEventListener('click', (e) => { if (e.target === delDlg) delDlg.close(); });
+  $('xYes').addEventListener('click', () => delLead && doDelete(delLead, $('xYes'), (t) => { $('xMsg').className = 'err'; $('xMsg').textContent = t; }));
+  let pressT = 0, pressEl = null, pressXY = null, longFired = false;
+  const endPress = () => { clearTimeout(pressT); if (pressEl) pressEl.classList.remove('is-pressing'); pressEl = null; };
+  // The finger lifting after a long press sends one click: swallow it, wherever it lands (the new dialog's backdrop too).
+  document.addEventListener('pointerup', () => { if (longFired) setTimeout(() => { longFired = false; }, 400); }, true);
+  document.addEventListener('click', (e) => { if (longFired) { e.stopImmediatePropagation(); e.preventDefault(); longFired = false; } }, true);
+  ['rows', 'cards'].forEach((id) => {
+    const box = $(id);
+    box.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('a')) return;
+      const el = e.target.closest('[data-row]'); if (!el) return;
+      longFired = false; pressEl = el; pressXY = [e.clientX, e.clientY]; el.classList.add('is-pressing');
+      pressT = setTimeout(() => { longFired = true; const r = el.dataset.row; endPress(); if (navigator.vibrate) navigator.vibrate(25); askDelete(r); }, 550);
+    });
+    box.addEventListener('pointermove', (e) => { if (pressEl && pressXY && Math.hypot(e.clientX - pressXY[0], e.clientY - pressXY[1]) > 10) endPress(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => box.addEventListener(t, endPress));
+    box.addEventListener('contextmenu', (e) => { const el = e.target.closest('[data-row]'); if (el && !e.target.closest('a')) { e.preventDefault(); endPress(); askDelete(el.dataset.row); } });
   });
 
   // ---------- add ----------
@@ -592,7 +678,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     e.preventDefault();
     const f = { name: $('aName').value.trim(), phone: $('aPhone').value.trim(), email: $('aEmail').value.trim(), topic: $('aTopic').value, message: $('aMsg').value.trim(), notes: $('aNotes').value.trim() };
     if (!f.name && !f.phone) { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'צריך לפחות שם או טלפון.'; return; }
-    $('aMsgOut').className = ''; $('aMsgOut').textContent = 'שומר…';
+    $('aMsgOut').className = ''; $('aMsgOut').innerHTML = 'שומר' + DOTS;
     try { await api('add', f); addDlg.close(); toast('הפנייה נוספה לרשימה'); load(true); }
     catch { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'לא נשמר. נסה שוב בעוד רגע.'; }
   });
@@ -604,11 +690,20 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   ['from', 'to'].forEach((id) => $(id).addEventListener('change', () => { shown = 20; render(); }));
   $('heads').addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = k === 'date' ? -1 : 1; } render(); document.querySelector(`#heads button[data-k="${k}"]`).focus(); });
   $('q').addEventListener('input', (e) => { query = e.target.value; shown = 20; render(); });
+  $('waiting').addEventListener('click', (e) => { const b = e.target.closest('[data-row]'); if (b) open(b.dataset.row); });
   $('more').addEventListener('click', () => { shown += 20; render(); });
+  // Infinite scroll: the next 20 load by themselves as the end of the list comes near.
+  if ('IntersectionObserver' in window) {
+    let wait = false;
+    new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting) || wait || $('moreBox').hidden) return;
+      wait = true; setTimeout(() => { shown += 20; render(); wait = false; }, 250);
+    }, { rootMargin: '0px 0px 600px 0px' }).observe($('moreBox'));
+  } else document.documentElement.classList.add('no-io');
   $('rows').addEventListener('click', (e) => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-row]'); if (tr) open(tr.dataset.row); });
   $('rows').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-row]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(tr.dataset.row); } });
   $('cards').addEventListener('click', (e) => { const c = e.target.closest('[data-row]'); if (c) open(c.dataset.row); });
-  $('refresh').addEventListener('click', async () => { $('updated').textContent = 'מרענן…'; await load(); toast('הרשימה עודכנה'); });
+  $('refresh').addEventListener('click', async () => { await load(); toast('הרשימה עודכנה'); });
   $('logout').addEventListener('click', async () => { try { await api('logout', {}); } catch {} showLogin(); });
 
   // ---------- login ----------
@@ -680,11 +775,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   async function drawPush() {
     const st = await pushState().catch(() => 'none');
-    const bell = $('bell'), box = $('notif');
-    bell.hidden = st === 'none';
-    bell.classList.toggle('is-on', st === 'on');
-    bell.querySelector('.t').textContent = st === 'on' ? 'התראות פועלות' : 'התראות';
-    bell.title = st === 'on' ? 'לחיצה שולחת התראת בדיקה' : 'הפעלת התראות על פניות חדשות';
+    const box = $('notif');
     const later = Number(localStorage.getItem('hb-notif-later') || 0) > Date.now();
     box.hidden = st === 'on' || st === 'none' || later;
     $('notifOn').hidden = st !== 'off';
@@ -711,13 +802,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   $('notifOn').addEventListener('click', enablePush);
   $('notifX').addEventListener('click', () => { localStorage.setItem('hb-notif-later', String(Date.now() + 7 * 864e5)); $('notif').hidden = true; });
-  $('bell').addEventListener('click', async () => {
-    const st = await pushState();
-    if (st === 'on') { try { const j = await api('pushtest', {}); toast(j.sent ? 'נשלחה התראת בדיקה לטלפון' : 'לא נמצא מכשיר לשליחה'); } catch (e) {} return; }
-    if (st === 'off') return enablePush();
-    localStorage.removeItem('hb-notif-later'); await drawPush(); $('notif').scrollIntoView({ block: 'center' });
-  });
-  if (DEMO) { $('bell').hidden = false; $('notif').hidden = false; } else drawPush();
+  if (DEMO) { $('notif').hidden = false; } else drawPush();
   if (DEMO) $('demoBar').hidden = false;
   load();
 })();

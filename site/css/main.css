@@ -1435,3 +1435,5 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
   .masonry figure.g-w{grid-column:span 2;grid-row:span 4}.masonry figure.g-b{grid-column:span 2;grid-row:span 6}
 }
 .reel blockquote cite{margin-top:1.6rem}
+/* 12-21 Roei: on phones a tap on text must not select a word and open Google "Touch to Search" */
+@media (hover:none){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}}

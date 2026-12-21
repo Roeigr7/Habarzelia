@@ -676,7 +676,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
         const fr = foot.getBoundingClientRect(), top = Math.round(h2.getBoundingClientRect().top - fr.top);
         rail.style.top = top + 'px';
         const railH = fr.height - top;
-        ff.style.height = Math.round(innerWidth < 800 ? Math.min(railH * 0.72, innerHeight * 0.62) : railH * 0.96) + 'px';
+        ff.style.height = Math.round(Math.min(railH * 0.96, innerWidth < 800 ? 340 : 375)) + 'px'; // always the same size, it just travels
       }
       grid.style.paddingInlineEnd = '';
       let pad = 0;

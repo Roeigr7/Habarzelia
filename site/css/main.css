@@ -1518,3 +1518,8 @@ section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){ba
 .footer-rail{position:absolute;z-index:-1;left:clamp(.5rem,5.5vw,7rem);bottom:0;top:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
 .footer-rail .footer-flower,.footer-rail .footer-flower:not(#x){display:block;position:sticky;left:auto;top:auto;bottom:0;height:auto;z-index:auto}
 @media (max-width:799px){.footer-rail{left:-1.4rem}}
+/* 12-21 Roei: services card title and text start at the same right edge, titles a bit bigger; photo press = soft zoom + brightness only (no movement), eased */
+#services .board .board__row h3,#services .board .board__row p{margin:0!important;padding:0!important;right:auto!important;left:auto!important;max-width:none!important;align-self:stretch;text-align:start;transform:none!important}
+#services .board .board__row h3{font-size:clamp(2.15rem,2.6vw,2.5rem)!important}
+a img,button img{transition:filter .35s ease,scale .35s ease}
+a:active img,button:active img{translate:none;filter:brightness(1.12);scale:1.03}

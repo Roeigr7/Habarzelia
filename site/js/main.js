@@ -567,6 +567,13 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       grid.style.paddingInlineEnd = '';
       let pad = 0;
       for (let k = 0; k < 4; k++) { const n = overlap(); if (n <= 0.5) break; pad += Math.ceil(n); grid.style.paddingInlineEnd = pad + 'px'; }
+      // the divider line above the legal links stops a little before the flower
+      const fb = foot.querySelector('.footer-bottom');
+      if (fb) {
+        fb.style.marginInlineEnd = '';
+        const f = ff.getBoundingClientRect(), b = fb.getBoundingClientRect();
+        if (f.width && f.top < b.top + 2 && f.bottom > b.top && b.left < f.right + 14) fb.style.marginInlineEnd = Math.ceil(f.right + 14 - b.left) + 'px';
+      }
       requestAnimationFrame(() => { busy = false; });
     };
     const img = ff.querySelector('img');

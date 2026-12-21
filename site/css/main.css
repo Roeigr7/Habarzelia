@@ -1382,7 +1382,9 @@ section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg
 .section.reviews:not(#x){background:#191b1e}
 
 /* 19:20 Roei: steps 1-5 removed; the big centred quote over a faint film is back */
-.reel:not(#x) .reel__video.is-playing{opacity:.42}
+.reel:not(#x) .reel__video.is-playing{opacity:.6}
 .reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.5),rgb(14 13 12/.5)),radial-gradient(60% 55% at 50% 50%,rgb(12 11 10/.55),transparent 80%)}
 .reel blockquote{margin-bottom:var(--space-m)}
 .reel__media:has(.reel__video.is-playing) picture{visibility:hidden}
+.reel blockquote{color:var(--chalk,#ece7db)}
+.reel blockquote cite{margin-top:1rem}

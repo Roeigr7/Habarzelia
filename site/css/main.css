@@ -1183,3 +1183,16 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .nav-list{border-top:0;transition:clip-path .18s ease-out,visibility 0s .18s}
   .nav-list.is-open{transition:clip-path .18s ease-out}
 }
+/* 12-21 10:36 contact fire moves: the still image is split into coals (still, glowing) and flames (two layers swaying and flickering out of step); the whole group is screened onto the plate and fades out as it rises into the form */
+.section.contact,.section.contact:not(#x){background:rgb(46 43 41)}
+.contact-fire{--fw:max(80%,1100px);position:absolute;inset:auto 0 0 0;z-index:-1;height:max(26.7vw,367px);overflow:hidden;overflow:clip;pointer-events:none;background:#000;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(to top,#000 0,#000 34%,rgb(0 0 0/.82) 48%,rgb(0 0 0/.55) 62%,rgb(0 0 0/.25) 78%,rgb(0 0 0/.07) 90%,transparent 100%);mask-image:linear-gradient(to top,#000 0,#000 34%,rgb(0 0 0/.82) 48%,rgb(0 0 0/.55) 62%,rgb(0 0 0/.25) 78%,rgb(0 0 0/.07) 90%,transparent 100%)}
+.contact-fire i{position:absolute;inset:0;background:image-set(url(/img/contact-fire-2172.avif) type("image/avif"),url(/img/contact-fire-2172.webp) type("image/webp")) 50% 100%/var(--fw) auto no-repeat}
+.cf-coal{-webkit-mask-image:linear-gradient(to top,#000 0,#000 20%,transparent 36%);mask-image:linear-gradient(to top,#000 0,#000 20%,transparent 36%);animation:cf-glow 2.6s ease-in-out infinite}
+.cf-flame{-webkit-mask-image:linear-gradient(to top,transparent 0,transparent 18%,#000 36%);mask-image:linear-gradient(to top,transparent 0,transparent 18%,#000 36%);transform-origin:50% 76%;will-change:transform;animation:cf-sway 3.1s ease-in-out infinite}
+.cf-flame--b{mix-blend-mode:screen;opacity:.4;animation:cf-sway-b 2.3s ease-in-out infinite}
+@keyframes cf-sway{0%,100%{transform:skewX(0) scale(1,1)}18%{transform:skewX(-2.2deg) scale(1.01,1.05)}37%{transform:skewX(1.4deg) scale(.995,.97)}55%{transform:skewX(2.6deg) scale(1.012,1.06)}74%{transform:skewX(-1.2deg) scale(1,.985)}88%{transform:skewX(-2.6deg) scale(1.008,1.035)}}
+@keyframes cf-sway-b{0%,100%{transform:scale(-1.04,1.02) skewX(2deg);opacity:.18}22%{transform:scale(-1.02,1.1) skewX(-3deg);opacity:.5}47%{transform:scale(-1.06,.96) skewX(1deg);opacity:.26}69%{transform:scale(-1.03,1.08) skewX(3.4deg);opacity:.55}86%{transform:scale(-1.05,1) skewX(-1.5deg);opacity:.3}}
+@keyframes cf-glow{0%,100%{filter:brightness(1)}40%{filter:brightness(1.14)}70%{filter:brightness(.94)}}
+@media (max-width:899px){.contact-fire{--fw:230%;height:77vw}.contact-fire i{background-image:image-set(url(/img/contact-fire-1200.avif) type("image/avif"),url(/img/contact-fire-1200.webp) type("image/webp"))}}
+@media (prefers-reduced-motion:reduce){.contact-fire i{animation:none}.cf-flame--b{display:none}}

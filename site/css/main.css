@@ -1167,6 +1167,3 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .footer-bottom,.footer-bottom:not(#x){padding-bottom:0}
   .wa-float{bottom:1rem}
 }
-
-/* phones: wider portrait photo (smithy around Amnon), anchored to the top */
-@media (max-width:999px){.hero:not(.page-hero) .hero__media img{object-position:50% 0}}

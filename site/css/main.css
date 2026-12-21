@@ -1454,3 +1454,16 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .footer-bottom a,.site-footer .footer-bottom a.credit{color:#8f8b84;font-size:.82rem}
 .site-footer .footer-bottom a.credit:hover,.site-footer .footer-bottom a.credit:focus-visible{color:var(--flame)}
 @media (max-width:799px){.footer-bottom,.footer-bottom:not(#x){border-top:0;margin-top:1.5rem;padding-top:0}}
+
+/* 12-21 Roei picked option 2: home services as tall photo cards with the text over the photo; phones swipe sideways */
+#services .board .board__row a{display:block!important;position:relative;padding:0!important;border:0!important;height:100%}
+#services .board .board__img{margin:0!important;aspect-ratio:auto!important;height:100%}
+#services .board .board__img::after{inset:-8px}
+#services .board .board__row h3,#services .board .board__row p{position:absolute;right:1.1rem;left:1.1rem;z-index:2;margin:0;color:#fff}
+#services .board .board__row h3{bottom:2.9rem;font-size:clamp(1.3rem,1.8vw,1.8rem)}
+#services .board .board__row p{bottom:1rem;font-size:.95rem;color:#e6e1d6}
+#services .board .board__row a::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgb(10 10 11/.92),rgb(10 10 11/.45) 40%,transparent 70%)}
+#services .board .ico-arrow{display:none!important}
+#services .board{display:grid!important;grid-template-columns:repeat(3,1fr);gap:1.6rem}
+#services .board .board__row{aspect-ratio:4/5}
+@media(max-width:899px){#services .board{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:1rem;margin-inline:calc(-1*var(--gutter,1.25rem));padding:8px var(--gutter,1.25rem)}#services .board .board__row{flex:0 0 78%;scroll-snap-align:center}}

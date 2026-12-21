@@ -1437,3 +1437,12 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .reel blockquote cite{margin-top:1.6rem}
 /* 12-21 Roei: on phones a tap on text must not select a word and open Google "Touch to Search" */
 @media (hover:none){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}}
+/* 12-21 Roei picked option 2: info facts as small steel plates, orange label + corner mark */
+.facts{grid-template-columns:repeat(2,1fr);gap:12px;border:0}
+.facts div{display:block;padding:1.1rem 1.1rem 1.2rem;background:rgb(0 0 0/.24);border:0;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.facts div::before{content:"";position:absolute;inset:0 0 auto auto;width:18px;height:18px;border-top:2px solid #f5921c;border-right:2px solid #f5921c}
+.facts div:nth-child(odd):last-child{grid-column:1/-1}
+.facts dt{color:#f5a93a;font-size:.85rem;font-weight:700;letter-spacing:.02em;margin-bottom:.35rem}
+.facts dd{font-size:1.12rem;line-height:1.35}
+/* workshops: the items section is text only (the 4 photos moved up to the first section) */
+.ws-items{max-width:760px}

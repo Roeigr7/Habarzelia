@@ -1411,3 +1411,14 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .svc-flames img,.svc-flames:not(#x) img{opacity:.05}
 /* the still fire picture is fetched only once the contact section is near (it is far below the first view) */
 @media (prefers-reduced-motion:no-preference){.contact-fire:not(.is-near) i{background-image:none}}
+
+/* 22:43 Roei: hero "continue" cue, a short label with the classic bouncing arrow. Transform/opacity only; fades out as soon as the page scrolls */
+.scroll-cue{position:absolute;left:50%;bottom:clamp(.6rem,2.2vh,1.4rem);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.15rem;transform:translateX(-50%);color:var(--chalk);font:700 var(--s-1)/1.2 var(--body);letter-spacing:.02em;text-decoration:none;-webkit-tap-highlight-color:transparent;opacity:.85;transition:color .2s,opacity .2s}
+.scroll-cue:hover,.scroll-cue:focus-visible{color:var(--flame);opacity:1}
+.scroll-cue svg{width:26px;height:26px;color:var(--flame)}
+@media (prefers-reduced-motion:no-preference){
+  .scroll-cue svg{animation:cue-bounce 1.8s cubic-bezier(.45,0,.55,1) infinite}
+  @keyframes cue-bounce{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(7px);opacity:.55}}
+  @supports (animation-timeline:scroll()){.scroll-cue{animation:cue-out linear both;animation-timeline:scroll(root);animation-range:0 160px}@keyframes cue-out{to{opacity:0;visibility:hidden}}}
+}
+.intro-play .scroll-cue{visibility:hidden}

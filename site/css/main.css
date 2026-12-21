@@ -1214,3 +1214,20 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @media (max-width:1060px){.nav-list{background:radial-gradient(95% 62% at -8% 40%,rgb(86 93 101/.42),rgb(60 65 71/.18) 45%,transparent 74%),radial-gradient(120% 55% at 50% 112%,rgb(255 90 31/.16),transparent 70%),linear-gradient(180deg,#15171a,#0e0f10 55%,#0d0c0b)}}
 /* 12-21 10:52 works section (Roei): a little darker, with a faint grain */
 .works,.works:not(#x){background:var(--grain),radial-gradient(120% 70% at 50% 0%,rgb(255 255 255/.035),transparent 70%),linear-gradient(180deg,#212428,#1b1d20)}
+/* 12-21 11:07 services background: a real forge fire with an iron scroll in it, screened onto the plate (black parts vanish, no edges), drifting slower than the page. Replaces the faint tool-wall photo */
+.sec-bg--fire{mix-blend-mode:screen}
+.sec-bg--fire::after{content:none}
+.sec-bg--fire picture{inset:auto;left:-6%;top:2%;width:min(62vw,980px);aspect-ratio:1600/1570}
+.sec-bg--fire img{object-fit:contain;opacity:.62;filter:none}
+@media (max-width:899px){.sec-bg--fire picture{left:-22%;top:-3%;width:125vw}.sec-bg--fire img{opacity:.5}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .sec-bg--fire picture{animation-name:sec-fire-drift}
+  @keyframes sec-fire-drift{from{transform:translate3d(0,-16%,0)}to{transform:translate3d(0,26%,0)}}
+}}
+/* fire sits in the empty area beside the heading and dies out before the card titles; on phones it is a soft glow behind the top of the section */
+.sec-bg--fire picture{left:-4%;top:-9%;width:min(50vw,760px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 58%,transparent 88%);mask-image:linear-gradient(to bottom,#000 0,#000 58%,transparent 88%)}
+.sec-bg--fire img{opacity:.7}
+@media (max-width:899px){.sec-bg--fire picture{left:-38%;top:-5%;width:118vw}.sec-bg--fire img{opacity:.34}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  @keyframes sec-fire-drift{from{transform:translate3d(0,-14%,0)}to{transform:translate3d(0,14%,0)}}
+}}

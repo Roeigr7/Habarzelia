@@ -1377,3 +1377,6 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 /* 19:07 Roei picked from the steel-only sheet: About = graphite with a light from the top (3), reviews = steel with a fine grain (5) */
 section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(120% 90% at 15% 0%,var(--surf-4) 0%,transparent 60%),#202226}
 .section.reviews:not(#x){background:var(--grain),var(--surf-1)}
+/* 19:15 Roei: About = vertical steel gradient (7), reviews = anthracite (4) */
+section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg,#2b2e32 0%,#1c1e21 100%)}
+.section.reviews:not(#x){background:#191b1e}

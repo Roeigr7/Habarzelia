@@ -1498,3 +1498,12 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 /* 12-21 Roei: quote band a touch darker, and more room between the quote and its name */
 .reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.58),rgb(14 13 12/.58)),radial-gradient(60% 55% at 50% 50%,rgb(12 11 10/.6),transparent 80%)}
 .reel blockquote cite,.reel blockquote cite:not(#x){margin-top:2.2rem}
+/* 12-21 Roei: every content photo grows a little into its normal size as it scrolls into view (scroll-driven, compositor only), and gives a small press response when it is tapped */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    main picture img:not(.hero *,.page-hero *,.reel *,.contact-fire *,.svc-flames *){animation:img-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+  }
+}
+@keyframes img-in{from{scale:.94;opacity:.6}to{scale:1;opacity:1}}
+a img,button img{transition:filter .15s,translate .15s}
+a:active img,button:active img{filter:brightness(1.15);translate:0 2px}

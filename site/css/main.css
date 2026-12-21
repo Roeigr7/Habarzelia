@@ -1119,9 +1119,10 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.94) 0%,rgb(14 12 11/.84) 28%,rgb(14 12 11/.5) 42%,transparent 55%)}
 }
 /* 12-21 08:42 contact: the forge fire itself behind the invitation, warm and alive; the form sits on a dark plate with hot corners so it stays easy to read */
-.section.contact{padding-bottom:clamp(15rem,24vw,24rem);background:
-  linear-gradient(to bottom,#30343a 0%,#30343a calc(100% - 34vw),rgb(48 52 58/.55) calc(100% - 24vw),rgb(48 52 58/0) calc(100% - 13vw)),
-  image-set(url(/img/contact-forge-1600.avif) type("image/avif"),url(/img/contact-forge-1600.webp) type("image/webp")) 50% 100%/100% auto no-repeat,#30343a}
+.section.contact{padding-bottom:clamp(14rem,22vw,22rem);background:
+  radial-gradient(120% 70% at 50% 100%,transparent 55%,rgb(46 43 41/.55) 100%),
+  linear-gradient(to bottom,rgb(46 43 41) 0%,rgb(46 43 41) calc(100% - 46vw),rgb(46 43 41/.93) calc(100% - 40vw),rgb(46 43 41/.8) calc(100% - 33vw),rgb(46 43 41/.6) calc(100% - 26vw),rgb(46 43 41/.38) calc(100% - 19vw),rgb(46 43 41/.18) calc(100% - 12vw),rgb(46 43 41/.05) calc(100% - 5vw),rgb(46 43 41/0) 100%),
+  image-set(url(/img/contact-forge-1600.avif) type("image/avif"),url(/img/contact-forge-1600.webp) type("image/webp")) 50% 100%/100% auto no-repeat,rgb(46 43 41)}
 .contact .form{padding:clamp(1.3rem,2.6vw,2.2rem);background:
   linear-gradient(to left,#ffb21e,#c8641a 60%,transparent) top right/64px 3px no-repeat,
   linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 64px no-repeat,
@@ -1130,9 +1131,9 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   rgb(24 25 27/.88);box-shadow:0 24px 60px rgb(0 0 0/.45)}
 .contact .field input,.contact .field select,.contact .field textarea{background-color:var(--surf-2)}
 .contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover,.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:var(--surf-3)}
-@media (max-width:899px){.section.contact{padding-bottom:62vw;background:
-  linear-gradient(to bottom,#30343a 0%,#30343a calc(100% - 78vw),rgb(48 52 58/.5) calc(100% - 60vw),rgb(48 52 58/0) calc(100% - 38vw)),
-  image-set(url(/img/contact-forge-900.avif) type("image/avif"),url(/img/contact-forge-900.webp) type("image/webp")) 50% 100%/100% auto no-repeat,#30343a}}
+@media (max-width:899px){.section.contact{padding-bottom:58vw;background:
+  linear-gradient(to bottom,rgb(46 43 41) 0%,rgb(46 43 41) calc(100% - 82vw),rgb(46 43 41/.9) calc(100% - 72vw),rgb(46 43 41/.7) calc(100% - 60vw),rgb(46 43 41/.45) calc(100% - 46vw),rgb(46 43 41/.2) calc(100% - 30vw),rgb(46 43 41/.05) calc(100% - 12vw),rgb(46 43 41/0) 100%),
+  image-set(url(/img/contact-forge-900.avif) type("image/avif"),url(/img/contact-forge-900.webp) type("image/webp")) 50% 100%/100% auto no-repeat,rgb(46 43 41)}}
 /* 12-21 08:45 gallery: even air around every photo and at the sides, still almost the full screen width */
 .wrap:has(>.masonry){--g:clamp(8px,1.15vw,28px);width:100%;max-width:none;box-sizing:border-box;padding-inline:var(--g)}
 .wrap:has(>.masonry) .tabs{padding-inline:calc(var(--gutter) - var(--g))}

@@ -1298,3 +1298,37 @@ section[aria-labelledby="faq-title"]{position:relative;isolation:isolate}
 .footer-bird{position:absolute;z-index:-1;left:max(-7vw,calc(.75rem - var(--gutter)));bottom:calc(100% - 3px);width:clamp(160px,12.5vw,230px);pointer-events:none}
 .footer-bird img{display:block;width:100%;height:auto;filter:brightness(1.25) contrast(1.05) drop-shadow(0 10px 14px rgb(0 0 0/.45))}
 @media (max-width:799px){.footer-bird{left:-.2rem;width:38vw}}
+/* 12-21 18:00 Roei: new ChatGPT fire/hammer backgrounds (bgf-*) in the home sections, very faint, fixed to the screen like .sec-bg--pin and sliding a little against the scroll (parallax). Greyest plates one step darker. */
+.works,.section.reviews{isolation:isolate}
+#services{view-timeline-name:--svc}
+section[aria-labelledby="about-title"]{view-timeline-name:--abt}
+.works{view-timeline-name:--wrk}
+.section.reviews{view-timeline-name:--rev}
+section[aria-labelledby="faq-title"]{view-timeline-name:--faq}
+.bgf:not(#x) picture{height:112vh;height:112lvh}
+.bgf:not(#x) img{opacity:.11;object-position:50% 100%}
+.bgf--svc:not(#x) img{object-position:40% 100%;opacity:.1}
+.bgf--abt:not(#x) img{object-position:30% 100%;opacity:.1}
+.bgf--wrk:not(#x) img{object-position:70% 100%;opacity:.13}
+.bgf--rev:not(#x) img{object-position:50% 100%;opacity:.12}
+.bgf--faq:not(#x) img{object-position:100% 100%;opacity:.1}
+@media (max-width:899px){
+  .bgf:not(#x) picture{height:74vh;height:74lvh}
+  .bgf--svc:not(#x) img{object-position:44% 100%;opacity:.1}
+  .bgf--abt:not(#x) img{object-position:22% 100%;opacity:.1}
+  .bgf--wrk:not(#x) img{object-position:72% 100%;opacity:.12}
+  .bgf--rev:not(#x) img{object-position:58% 100%;opacity:.12}
+  .bgf--faq:not(#x) img{object-position:86% 100%;opacity:.1}
+}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .bgf:not(#x) img{animation:bgf-drift linear both;animation-range:cover 0% cover 100%}
+  .bgf--svc:not(#x) img{animation-timeline:--svc}
+  .bgf--abt:not(#x) img{animation-timeline:--abt}
+  .bgf--wrk:not(#x) img{animation-timeline:--wrk}
+  .bgf--rev:not(#x) img{animation-timeline:--rev}
+  .bgf--faq:not(#x) img{animation-timeline:--faq}
+  @keyframes bgf-drift{from{translate:0 9%}to{translate:0 -9%}}
+}}
+/* greyest plates one step darker so the fire blends (tokens only) */
+section[aria-labelledby="about-title"]{background:radial-gradient(120% 90% at 12% 0%,#363a40 0%,transparent 60%),var(--surf-3)}
+.section.reviews{background:var(--mottle),var(--surf-4)}

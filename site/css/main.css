@@ -1295,9 +1295,6 @@ section[aria-labelledby="faq-title"]{position:relative;isolation:isolate}
 }
 /* footer: forged bird standing on the bottom line, in the empty left area (preview) */
 .footer-bottom,.footer-bottom:not(#x){position:relative}
-.footer-bird{position:absolute;z-index:-1;left:max(-7vw,calc(.75rem - var(--gutter)));bottom:calc(100% - 3px);width:clamp(160px,12.5vw,230px);pointer-events:none}
-.footer-bird img{display:block;width:100%;height:auto;filter:brightness(1.25) contrast(1.05) drop-shadow(0 10px 14px rgb(0 0 0/.45))}
-@media (max-width:799px){.footer-bird{left:-.2rem;width:38vw}}
 /* 12-21 18:00 Roei: new ChatGPT fire/hammer backgrounds (bgf-*) in the home sections, very faint, fixed to the screen like .sec-bg--pin and sliding a little against the scroll (parallax). Greyest plates one step darker. */
 .works,.section.reviews{isolation:isolate}
 #services{view-timeline-name:--svc}
@@ -1337,3 +1334,8 @@ section[aria-labelledby="about-title"]{background:radial-gradient(120% 90% at 12
 section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .bgf--faq:not(#x) img{object-position:50% 100%;opacity:.12}
 @media (max-width:899px){.bgf--faq:not(#x) img{object-position:58% 100%;opacity:.12}}
+
+/* forged flower in the footer's empty left side, standing on the bottom edge */
+.footer-flower{position:absolute;z-index:-1;left:clamp(.5rem,5.5vw,7rem);bottom:0;height:calc(100% - 1.75rem);pointer-events:none}
+.footer-flower img{display:block;height:100%;width:auto;filter:drop-shadow(0 8px 14px rgb(0 0 0/.5))}
+@media (max-width:799px){.footer-flower{left:.4rem;height:56%}}

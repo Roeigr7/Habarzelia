@@ -1119,9 +1119,9 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.94) 0%,rgb(14 12 11/.84) 28%,rgb(14 12 11/.5) 42%,transparent 55%)}
 }
 /* 12-21 08:42 contact: the forge fire itself behind the invitation, warm and alive; the form sits on a dark plate with hot corners so it stays easy to read */
-.section.contact{padding-bottom:17rem;background:
-  linear-gradient(to bottom,#1f2023 0%,#1f2023 calc(100% - 24rem),rgb(31 32 35/0) calc(100% - 12rem)),
-  image-set(url(/img/contact-fire-1200.avif) type("image/avif"),url(/img/contact-fire-1200.webp) type("image/webp")) 50% 100%/auto 30rem no-repeat,#121110}
+.section.contact{padding-bottom:clamp(15rem,24vw,24rem);background:
+  linear-gradient(to bottom,#30343a 0%,#30343a calc(100% - 34vw),rgb(48 52 58/.55) calc(100% - 24vw),rgb(48 52 58/0) calc(100% - 13vw)),
+  image-set(url(/img/contact-forge-1600.avif) type("image/avif"),url(/img/contact-forge-1600.webp) type("image/webp")) 50% 100%/100% auto no-repeat,#30343a}
 .contact .form{padding:clamp(1.3rem,2.6vw,2.2rem);background:
   linear-gradient(to left,#ffb21e,#c8641a 60%,transparent) top right/64px 3px no-repeat,
   linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 64px no-repeat,
@@ -1130,19 +1130,6 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   rgb(24 25 27/.88);box-shadow:0 24px 60px rgb(0 0 0/.45)}
 .contact .field input,.contact .field select,.contact .field textarea{background-color:var(--surf-2)}
 .contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover,.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:var(--surf-3)}
-@media (max-width:899px){.section.contact{padding-bottom:64vw;background:
-  linear-gradient(to bottom,#1f2023 0%,#1f2023 calc(100% - 84vw),rgb(31 32 35/0) calc(100% - 50vw)),
-  image-set(url(/img/contact-fire-700.avif) type("image/avif"),url(/img/contact-fire-700.webp) type("image/webp")) 50% 100%/116% auto no-repeat,#121110}}
-/* 12-21 08:45 gallery: even air around every photo and at the sides, still almost the full screen width */
-.wrap:has(>.masonry){--g:clamp(8px,1.15vw,28px);width:100%;max-width:none;box-sizing:border-box;padding-inline:var(--g)}
-.wrap:has(>.masonry) .tabs{padding-inline:calc(var(--gutter) - var(--g))}
-.masonry{gap:var(--g);grid-auto-rows:calc((100vw - 3*var(--g))/2)}
-@media (min-width:760px){.masonry{grid-auto-rows:calc((100vw - 5*var(--g))/4)}}
-@media (min-width:1100px){.masonry{grid-auto-rows:calc((100vw - 7*var(--g))/6)}}
-/* 12-21 08:45 desktop menu: hover, focus and current page heat a small tapered bar under the word, like the forged dividers */
-@media (min-width:1061px){
-  .nav-list a:not(.btn){position:relative;transition:color .2s}
-  .nav-list a:not(.btn):hover,.nav-list a:not(.btn):focus-visible,.nav-list a:not(.btn)[aria-current="page"]{color:#ffc85a;text-decoration:none;outline:none}
-  .nav-list a:not(.btn)::after{content:"";position:absolute;inset-inline:.55rem;bottom:.05rem;height:4px;background:linear-gradient(to left,#ffe2a2,#ffb21e 30%,#f5821f 65%,#c8641a);clip-path:polygon(0 50%,7% 0,93% 0,100% 50%,93% 100%,7% 100%);transform:scaleX(0);transform-origin:100% 50%;transition:transform .28s var(--ease)}
-  .nav-list a:not(.btn):hover::after,.nav-list a:not(.btn):focus-visible::after,.nav-list a:not(.btn)[aria-current="page"]::after{transform:scaleX(1)}
-}
+@media (max-width:899px){.section.contact{padding-bottom:62vw;background:
+  linear-gradient(to bottom,#30343a 0%,#30343a calc(100% - 78vw),rgb(48 52 58/.5) calc(100% - 60vw),rgb(48 52 58/0) calc(100% - 38vw)),
+  image-set(url(/img/contact-forge-900.avif) type("image/avif"),url(/img/contact-forge-900.webp) type("image/webp")) 50% 100%/100% auto no-repeat,#30343a}}

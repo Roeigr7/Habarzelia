@@ -1,9 +1,10 @@
 # Cloudflare Pages settings (build: npm run build). Secrets are set in the Cloudflare dashboard:
-# SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN, DASHBOARD_PASSWORD.
+# SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN, DASHBOARD_PASSWORD, VAPID_PRIVATE_KEY.
+# The VAPID pair was regenerated for Cloudflare on 2026-12-21; the Vercel pair is no longer used.
 name = "habarzelia"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 
 # Public key only (safe to commit); the matching VAPID_PRIVATE_KEY is a dashboard secret.
 [vars]
-VAPID_PUBLIC_KEY = "BFMFKtHUaT6xKWGeMvDARxCPnnndSru8HJY8_EeC03nsRlXuatt0qYAVG5WIpEMBDSiesFo6xZGWEpXMMIyZHFQ"
+VAPID_PUBLIC_KEY = "BOgLCOIhGBBXBnFtRceew_Teethrfmko34Pwrpu6iDlrnN-_fylZUKm5kNlENoDdiizAFNnDp6tTnOXrlA29NgE"

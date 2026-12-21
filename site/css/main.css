@@ -1128,7 +1128,7 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   linear-gradient(to bottom,#ffb21e,#c8641a 60%,transparent) top right/3px 64px no-repeat,
   linear-gradient(to right,#ffb21e,#c8641a 60%,transparent) bottom left/64px 3px no-repeat,
   linear-gradient(to top,#ffb21e,#c8641a 60%,transparent) bottom left/3px 64px no-repeat,
-  rgb(24 25 27/.88);box-shadow:0 24px 60px rgb(0 0 0/.45)}
+  rgb(24 25 27/.66);box-shadow:0 24px 60px rgb(0 0 0/.45)}
 .contact .field input,.contact .field select,.contact .field textarea{background-color:var(--surf-2)}
 .contact .field input:hover,.contact .field select:hover,.contact .field textarea:hover,.contact .field input:focus,.contact .field select:focus,.contact .field textarea:focus{background-color:var(--surf-3)}
 @media (max-width:899px){.section.contact{padding-bottom:58vw;background:
@@ -1168,10 +1168,10 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
   .wa-float{bottom:1rem}
 }
 /* 12-21 09:52 contact: Roei's fire image, screened onto the plate so it has no edges and belongs to the background; it sits whole below the form */
-.section.contact{padding-bottom:clamp(16rem,27vw,32rem);background:
+.section.contact{padding-bottom:clamp(12rem,20vw,24rem);background:
   image-set(url(/img/contact-fire-2172.avif) type("image/avif"),url(/img/contact-fire-2172.webp) type("image/webp")) 50% 100%/max(80%,1100px) auto no-repeat,
   rgb(46 43 41);background-blend-mode:screen,normal}
-@media (max-width:899px){.section.contact{padding-bottom:78vw;background:
+@media (max-width:899px){.section.contact{padding-bottom:58vw;background:
   image-set(url(/img/contact-fire-1200.avif) type("image/avif"),url(/img/contact-fire-1200.webp) type("image/webp")) 50% 100%/230% auto no-repeat,
   rgb(46 43 41);background-blend-mode:screen,normal}}
 /* bright hero photos (gallery): toned down so the title over them stays readable */

@@ -1331,4 +1331,5 @@ section[aria-labelledby="faq-title"]{view-timeline-name:--faq}
 }}
 /* greyest plates one step darker so the fire blends (tokens only) */
 section[aria-labelledby="about-title"]{background:radial-gradient(120% 90% at 12% 0%,#363a40 0%,transparent 60%),var(--surf-3)}
-.section.reviews{background:var(--mottle),var(--surf-4)}
+/* 18:03 Roei: reviews without background picture and without the smeared blotches: flat plate */
+.section.reviews{background:var(--surf-4)}

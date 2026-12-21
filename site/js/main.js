@@ -366,24 +366,52 @@ document.addEventListener('click', (e) => {
   history.replaceState(null, '', '#' + id);
 }, true);
 
-/* ---------- contact form: posts to the Vercel function; if mail isn't available, hands the message to WhatsApp ---------- */
+/* ---------- contact form: validates in place, posts to the Vercel function, shows a clear sent / failed state ---------- */
 document.querySelectorAll('form[data-contact]').forEach((form) => {
+  form.noValidate = true;
   const status = form.querySelector('.form__status');
   const btn = form.querySelector('button[type="submit"]');
-  const say = (html) => { status.hidden = false; status.innerHTML = html; };
+  const label = btn.textContent;
+  const say = (kind, html) => { status.hidden = false; status.className = 'form__status is-' + kind; status.innerHTML = html; };
+  const rules = {
+    name: (v) => (v.trim().length >= 2 ? '' : 'נא לכתוב שם'),
+    phone: (v) => (/^0\d{8,9}$|^\+?972\d{8,9}$/.test(v.replace(/[\s\-()]/g, '')) ? '' : 'נא לכתוב מספר טלפון תקין, למשל 050-1234567'),
+    email: (v) => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'כתובת האימייל לא תקינה'),
+  };
+  const mark = (input, msg) => {
+    const field = input.closest('.field');
+    let err = field.querySelector('.field__err');
+    if (!msg) { field.classList.remove('is-invalid'); input.removeAttribute('aria-invalid'); if (err) err.remove(); return; }
+    if (!err) { err = document.createElement('p'); err.className = 'field__err'; err.id = input.id + '-err'; field.append(err); }
+    err.textContent = msg; field.classList.add('is-invalid'); input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', err.id);
+  };
+  const check = (input) => { const r = rules[input.name]; const msg = r ? r(input.value) : ''; mark(input, msg); return !msg; };
+  Object.keys(rules).forEach((n) => {
+    const input = form.elements[n]; if (!input) return;
+    input.addEventListener('input', () => { if (input.closest('.field').classList.contains('is-invalid')) check(input); });
+    input.addEventListener('blur', () => { if (input.value) check(input); });
+  });
+  const waLink = (data) => 'https://wa.me/972542420588?text=' + encodeURIComponent(`היי אמנון, אני ${data.name || ''}. ${data.topic || ''}${data.message ? '\n' + data.message : ''}\nטלפון: ${data.phone || ''}`);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (btn.disabled) return;
+    const bad = Object.keys(rules).map((n) => form.elements[n]).filter((i) => i && !check(i));
+    if (bad.length) { say('error', 'יש לתקן את השדות המסומנים באדום.'); bad[0].focus(); return; }
     const data = Object.fromEntries(new FormData(form));
-    btn.disabled = true; const label = btn.textContent; btn.textContent = 'שולח...';
+    btn.disabled = true; btn.textContent = 'שולח...'; status.hidden = true;
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
     let res = null, body = {};
-    try { res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }); body = await res.json().catch(() => ({})); } catch {}
+    try { res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal }); body = await res.json().catch(() => ({})); } catch {}
+    clearTimeout(timer);
     btn.disabled = false; btn.textContent = label;
-    if (res && res.ok && body.ok) { location.href = '/thanks/'; return; }
-    if (res && res.status === 400) { say('נא למלא שם ומספר טלפון תקין.'); return; }
-    const text = `היי אמנון, אני ${data.name || ''}. ${data.topic || ''}${data.message ? '\n' + data.message : ''}\nטלפון: ${data.phone || ''}`;
-    const wa = 'https://wa.me/972542420588?text=' + encodeURIComponent(text);
-    say(`השליחה לא הצליחה כרגע. <a href="${wa}" target="_blank" rel="noopener">שלחו את אותה הודעה בוואטסאפ</a> או התקשרו ל־<a href="tel:+972542420588" dir="ltr">054-242-0588</a>.`);
+    if (res && res.ok && body.ok) {
+      form.reset();
+      say('ok', '<strong>✓ הפנייה נשלחה בהצלחה!</strong> תודה, אחזור אליכם בהקדם.');
+      status.setAttribute('tabindex', '-1'); status.focus({ preventScroll: true }); status.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    if (res && res.status === 400) { say('error', 'נא למלא שם ומספר טלפון תקין.'); return; }
+    say('error', `<strong>✕ השליחה נכשלה.</strong> אפשר <a href="${waLink(data)}" target="_blank" rel="noopener">לשלוח את אותה הודעה בוואטסאפ</a> או להתקשר ל־<a href="tel:+972542420588" dir="ltr">054-242-0588</a>.`);
   });
 });
 

@@ -37,6 +37,7 @@ module.exports = async (req, res) => {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ ...f, token: process.env.SHEET_WEBHOOK_TOKEN || '' }),
       redirect: 'follow',
+      signal: AbortSignal.timeout(20000),
     }).catch(() => null);
     const out = r && r.ok ? await r.json().catch(() => null) : null;
     if (out && out.ok) return reply(200, true);

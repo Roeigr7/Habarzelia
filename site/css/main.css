@@ -822,7 +822,7 @@ body:has(.hero__title) .cta-bar{display:none}
 .footer-bottom a{text-decoration:none;color:var(--dim);transition:color .2s}
 @media (hover:hover){.footer-bottom a:hover{color:var(--chalk)}}
 @media (max-width:799px){.footer-bottom{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.6rem;padding-bottom:4.5rem}.footer-bottom>*{justify-self:center!important}.footer-bottom .legal-links{order:-1}}
-.form__status{margin:0;color:var(--chalk);font-size:var(--s-1)}.form__status a{color:var(--flame)}.form button[disabled]{opacity:.7;cursor:progress}
+.form__status{margin:0;color:var(--chalk);font-size:var(--s-1);padding:.85rem 1rem;border-inline-start:4px solid currentColor;line-height:1.5}.form__status:focus{outline:none}.form__status.is-ok{color:#7fe0a8;background:rgb(60 170 110/.12)}.form__status.is-ok strong{color:#9ff0c0}.form__status.is-error{color:#ff8f86;background:rgb(230 70 60/.12)}.form__status.is-error a{color:#ffd0a0;text-decoration:underline}.field__err{margin:0;color:#ff8f86;font-size:var(--s-1);font-weight:700}.field.is-invalid label{color:#ff8f86}.contact .field.is-invalid input,.contact .field.is-invalid textarea,.field.is-invalid input{border-bottom-color:#ff5a4f;background-color:rgb(230 70 60/.10)}.form__status a{color:var(--flame)}.form button[disabled]{opacity:.7;cursor:progress}
 
 .photo--portrait{max-width:460px;width:100%;justify-self:center}
 /* gallery: edge-to-edge mosaic with a thin gap; big, tall and wide tiles break the rhythm */

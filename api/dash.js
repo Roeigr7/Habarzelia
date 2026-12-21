@@ -3,6 +3,7 @@
 // Vercel env vars: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN (shared with /api/contact),
 //   DASHBOARD_PASSWORD (Amnon's password), DASHBOARD_SECRET (optional, signs the login cookie).
 const crypto = require('crypto');
+const { notify, ready } = require('./_push');
 
 const COOKIE = 'hb_dash';
 const DAYS = 365; // stay signed in on his device for a year
@@ -70,6 +71,12 @@ module.exports = async (req, res) => {
     await new Promise((ok) => setTimeout(ok, 1500)); // slows down guessing
     return send(401, { ok: false, error: 'wrong-password' });
   }
+  // The sheet's sync job reports leads that arrived in the old Facebook sheet (shared token, no cookie).
+  if (action === 'notify' && req.method === 'POST') {
+    if (!process.env.SHEET_WEBHOOK_TOKEN || !same(clip(b.token, 200), process.env.SHEET_WEBHOOK_TOKEN)) return send(403, { ok: false });
+    const leads = (Array.isArray(b.leads) ? b.leads : []).slice(0, 50).map((l) => ({ name: clip(l && l.name, 120), topic: clip(l && l.topic, 80) }));
+    return send(200, { ok: true, sent: await notify(leads) });
+  }
   if (action === 'logout') { setCookie(res, false); return send(200, { ok: true }); }
   if (!signedIn(req)) return send(401, { ok: false, error: 'login' });
 
@@ -90,5 +97,13 @@ module.exports = async (req, res) => {
     const out = await sheet(p);
     return send(out.ok ? 200 : 502, out);
   }
+  if (action === 'vapid') return send(200, { ok: ready(), key: process.env.VAPID_PUBLIC_KEY || '' });
+  if (action === 'pushsub' && req.method === 'POST') {
+    const sub = b.sub || {};
+    if (!/^https:\/\//.test(String(sub.endpoint || '')) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return send(400, { ok: false, error: 'bad-sub' });
+    const out = await sheet({ action: 'pushsub', sub: { endpoint: clip(sub.endpoint, 1000), keys: { p256dh: clip(sub.keys.p256dh, 200), auth: clip(sub.keys.auth, 100) } } });
+    return send(out.ok ? 200 : 502, out);
+  }
+  if (action === 'pushtest' && req.method === 'POST') return send(200, { ok: true, sent: await notify([{ name: 'בדיקה', topic: 'ככה תיראה התראה על פנייה חדשה' }]) });
   return send(400, { ok: false, error: 'bad-action' });
 };

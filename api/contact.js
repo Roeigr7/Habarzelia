@@ -2,6 +2,7 @@
 // Primary: a Google Apps Script web app bound to the leads sheet (appends a row and emails the team).
 //   Vercel env vars: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN.
 // Fallback: email via Resend: RESEND_API_KEY, CONTACT_TO (comma-separated), CONTACT_FROM (optional).
+const { notify } = require('./_push');
 const WA = 'https://wa.me/972542420588';
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clip = (s, n) => String(s || '').trim().slice(0, n);
@@ -40,7 +41,7 @@ module.exports = async (req, res) => {
       signal: AbortSignal.timeout(20000),
     }).catch(() => null);
     const out = r && r.ok ? await r.json().catch(() => null) : null;
-    if (out && out.ok) return reply(200, true);
+    if (out && out.ok) { await notify([{ name: f.name, topic: f.topic }], out.subs); return reply(200, true); }
     if (!process.env.RESEND_API_KEY) return reply(502, false, { error: 'send-failed', wa: WA });
   }
 

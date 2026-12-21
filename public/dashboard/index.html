@@ -194,6 +194,14 @@ textarea{min-height:130px;resize:vertical}
 .login input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:10px;padding:0 16px;font-size:1.2rem;text-align:center;margin-bottom:14px}
 .login .btn{width:100%;min-height:52px;font-size:1.2rem}
 
+.notif{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:18px 0 16px;border-inline-start:5px solid var(--brass)}
+.notif__ic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff3cd;color:#7a5200;display:grid;place-items:center}
+.notif__ic svg{width:24px;height:24px}
+.notif__tx{flex:1;min-width:0}.notif__tx b{font-size:1.08rem}.notif__tx p{margin:2px 0 0;color:var(--muted,#5b5f66)}
+.notif__act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notif__x{background:none;border:0;color:var(--muted,#5b5f66);font:inherit;font-weight:600;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tbtn.is-on{border-color:var(--brass);color:#ffd36b}
+@media (max-width:600px){.notif{flex-wrap:wrap;padding:14px 16px}.notif__act{width:100%}}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--plate);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50;box-shadow:0 10px 30px rgb(0 0 0/.3)}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .demo{background:#fff1c2;color:#6e4a00;text-align:center;padding:10px;font-weight:600}
@@ -244,6 +252,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     <div class="wrap">
       <a class="brand" href="/dashboard/"><img src="/logo.svg" alt="" width="61" height="46"><div><b>הפניות שלי</b><span>הברזליה · כל הפניות מהאתר</span></div></a>
       <span class="top__meta" id="updated" aria-live="polite"></span>
+      <button class="tbtn" id="bell" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="t">התראות</span></button>
       <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="t">רענון</span></button>
       <a class="tbtn" id="sheetLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span class="t">גוגל שיטס</span></a>
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
@@ -259,6 +268,12 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     <div class="head">
       <div class="hello"><h1 id="hi">שלום אמנון</h1><p id="summary"></p></div>
       <button class="btn btn--sm" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>פנייה חדשה</button>
+    </div>
+
+    <div class="card notif" id="notif" hidden>
+      <div class="notif__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div>
+      <div class="notif__tx"><b>לקבל התראה לטלפון על כל פנייה חדשה?</b><p id="notifTx">ההתראה קופצת מיד כשמישהו משאיר פרטים, גם כשהדשבורד סגור.</p></div>
+      <div class="notif__act"><button class="btn btn--sm" id="notifOn" type="button">הפעלת התראות</button><a class="btn btn--sm" id="notifInstall" href="/dashboard/install/" hidden>איך מתקינים</a><button class="notif__x" id="notifX" type="button">לא עכשיו</button></div>
     </div>
 
     <div class="card filters">
@@ -618,6 +633,59 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     }, 250));
   }
   if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('/dashboard/sw.js', { scope: '/dashboard/' }).catch(() => {});
+
+  // ---------- phone notifications for new leads (web push) ----------
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const b64u = (k) => { const p = '='.repeat((4 - k.length % 4) % 4); const r = atob((k + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+  async function pushState() {
+    if (DEMO) return 'off';
+    if (!canPush) return iOS && !standalone ? 'install' : 'none';
+    if (Notification.permission === 'denied') return 'denied';
+    const reg = await navigator.serviceWorker.ready;
+    return (await reg.pushManager.getSubscription()) && Notification.permission === 'granted' ? 'on' : 'off';
+  }
+  async function drawPush() {
+    const st = await pushState().catch(() => 'none');
+    const bell = $('bell'), box = $('notif');
+    bell.hidden = st === 'none';
+    bell.classList.toggle('is-on', st === 'on');
+    bell.querySelector('.t').textContent = st === 'on' ? 'התראות פועלות' : 'התראות';
+    bell.title = st === 'on' ? 'לחיצה שולחת התראת בדיקה' : 'הפעלת התראות על פניות חדשות';
+    const later = Number(localStorage.getItem('hb-notif-later') || 0) > Date.now();
+    box.hidden = st === 'on' || st === 'none' || later;
+    $('notifOn').hidden = st !== 'off';
+    $('notifInstall').hidden = st !== 'install';
+    $('notifTx').textContent = st === 'install' ? 'באייפון ההתראות עובדות רק כשהדשבורד מותקן במסך הבית. אחרי ההתקנה, פותחים אותו משם ולוחצים כאן על "הפעלת התראות".'
+      : st === 'denied' ? 'ההתראות חסומות בהגדרות של הטלפון. כדי לפתוח אותן: הגדרות ← התראות ← הפניות שלי, ולהפעיל.'
+      : 'ההתראה קופצת מיד כשמישהו משאיר פרטים, גם כשהדשבורד סגור.';
+    return st;
+  }
+  async function enablePush() {
+    if (DEMO) { toast('במצב תצוגה לא נשלחות התראות'); return; }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { await drawPush(); return; }
+      const { key } = await api('vapid');
+      if (!key) throw new Error('no-key');
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+      await api('pushsub', { sub: sub.toJSON() });
+      await drawPush();
+      toast('ההתראות הופעלו. שולח התראת בדיקה…');
+      api('pushtest', {}).catch(() => {});
+    } catch (e) { if (e.message !== 'login') toast('לא הצלחנו להפעיל התראות. נסו שוב.'); }
+  }
+  $('notifOn').addEventListener('click', enablePush);
+  $('notifX').addEventListener('click', () => { localStorage.setItem('hb-notif-later', String(Date.now() + 7 * 864e5)); $('notif').hidden = true; });
+  $('bell').addEventListener('click', async () => {
+    const st = await pushState();
+    if (st === 'on') { try { const j = await api('pushtest', {}); toast(j.sent ? 'נשלחה התראת בדיקה לטלפון' : 'לא נמצא מכשיר לשליחה'); } catch (e) {} return; }
+    if (st === 'off') return enablePush();
+    localStorage.removeItem('hb-notif-later'); await drawPush(); $('notif').scrollIntoView({ block: 'center' });
+  });
+  if (DEMO) { $('bell').hidden = false; $('notif').hidden = false; } else drawPush();
   if (DEMO) $('demoBar').hidden = false;
   load();
 })();

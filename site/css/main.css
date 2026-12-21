@@ -1174,3 +1174,5 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @media (max-width:899px){.section.contact{padding-bottom:78vw;background:
   image-set(url(/img/contact-fire-1200.avif) type("image/avif"),url(/img/contact-fire-1200.webp) type("image/webp")) 50% 100%/230% auto no-repeat,
   rgb(46 43 41);background-blend-mode:screen,normal}}
+/* bright hero photos (gallery): toned down so the title over them stays readable */
+.page-hero--bright .hero__media img{filter:brightness(.74) contrast(1.06) saturate(.95)}

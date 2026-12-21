@@ -1339,3 +1339,8 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .footer-flower{position:absolute;z-index:-1;left:clamp(.5rem,5.5vw,7rem);bottom:0;height:calc(100% - 1.75rem);pointer-events:none}
 .footer-flower img{display:block;height:100%;width:auto;filter:drop-shadow(0 8px 14px rgb(0 0 0/.5))}
 @media (max-width:799px){.footer-flower{left:.4rem;height:56%}}
+/* 18:05 Roei: the still frame under the step-05 film showed through the half-transparent video; once the video plays, hide the still and show the video fully, with a lighter shade */
+.stage--film .reel__video.is-playing,.stage--film .reel__video.is-playing:not(#x){opacity:1}
+.stage--film .stage__media:has(.reel__video.is-playing) picture{visibility:hidden}
+.stages .stage--film::after{background:linear-gradient(to top,rgb(13 12 11/.82) 0%,rgb(13 12 11/.4) 38%,rgb(13 12 11/.1) 70%)}
+@media (min-width:900px){.stages .stage--film::after,.stages .stage--film:not(#x)::after{background:linear-gradient(to left,rgb(13 12 11/.82) 0%,rgb(13 12 11/.45) 36%,rgb(13 12 11/.08) 70%)}}

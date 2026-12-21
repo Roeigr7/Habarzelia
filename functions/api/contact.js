@@ -1,8 +1,9 @@
 // Contact form -> lead sheet + email (Cloudflare Pages Function; Vercel twin: api/contact.js).
 // Env: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN. Fallback via Resend: RESEND_API_KEY, CONTACT_TO, CONTACT_FROM.
 import { WA, clip, esc, readBody, json, sheet } from '../_shared/lib.js';
+import { notify } from '../_shared/push.js';
 
-export async function onRequest({ request, env }) {
+export async function onRequest({ request, env, waitUntil }) {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
   const reply = (code, ok, extra = {}) => wantsJson
     ? json(code, { ok, ...extra })
@@ -17,7 +18,7 @@ export async function onRequest({ request, env }) {
 
   if (env.SHEET_WEBHOOK_URL) {
     const out = await sheet(env, f, 20000);
-    if (out.ok) return reply(200, true);
+    if (out.ok) { waitUntil(notify(env, [{ name: f.name, topic: f.topic }], out.subs)); return reply(200, true); }
     if (!env.RESEND_API_KEY) return reply(502, false, { error: 'send-failed', wa: WA });
   }
 

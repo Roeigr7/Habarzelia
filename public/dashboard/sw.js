@@ -1,5 +1,5 @@
 // Leads dashboard app shell. Data always comes live from /api/dash/ (never cached).
-const CACHE = 'hb-dash-v2';
+const CACHE = 'hb-dash-v3';
 const SHELL = ['/dashboard/', '/dashboard/icon-192.png', '/logo.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -17,7 +17,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(d.title || 'פנייה חדשה', {
     body: d.body || 'נכנסה פנייה חדשה לדשבורד',
     icon: '/dashboard/icon-192.png',
-    badge: '/dashboard/icon-192.png',
+    badge: '/dashboard/badge-96.png',
     dir: 'rtl', lang: 'he',
     tag: d.tag || 'lead', renotify: true,
     data: { url: d.url || '/dashboard/' },

@@ -1161,3 +1161,9 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 
 /* credit on its own row under the legal links */
 .footer-bottom,.footer-bottom:not(#x){display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;row-gap:.55rem}
+/* phones: the floating WhatsApp button sits level with the middle of the two footer rows, no spare space under them */
+@media (max-width:899px){
+  .site-footer{padding-bottom:.78rem}
+  .footer-bottom,.footer-bottom:not(#x){padding-bottom:0}
+  .wa-float{bottom:1rem}
+}

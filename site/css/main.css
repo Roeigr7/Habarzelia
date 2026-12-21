@@ -1388,3 +1388,7 @@ section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg
 .reel__media:has(.reel__video.is-playing) picture{visibility:hidden}
 .reel blockquote{color:var(--chalk,#ece7db)}
 .reel blockquote cite{margin-top:1rem}
+
+/* 19:24 Roei (first sheet): About = 7 ember glow from below, reviews = 4 dark bronze */
+section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60% at 50% 100%,#3b2519 0%,rgb(59 37 25/0) 78%),#1a1a1c}
+.section.reviews:not(#x){background:radial-gradient(90% 85% at 92% 0%,#382d23 0%,rgb(56 45 35/0) 62%),#231e18}

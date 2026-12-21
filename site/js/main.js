@@ -308,8 +308,62 @@ if (tabs) {
     tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const f = b.dataset.filter;
     document.querySelectorAll('[data-cat]').forEach((fig) => { fig.hidden = f !== 'all' && fig.dataset.cat !== f; });
+    galleryLayout();
   });
 }
+
+/* ---------- gallery on phones: a varied two-column mosaic. Short and square tiles stagger left and right,
+   every fifth tile runs across both columns; wide slots take landscape photos and tall slots portrait ones,
+   so little is cropped. Each photo's crop point (--fp) keeps heads and the hot iron in frame ---------- */
+function galleryLayout() {
+  const box = document.querySelector('.masonry');
+  if (!box) return;
+  const figs = [...box.querySelectorAll('figure')];
+  const SIZES = ['g-l', 'g-sq', 'g-t', 'g-w', 'g-b'];
+  figs.forEach((f) => { f.classList.remove(...SIZES); f.style.order = ''; f.style.gridColumn = ''; f.style.gridRow = ''; });
+  if (!matchMedia('(max-width: 759px)').matches) return;
+  const shape = (f) => { const i = f.querySelector('img'); const w = +i.getAttribute('width'), h = +i.getAttribute('height'); return w > h * 1.08 ? 'land' : h > w * 1.08 ? 'port' : 'sq'; };
+  const queue = figs.filter((f) => !f.hidden);
+  // phones: two columns placed by hand, right column short / left tall, alternating, now and then one photo across both
+  const SPAN = { 'g-l': 3, 'g-sq': 4, 'g-t': 5, 'g-w': 4, 'g-b': 6 };
+  const PATTERN = ['g-l', 'g-sq', 'g-sq', 'g-l', 'g-w', 'g-t', 'g-l', 'g-t', 'g-l', 'g-b'];
+  const fits = { 'g-w': ['land'], 'g-b': ['land', 'sq'], 'g-t': ['port', 'sq'] };
+  const h = [1, 1]; // next free row in column 1 (right) and 2 (left)
+  const last = [null, null];
+  const put = (f, cls, col, row, span) => { f.classList.add(cls); f.dataset.span = span; f.style.gridColumn = col; f.style.gridRow = row + ' / span ' + span; };
+  const even = () => { // stretch the last photo of the shorter column so a wide photo never leaves a hole
+    const lo = h[0] < h[1] ? 0 : 1, d = Math.abs(h[0] - h[1]);
+    if (!d) return;
+    if (!last[lo]) { // nothing to stretch on that side: the lone photo on the other side goes across both columns
+      const f = last[1 - lo]; if (!f) return;
+      f.style.gridColumn = '1 / span 2'; h[1 - lo] = h[lo] = Math.max(h[0], h[1]); return;
+    }
+    const f = last[lo], span = +f.dataset.span + d;
+    f.style.gridRow = (h[lo] - +f.dataset.span) + ' / span ' + span; f.dataset.span = span; h[lo] += d;
+  };
+  let k = 0, n = 0;
+  while (queue.length) {
+    const slot = PATTERN[k % PATTERN.length];
+    const want = fits[slot];
+    let at = want ? queue.slice(0, 6).findIndex((f) => want.includes(shape(f))) : 0;
+    let cls = slot;
+    if (at < 0) { at = 0; cls = slot === 'g-t' ? 'g-sq' : null; }
+    k++;
+    if (!cls) continue;
+    const [f] = queue.splice(at, 1);
+    f.style.order = String(n++);
+    if (cls === 'g-w' || cls === 'g-b') {
+      even();
+      put(f, cls, '1 / span 2', h[0], SPAN[cls]); h[0] = h[1] = h[0] + SPAN[cls]; last[0] = last[1] = null;
+    } else {
+      const c = h[0] <= h[1] ? 0 : 1;
+      put(f, cls, String(c + 1), h[c], SPAN[cls]); h[c] += SPAN[cls]; last[c] = f;
+    }
+  }
+  even();
+}
+galleryLayout();
+{ let mq = matchMedia('(max-width: 759px)'); mq.addEventListener?.('change', galleryLayout); }
 
 if (document.readyState === 'complete') startReelVideo();
 else addEventListener('load', startReelVideo, { once: true });
@@ -366,7 +420,13 @@ function jumpTop(el) {
   const room = innerHeight - 76;
   if (el.id === 'contact' && r.height < room) return Math.max(0, Math.min(y - 76 - (room - r.height) / 2, document.documentElement.scrollHeight - innerHeight));
   // taller than the screen (phones): its seam bar stays whole just under the header
-  return Math.max(0, y - 76 - (el.id === 'contact' ? 38 : 0));
+  // phones: the sword tip of the seam bar sits 1px under the header
+  if (el.id === 'contact') {
+    const seam = el.querySelector('.is-seam');
+    const hb = (document.querySelector('.site-header') || {}).getBoundingClientRect?.().bottom ?? 77;
+    if (seam) return Math.max(0, seam.getBoundingClientRect().top + scrollY + seam.getBoundingClientRect().height * 0.275 - hb - 1);
+  }
+  return Math.max(0, y - 76);
 }
 if (location.hash === '#contact') addEventListener('load', () => setTimeout(() => {
   const el = document.getElementById('contact');

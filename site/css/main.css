@@ -1424,3 +1424,14 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .intro-play .scroll-cue{visibility:hidden}
 /* 22:45 Roei: on phones the contact fire sits below the form card, whole, not under it */
 @media (max-width:899px){.section.contact,.section.contact:not(#x){padding-bottom:calc(var(--space-l,2.5rem) + 64vw)}}
+
+/* 22:55 Roei: gallery on phones = varied mosaic (main.js galleryLayout): rows are a quarter column high;
+   l = 4:3, sq = 1:1, t = 4:5, w = full width 2:1, b = full width 4:3. --fp = each photo's crop point */
+.masonry img{object-position:var(--fp,50% 40%)}
+@media (max-width:759px){
+  .masonry{grid-auto-rows:calc((100vw - 3*var(--g,6px))/8 - var(--g,6px)*.75);grid-auto-flow:row dense}
+  .masonry figure:nth-child(n){grid-column:auto;grid-row:auto}
+  .masonry figure.g-l{grid-row:span 3}.masonry figure.g-sq{grid-row:span 4}.masonry figure.g-t{grid-row:span 5}
+  .masonry figure.g-w{grid-column:span 2;grid-row:span 4}.masonry figure.g-b{grid-column:span 2;grid-row:span 6}
+}
+.reel blockquote cite{margin-top:1.6rem}

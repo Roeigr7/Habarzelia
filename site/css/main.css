@@ -1363,3 +1363,14 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .sent-pop.is-on .sent-pop__sp:nth-of-type(6){--dx:-6px;--dy:-26px}
 .sent-pop.is-on .sent-pop__sp:nth-of-type(7){--dx:40px;--dy:8px;width:2px;height:2px}
 @media (prefers-reduced-motion:reduce){.sent-pop.is-on .sent-pop__sp{animation:none}}
+/* 18:54 Roei: every control in the site's own language. Intro skip = brass forged button, sound = steel ghost button; every X / arrow = a small forged steel plate (same cut edge as the buttons) with a hot X on hover */
+.intro .intro__skip.btn,.intro .intro__sound.btn{min-height:48px;padding:.65em 1.7em;border:0;font:700 var(--s0)/1.2 var(--body);clip-path:var(--cut)}
+.intro .intro__skip.btn{background:var(--brass);color:#16120a}
+.intro .intro__skip.btn:hover,.intro .intro__skip.btn:focus-visible{color:#16120a}
+.intro .intro__sound.btn{background:rgb(52 56 60/.88);color:var(--chalk)}
+.intro .intro__sound.btn[aria-pressed="true"]{color:var(--flame)}
+:root{--cut-sq:polygon(4% 6%,38% 0,70% 5%,96% 0,100% 36%,95% 70%,100% 96%,62% 100%,30% 95%,3% 100%,0 64%,5% 32%)}
+.lightbox__close:not(#x),.vdialog__close:not(#x),.intro .intro__close:not(#x),.lightbox__nav:not(#x),.sent-pop__x:not(#x){border:0;box-shadow:none;background:rgb(52 56 60/.92);color:var(--chalk);clip-path:var(--cut-sq);backdrop-filter:blur(6px)}
+.lightbox__close:not(#x):hover,.vdialog__close:not(#x):hover,.intro .intro__close:not(#x):hover,.lightbox__nav:not(#x):hover,.sent-pop__x:not(#x):hover,
+.lightbox__close:not(#x):focus-visible,.vdialog__close:not(#x):focus-visible,.intro .intro__close:not(#x):focus-visible,.lightbox__nav:not(#x):focus-visible,.sent-pop__x:not(#x):focus-visible{background:rgb(64 68 73/.96);color:var(--flame);outline:none}
+.sent-pop__x:not(#x){width:40px;height:40px;top:.6rem;inset-inline-end:.6rem}

@@ -1,7 +1,8 @@
 // Amnon's leads dashboard (/dashboard/) <-> the leads Google Sheet (Cloudflare Pages Function; Vercel twin: api/dash.js).
-// Env: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN, DASHBOARD_PASSWORD, DASHBOARD_SECRET (optional).
+// Env: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN, DASHBOARD_PASSWORD, DASHBOARD_SECRET (optional), VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY.
 // Same key derivation and HMAC as the Vercel version, so a login cookie keeps working after the move.
 import { clip, readBody, json, sheet } from '../_shared/lib.js';
+import { notify, ready } from '../_shared/push.js';
 
 const COOKIE = 'hb_dash';
 const DAYS = 365; // stay signed in on his device for a year
@@ -58,6 +59,12 @@ export async function onRequest({ request, env }) {
     await new Promise((ok) => setTimeout(ok, 1500)); // slows down guessing
     return send(401, { ok: false, error: 'wrong-password' });
   }
+  // The sheet's sync job reports leads that arrived in the old Facebook sheet (shared token, no cookie).
+  if (action === 'notify' && request.method === 'POST') {
+    if (!env.SHEET_WEBHOOK_TOKEN || !(await same(clip(b.token, 200), env.SHEET_WEBHOOK_TOKEN))) return send(403, { ok: false });
+    const leads = (Array.isArray(b.leads) ? b.leads : []).slice(0, 50).map((l) => ({ name: clip(l && l.name, 120), topic: clip(l && l.topic, 80) }));
+    return send(200, { ok: true, sent: await notify(env, leads) });
+  }
   if (action === 'logout') return send(200, { ok: true }, { 'Set-Cookie': await cookie(env, false) });
   if (!(await signedIn(request, env))) return send(401, { ok: false, error: 'login' });
 
@@ -78,5 +85,13 @@ export async function onRequest({ request, env }) {
     const out = await sheet(env, p);
     return send(out.ok ? 200 : 502, out);
   }
+  if (action === 'vapid') return send(200, { ok: ready(env), key: env.VAPID_PUBLIC_KEY || '' });
+  if (action === 'pushsub' && request.method === 'POST') {
+    const sub = b.sub || {};
+    if (!/^https:\/\//.test(String(sub.endpoint || '')) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return send(400, { ok: false, error: 'bad-sub' });
+    const out = await sheet(env, { action: 'pushsub', sub: { endpoint: clip(sub.endpoint, 1000), keys: { p256dh: clip(sub.keys.p256dh, 200), auth: clip(sub.keys.auth, 100) } } });
+    return send(out.ok ? 200 : 502, out);
+  }
+  if (action === 'pushtest' && request.method === 'POST') return send(200, { ok: true, sent: await notify(env, [{ name: 'בדיקה', topic: 'ככה תיראה התראה על פנייה חדשה' }]) });
   return send(400, { ok: false, error: 'bad-action' });
 }

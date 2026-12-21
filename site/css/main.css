@@ -604,8 +604,8 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .is-pulse{animation:press-pulse .3s cubic-bezier(.25,.8,.35,1)}
 @media (prefers-reduced-motion:reduce){.is-pulse{animation:none!important}}
 /* ---------- inner-page hero: black bar, a wide photo, then the title on the dark plate ---------- */
-body:has(.page-hero) .site-header::before{opacity:1;background:#0b0b0c;-webkit-backdrop-filter:none;backdrop-filter:none}
-body:has(.page-hero) .site-header{border-bottom-color:#26282b}
+/* inner pages: header behaves exactly like the home page (transparent over the hero, steel glass once scrolled) */
+body:has(.page-hero) .site-header{border-bottom-color:transparent}
 .page-hero{display:flex;flex-direction:column;min-height:100svh;padding:4.75rem 0 0;background:#141516;overflow:hidden}
 .page-hero::before{display:none}
 .page-hero .hero__media{position:relative;inset:auto;z-index:0;opacity:1;flex:1 1 auto;min-height:38svh;overflow:hidden}
@@ -1523,3 +1523,9 @@ section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){ba
 #services .board .board__row h3{font-size:clamp(2.15rem,2.6vw,2.5rem)!important}
 a img,button img{transition:filter .35s ease,scale .35s ease}
 a:active img,button:active img{translate:none;filter:brightness(1.12);scale:1.03}
+@media (max-width:1060px){.nav-list,.nav-list:not(#x){background:radial-gradient(135% 90% at 0% 106%,rgb(255 96 31/.24),rgb(255 90 31/.1) 42%,rgb(255 90 31/.03) 62%,transparent 78%),#0e0f10}}
+/* the inner hero photo runs up behind the header like the home hero, with a soft dark veil at the top so the header reads */
+.page-hero:has(.hero__media),.page-hero:has(.hero__media):not(#x){padding-top:0}
+.page-hero .hero__media{min-height:calc(38svh + 4.75rem)}
+@media (max-width:899px){.page-hero .hero__media{min-height:calc(52svh + 4.75rem)}}
+.page-hero .hero__media::before{content:"";position:absolute;inset:0 0 auto;height:9rem;z-index:1;background:linear-gradient(rgb(10 10 11/.62),rgb(10 10 11/.25) 55%,transparent);pointer-events:none}

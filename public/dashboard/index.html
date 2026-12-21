@@ -120,7 +120,8 @@ td.go svg{width:18px;height:18px;display:block}
 .st-נקבע{background:var(--s-set-bg);color:var(--s-set)}
 .st-לא{background:var(--s-no-bg);color:var(--s-no)}
 .empty{padding:48px 20px;text-align:center;color:var(--ink-2);font-size:1.1rem}
-.more{display:flex;justify-content:center;padding:16px}
+.more{display:flex;justify-content:center;padding:20px 16px;color:var(--ink-2)}
+.more #more{display:none}.no-io .more #more{display:inline-flex}.no-io .more__tx{display:none}
 
 /* stats */
 .sec{margin:0}.sec .tiles{margin-top:20px}
@@ -133,11 +134,16 @@ td.go svg{width:18px;height:18px;display:block}
 @media (max-width:520px){.view{flex:1;justify-content:center;padding:0 10px}}
 .sec h2{margin:0 0 16px;font-size:1.4rem}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.waitlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.waitlist button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:start;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;font:inherit;color:inherit;cursor:pointer}
+.waitlist button:hover{background:#ece9e3}
+.waitlist b{font-weight:600}.waitlist small{color:#a3261b;font-weight:600;white-space:nowrap}
 .tile{padding:20px 22px}
 .tile h3{font-weight:600;margin:0;font-size:.95rem;color:var(--ink-2);font-weight:600}
 .tile b{display:block;font-size:2.2rem;line-height:1.1;margin:.35rem 0 .2rem}
 .tile p{margin:0;color:var(--ink-3);font-size:.95rem}
 .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+.grid2--even{grid-template-columns:1fr 1fr}
 .panel{padding:20px 22px}
 .panel h3{margin:0 0 4px;font-size:1.05rem;font-weight:600}
 .panel .sub{margin:0 0 14px;color:var(--ink-3);font-size:.92rem}
@@ -310,7 +316,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       </table>
     </div>
     <div class="cards" id="cards"></div>
-    <div class="more" id="moreBox" hidden><button class="btn btn--ghost" id="more" type="button">להציג עוד פניות</button></div>
+    <div class="more" id="moreBox" hidden><span class="more__tx">טוען עוד פניות <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span><button class="btn btn--ghost" id="more" type="button">להציג עוד פניות</button></div>
     </div>
 
     <section class="sec" id="stats" aria-labelledby="statsH" hidden>
@@ -320,14 +326,26 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
         <div class="card tile"><h3>מחכות לך</h3><b id="tNew">0</b><p>פניות במצב "חדש"</p></div>
         <div class="card tile"><h3>נקבעו</h3><b id="tSet">0</b><p id="tSetSub"></p></div>
         <div class="card tile"><h3>סה"כ פניות</h3><b id="tAll">0</b><p id="tAllSub"></p></div>
+        <div class="card tile"><h3>השבוע</h3><b id="tWeek">0</b><p id="tWeekSub"></p></div>
+        <div class="card tile"><h3>ממתינות מעל 3 ימים</h3><b id="tLate">0</b><p>פניות חדשות שעוד לא טופלו</p></div>
+        <div class="card tile"><h3>פניות מהאתר</h3><b id="tSrc">0</b><p id="tSrcSub"></p></div>
+        <div class="card tile"><h3>היום הכי עמוס</h3><b id="tBusy">-</b><p id="tBusySub"></p></div>
       </div>
       <div class="grid2">
         <div class="card panel"><h3>פניות בכל חודש</h3><p class="sub">12 החודשים האחרונים</p><div class="months" id="months"></div><div class="mlabels" id="mlabels" aria-hidden="true"></div></div>
         <div class="card panel"><h3>על מה פונים</h3><p class="sub">לפי הנושא שבחרו בטופס</p><ul class="hbars" id="topics"></ul></div>
       </div>
-      <div class="grid2" style="grid-template-columns:1fr 1fr">
+      <div class="grid2 grid2--even">
         <div class="card panel"><h3>מצב הפניות</h3><p class="sub">כמה פניות בכל מצב</p><ul class="hbars" id="statuses"></ul></div>
         <div class="card panel"><h3>מאיפה באו</h3><p class="sub">מאיזה עמוד באתר שלחו את הטופס</p><ul class="hbars" id="pages"></ul></div>
+      </div>
+      <div class="grid2 grid2--even">
+        <div class="card panel"><h3>באיזה יום פונים</h3><p class="sub">ימי השבוע, לפי פניות עם תאריך</p><ul class="hbars" id="wdays"></ul></div>
+        <div class="card panel"><h3>באיזו שעה פונים</h3><p class="sub">חלקי היום, לפי פניות עם תאריך</p><ul class="hbars" id="hours"></ul></div>
+      </div>
+      <div class="grid2 grid2--even">
+        <div class="card panel"><h3>מה הכי נסגר</h3><p class="sub">אחוז הפניות שנקבעו, לפי נושא</p><ul class="hbars" id="conv"></ul></div>
+        <div class="card panel"><h3>מחכות הכי הרבה זמן</h3><p class="sub">פניות במצב "חדש" שעוד לא חזרת אליהן</p><ul class="waitlist" id="waiting"></ul></div>
       </div>
     </section>
     <p class="foot">הכל מסונכרן עם גוגל שיטס: מה שמשנים כאן נשמר שם, ומה שמשנים שם מופיע כאן.</p>
@@ -547,6 +565,29 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     bars($('topics'), tally((l) => l.topic || 'לא צוין').slice(0, 7), leads.length);
     bars($('statuses'), STATUS.map((s) => [s, counts[s], cls(s)]), leads.length);
     bars($('pages'), tally((l) => pageName(l.page)).slice(0, 6), leads.length);
+    // ---- more numbers ----
+    const DAY = 864e5, dated = leads.filter((l) => l.d);
+    const sow = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()); // Sunday
+    const wk = dated.filter((l) => l.d >= sow).length, pwk = dated.filter((l) => l.d >= new Date(sow - 7 * DAY) && l.d < sow).length;
+    $('tWeek').textContent = wk; $('tWeekSub').textContent = 'בשבוע שעבר: ' + pwk;
+    const late = leads.filter((l) => l.status === 'חדש' && l.d && now - l.d > 3 * DAY);
+    $('tLate').textContent = late.length;
+    const fb = leads.filter((l) => /פייסבוק/.test(l.page)).length, site = leads.filter((l) => String(l.page).startsWith('/')).length;
+    $('tSrc').textContent = site; $('tSrcSub').textContent = 'מפייסבוק: ' + fb + ' · הוזנו ידנית: ' + (leads.length - site - fb);
+    const WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+    const wd = WD.map((n, i) => ['יום ' + n, dated.filter((l) => l.d.getDay() === i).length]);
+    bars($('wdays'), wd, dated.length);
+    const top = wd.reduce((a, b) => (b[1] > a[1] ? b : a), ['-', 0]);
+    $('tBusy').textContent = top[1] ? top[0].replace('יום ', '') : '-'; $('tBusySub').textContent = top[1] ? top[1] + ' פניות ביום הזה' : 'אין עדיין מספיק נתונים';
+    const PARTS = [['בוקר (6-12)', 6, 12], ['צהריים (12-16)', 12, 16], ['אחר הצהריים (16-20)', 16, 20], ['ערב (20-24)', 20, 24], ['לילה (0-6)', 0, 6]];
+    const timed = dated.filter((l) => /\d:\d/.test(l.rawDate) || l.d.getHours() || l.d.getMinutes());
+    bars($('hours'), PARTS.map(([n, a, b]) => [n, timed.filter((l) => l.d.getHours() >= a && l.d.getHours() < b).length]), timed.length);
+    const byTopic = new Map();
+    leads.forEach((l) => { const k = l.topic || 'לא צוין', v = byTopic.get(k) || [0, 0]; v[0]++; if (l.status === 'נקבע') v[1]++; byTopic.set(k, v); });
+    const conv = [...byTopic].filter(([, v]) => v[0] >= 3).map(([k, v]) => [k, v[1], v[0]]).sort((a, b) => b[1] / b[2] - a[1] / a[2]).slice(0, 6);
+    $('conv').innerHTML = conv.map(([k, n, t]) => `<li><span class="lab">${esc(k)}</span><span class="val">${Math.round(n / t * 100)}% <small style="font-weight:400;color:var(--ink-3)">(${n} מתוך ${t})</small></span><span class="track"><i class="st-נקבע" style="width:${n / t * 100}%"></i></span></li>`).join('') || '<li class="lab" style="color:var(--ink-3)">אין עדיין נתונים</li>';
+    const oldest = leads.filter((l) => l.status === 'חדש' && l.d).sort((a, b) => a.d - b.d).slice(0, 5);
+    $('waiting').innerHTML = oldest.map((l) => { const d = Math.floor((now - l.d) / DAY); return `<li><button type="button" data-row="${l.row}"><span><b>${esc(l.name || 'ללא שם')}</b><br><span style="color:var(--ink-3)">${esc(l.topic || '')}</span></span><small>${d < 1 ? 'היום' : d === 1 ? 'יום אחד' : d + ' ימים'}</small></button></li>`; }).join('') || '<li style="color:var(--ink-3)">אין פניות שמחכות. כל הכבוד!</li>';
   }
 
   // ---------- lead card ----------
@@ -653,7 +694,16 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   ['from', 'to'].forEach((id) => $(id).addEventListener('change', () => { shown = 20; render(); }));
   $('heads').addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = k === 'date' ? -1 : 1; } render(); document.querySelector(`#heads button[data-k="${k}"]`).focus(); });
   $('q').addEventListener('input', (e) => { query = e.target.value; shown = 20; render(); });
+  $('waiting').addEventListener('click', (e) => { const b = e.target.closest('[data-row]'); if (b) open(b.dataset.row); });
   $('more').addEventListener('click', () => { shown += 20; render(); });
+  // Infinite scroll: the next 20 load by themselves as the end of the list comes near.
+  if ('IntersectionObserver' in window) {
+    let wait = false;
+    new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting) || wait || $('moreBox').hidden) return;
+      wait = true; setTimeout(() => { shown += 20; render(); wait = false; }, 250);
+    }, { rootMargin: '0px 0px 600px 0px' }).observe($('moreBox'));
+  } else document.documentElement.classList.add('no-io');
   $('rows').addEventListener('click', (e) => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-row]'); if (tr) open(tr.dataset.row); });
   $('rows').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-row]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(tr.dataset.row); } });
   $('cards').addEventListener('click', (e) => { const c = e.target.closest('[data-row]'); if (c) open(c.dataset.row); });

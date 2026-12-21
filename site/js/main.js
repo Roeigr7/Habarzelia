@@ -331,6 +331,19 @@ if (carousel) import('./carousel.js').then((m) => m.initCarousel(carousel, reduc
 motion();
 
 /* ---------- in-page links (#contact etc.): glide straight to the section, never caught by the snapping steps ---------- */
+// the contact section lands in the middle of the screen (under the header) when it fits; other targets sit under the header
+function jumpTop(el) {
+  const r = el.getBoundingClientRect();
+  const y = r.top + scrollY;
+  const room = innerHeight - 76;
+  if (el.id === 'contact' && r.height < room) return Math.max(0, Math.min(y - 76 - (room - r.height) / 2, document.documentElement.scrollHeight - innerHeight));
+  // taller than the screen (phones): its seam bar stays whole just under the header
+  return Math.max(0, y - 76 - (el.id === 'contact' ? 38 : 0));
+}
+if (location.hash === '#contact') addEventListener('load', () => setTimeout(() => {
+  const el = document.getElementById('contact');
+  if (el) { document.documentElement.classList.remove('steps-snap'); window.scrollTo({ top: jumpTop(el), behavior: 'auto' }); }
+}, 350));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"], a[href^="/#"]');
   if (!a) return;
@@ -344,7 +357,7 @@ document.addEventListener('click', (e) => {
   const html = document.documentElement;
   window.__hbJumping = true;
   html.classList.remove('steps-snap');
-  const top = Math.max(0, el.getBoundingClientRect().top + scrollY - 76);
+  const top = jumpTop(el);
   let t = 0;
   const done = () => { clearTimeout(t); window.__hbJumping = false; };
   if (window.__hbLenis && !reduce) window.__hbLenis.scrollTo(top, { duration: 1.2, force: true, onComplete: done });

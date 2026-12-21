@@ -1405,3 +1405,5 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 /* 19:49 Roei: the reel quote stays still but looks the way the old word animation ended: chalk letters with the ember glow */
 .reel blockquote{color:#ece7db;text-shadow:0 0 22px rgb(255 120 40/.55)}
 .reel blockquote cite{text-shadow:none}
+/* 19:51 Roei: no dark halo around the contact form card */
+.contact form.form,.contact form.form:not(#x){box-shadow:none}

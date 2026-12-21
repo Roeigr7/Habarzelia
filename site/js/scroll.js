@@ -55,12 +55,12 @@ function heroTitle() {
     const chars = line.querySelectorAll('.ch');
     tl.fromTo(chars,
       { yPercent: 118, rotate: 6, opacity: 1, color: '#ece7db' },
-      { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, i * 0.16);
+      { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.02 }, i * 0.16);
   });
   // a wave of heat runs through the letters in reading order (right → left)
   all.forEach((c, k) => {
-    const at = 0.75 + k * 0.06;
-    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: tone(k / Math.max(1, all.length - 1)), duration: 0.7 }], ease: 'power2.out' }, at);
+    const at = 0.45 + k * 0.03;
+    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: tone(k / Math.max(1, all.length - 1)), duration: 0.3 }], ease: 'power2.out' }, at);
   });
   return split;
 }
@@ -82,7 +82,7 @@ function pageTitle() {
   all.forEach((c, k) => {
     const i = hot.indexOf(c);
     const end = i < 0 ? '#ece7db' : tone(i / Math.max(1, hot.length - 1));
-    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: end, duration: 0.7 }], ease: 'power2.out' }, 0.7 + k * 0.045);
+    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: end, duration: 0.3 }], ease: 'power2.out' }, 0.7 + k * 0.045);
   });
 }
 
@@ -273,7 +273,7 @@ function contactLanding() {
   };
   const land = (smooth) => {
     const to = target();
-    if (lenis && smooth) lenis.scrollTo(to, { duration: 1.1, force: true });
+    if (lenis && smooth) lenis.scrollTo(to, { duration: 0.8, force: true });
     else { lenis?.scrollTo(to, { immediate: true, force: true }); window.scrollTo(0, to); }
   };
   document.addEventListener('click', (e) => {

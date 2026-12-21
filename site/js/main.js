@@ -360,7 +360,7 @@ document.addEventListener('click', (e) => {
   const top = jumpTop(el);
   let t = 0;
   const done = () => { clearTimeout(t); window.__hbJumping = false; };
-  if (window.__hbLenis && !reduce) window.__hbLenis.scrollTo(top, { duration: 1.2, force: true, onComplete: done });
+  if (window.__hbLenis && !reduce) window.__hbLenis.scrollTo(top, { duration: 0.8, force: true, onComplete: done });
   else window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   t = setTimeout(done, 2000);
   history.replaceState(null, '', '#' + id);

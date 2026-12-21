@@ -653,8 +653,9 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
   const grid = foot && foot.querySelector('.footer-grid');
   if (ff && grid) {
     const r = document.createRange();
+    const box = () => { const a = ff.getBoundingClientRect(), r = ff.parentElement.getBoundingClientRect(); return { left: a.left, right: a.right, width: a.width, top: r.top, bottom: r.bottom }; };
     const overlap = () => {
-      const f = ff.getBoundingClientRect();
+      const f = box();
       if (!f.width) return 0;
       let need = 0;
       const walk = document.createTreeWalker(foot, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.data.trim() && !ff.contains(n) ? 1 : 2) });
@@ -669,7 +670,14 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       if (busy) return; busy = true;
       // the flower stands on the footer's bottom edge and reaches up to the "באים לחשל" heading
       const h2 = grid.querySelectorAll('h2')[0];
-      if (h2) ff.style.height = Math.max(120, Math.round(foot.getBoundingClientRect().bottom - h2.getBoundingClientRect().top)) + 'px';
+      const rail = ff.parentElement;
+      if (h2 && rail) {
+        // the rail runs from the "באים לחשל" heading to the footer's end; the flower sticks to the screen bottom inside it
+        const fr = foot.getBoundingClientRect(), top = Math.round(h2.getBoundingClientRect().top - fr.top);
+        rail.style.top = top + 'px';
+        const railH = fr.height - top;
+        ff.style.height = Math.round(innerWidth < 800 ? Math.min(railH * 0.72, innerHeight * 0.62) : railH * 0.96) + 'px';
+      }
       grid.style.paddingInlineEnd = '';
       let pad = 0;
       for (let k = 0; k < 4; k++) { const n = overlap(); if (n <= 0.5) break; pad += Math.ceil(n); grid.style.paddingInlineEnd = pad + 'px'; }
@@ -677,7 +685,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       const fb = foot.querySelector('.footer-bottom');
       if (fb) {
         fb.style.marginInlineEnd = '';
-        const f = ff.getBoundingClientRect(), b = fb.getBoundingClientRect();
+        const f = box(), b = fb.getBoundingClientRect();
         if (f.width && f.top < b.top + 2 && f.bottom > b.top && b.left < f.right + 14) fb.style.marginInlineEnd = Math.ceil(f.right + 14 - b.left) + 'px';
       }
       requestAnimationFrame(() => { busy = false; });

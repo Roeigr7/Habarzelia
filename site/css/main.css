@@ -1514,3 +1514,7 @@ section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){ba
 /* 12-21 Roei: services swipe row on phones = smooth native momentum, no grey scrollbar; the cards' photos no longer run the in-view zoom (it was tied to the sideways scroll) */
 @media (max-width:899px){#services .board{scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:var(--gutter,1.25rem)}#services .board::-webkit-scrollbar{display:none}#services .board .board__row{scroll-snap-align:start;scroll-snap-stop:normal}}
 #services .svc-ui .carousel__progress span{transition:transform .12s linear}
+/* 12-21 Roei: the footer flower travels with the scroll, from the "באים לחשל" heading to the end of the page (sticky inside a rail; JS only sets the rail top and flower height) */
+.footer-rail{position:absolute;z-index:-1;left:clamp(.5rem,5.5vw,7rem);bottom:0;top:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+.footer-rail .footer-flower,.footer-rail .footer-flower:not(#x){display:block;position:sticky;left:auto;top:auto;bottom:0;height:auto;z-index:auto}
+@media (max-width:799px){.footer-rail{left:-1.4rem}}

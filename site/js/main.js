@@ -367,7 +367,12 @@ else addEventListener('load', startReelVideo, { once: true });
 /* ---------- motion: intro, embers, scroll-driven forging ---------- */
 async function motion() {
   if (document.querySelector('[data-intro]')) {
-    const { runIntro } = await import('./intro.js');
+    const [{ runIntro, introFile }, { runLoader }, { bannerFilm }] = await Promise.all([import('./intro.js'), import('./loader.js'), import('./banner-film.js')]);
+    const film = bannerFilm();
+    const popup = document.documentElement.classList.contains('intro-play') && document.querySelector('.intro__video');
+    if (popup) { popup.preload = 'auto'; popup.src = introFile(); }
+    await runLoader({ film: film ? film.ready : popup ? new Promise((r) => popup.addEventListener('canplay', r, { once: true })) : null });
+    if (film) film.start();
     await runIntro();
   }
   window.__introOver();

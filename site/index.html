@@ -12,10 +12,22 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="אמנון גרינשפן, נפח אומן, ליד הסדן בברזליה">
+<link rel="preload" as="image" type="image/webp" href="/img/hammer-hot-460.webp" fetchpriority="high">
 <link rel="preload" as="image" type="image/avif" media="(max-width:999px)" imagesrcset="/img/amnon-anvil4m-480.avif 480w, /img/amnon-anvil4m-960.avif 960w, /img/amnon-anvil4m-1225.avif 1225w" imagesizes="100vh" fetchpriority="high">
 <link rel="preload" as="image" type="image/avif" media="(min-width:999.02px)" imagesrcset="/img/amnon-anvil4d-480.avif 480w, /img/amnon-anvil4d-960.avif 960w, /img/amnon-anvil4d-1225.avif 1225w" imagesizes="62vw" fetchpriority="high">
 <script>
-(function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';try{if(Date.now()-(+localStorage.getItem('hb-intro-at')||0)<864e5)s=true}catch(e){}try{if(document.referrer&&new URL(document.referrer).host===location.host)s=true}catch(e){}if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1');try{localStorage.setItem('hb-intro-at',Date.now())}catch(e){}window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
+(function(){try{
+var d=document.documentElement,r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(r)return;
+var inside=false;try{inside=!!document.referrer&&new URL(document.referrer).host===location.host}catch(e){}
+var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+/* loading screen: on every entry to the site; not when coming from another page of it or going back */
+var load=!inside&&nav.type!=='back_forward';if(load){d.classList.add('is-loading');setTimeout(function(){d.classList.remove('is-loading')},9500)}
+/* phones: the opening film plays inside the banner, so there is no full-screen film */
+var phone=matchMedia('(max-width:767px) and (max-aspect-ratio:4/5)').matches;
+var s=phone||inside||sessionStorage.getItem('hb-intro-seen')==='1';try{if(Date.now()-(+localStorage.getItem('hb-intro-at')||0)<864e5)s=true}catch(e){}
+d.classList.add('hero-wait');setTimeout(function(){d.classList.remove('hero-wait')},s&&!load?4000:10000);
+if(!s){d.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1');try{localStorage.setItem('hb-intro-at',Date.now())}catch(e){}window.__introFailsafe=setTimeout(function(){d.classList.remove('intro-play')},load?11000:6000)}
+}catch(e){}})();
 </script>
 <script type="application/ld+json">
 {
@@ -30,6 +42,14 @@
 </script>
 </head>
 <body>
+
+<div class="loader" data-loader role="progressbar" aria-label="האתר נטען" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="loader__dial">
+    <svg class="loader__ring" viewBox="0 0 200 200" aria-hidden="true" fill="none"><defs><linearGradient id="ld-hot" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#f5821f"/><stop offset=".55" stop-color="#ffb21e"/><stop offset="1" stop-color="#fff1c9"/></linearGradient></defs><circle class="loader__track" cx="100" cy="100" r="96"/><circle class="loader__arc" cx="100" cy="100" r="96" pathLength="100"/></svg>
+    <span class="loader__wave" aria-hidden="true"></span>
+    <span class="loader__hammer" aria-hidden="true"><img src="/img/hammer-hot-460.webp" width="460" height="451" alt="" fetchpriority="high" decoding="async"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
+</div>
 
 <div class="intro" data-intro role="dialog" aria-label="סרטון פתיחה">
   <video class="intro__video" playsinline preload="none" aria-hidden="true"></video>

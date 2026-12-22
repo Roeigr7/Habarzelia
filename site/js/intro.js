@@ -2,6 +2,13 @@
 // (muted otherwise, with sound one tap away) and a clear way out. Shown once per session; skipped for reduced motion.
 const KEY = 'hb-intro-seen';
 
+export function introFile() {
+  const big = innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData);
+  // upright screens get a portrait cut of the film (full frame, captions kept, blurred fill)
+  const tall = matchMedia('(max-aspect-ratio: 4/5)').matches;
+  return tall ? '/video/promo-portrait-2.mp4' : big ? '/video/promo-1080-2.mp4' : '/video/promo-720-2.mp4';
+}
+
 export function runIntro() {
   const intro = document.querySelector('[data-intro]');
   if (!intro) return Promise.resolve();
@@ -13,9 +20,6 @@ export function runIntro() {
   const bar = intro.querySelector('.intro__bar span');
   const skip = intro.querySelector('.intro__skip');
   const sound = intro.querySelector('.intro__sound');
-  const big = innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData);
-  // phones held upright get a portrait cut of the film (full frame, captions kept, blurred fill)
-  const tall = matchMedia('(max-aspect-ratio: 4/5)').matches;
 
   // mark it seen the moment it starts, so leaving mid-film (menu, back, reload) never replays it
   try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
@@ -54,7 +58,8 @@ export function runIntro() {
     video.addEventListener('ended', finish);
     video.addEventListener('error', finish);
 
-    video.src = tall ? '/video/promo-portrait-2.mp4' : big ? '/video/promo-1080-2.mp4' : '/video/promo-720-2.mp4';
+    // the loading screen may already have started fetching it
+    if (!video.getAttribute('src')) video.src = introFile();
     video.preload = 'auto';
     const label = () => {
       sound.setAttribute('aria-pressed', String(!video.muted));

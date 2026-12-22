@@ -548,7 +548,7 @@ if (svList && svUi) {
   const bar = svUi.querySelector('span');
   const paint = () => {
     const max = svList.scrollWidth - svList.clientWidth;
-    svUi.hidden = max < 4;
+    svUi.hidden = max < 12 || !/auto|scroll/.test(getComputedStyle(svList).overflowX); // the corner marks overhang ~8px
     bar.style.transform = `scaleX(${max > 0 ? (Math.abs(svList.scrollLeft) + svList.clientWidth) / svList.scrollWidth : 1})`;
   };
   svList.addEventListener('scroll', paint, { passive: true });
@@ -568,6 +568,17 @@ if (svList && svUi) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     e.preventDefault(); a.classList.add('is-press'); setTimeout(() => { location.href = a.href; }, 280);
   }));
+}
+
+// any carousel whose cards all fit on screen hides its arrows/progress line
+{
+  const uis = [...document.querySelectorAll('.carousel__ui')].filter((u) => !u.classList.contains('svc-ui'));
+  const check = () => uis.forEach((u) => {
+    const sec = u.closest('section') || u.parentElement;
+    const track = [...sec.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.children.length > 1);
+    u.hidden = !track || track.scrollWidth - track.clientWidth < 12;
+  });
+  addEventListener('resize', check); addEventListener('load', check); check();
 }
 
 // copyright year follows the calendar

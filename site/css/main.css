@@ -1553,3 +1553,5 @@ a:active img,button:active img,.is-press img,#services .board .is-press .board__
 @media (min-width:900px){.reel blockquote cite,.reel blockquote cite:not(#x){margin-top:28px}}
 .reel:not(#x) .reel__video.is-playing{opacity:.72}
 .reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.5),rgb(14 13 12/.5)),radial-gradient(60% 55%,rgb(12 11 10/.6),transparent 80%)}
+/* 12-22 Roei: no progress line when the whole carousel fits on screen */
+.carousel__ui[hidden],.svc-ui[hidden]{display:none!important}

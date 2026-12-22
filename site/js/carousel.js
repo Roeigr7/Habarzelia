@@ -54,7 +54,9 @@ export function initCarousel(root, reduce) {
       const b = s.getBoundingClientRect();
       if (b.right < r.left - b.width || b.left > r.right + b.width) continue;
       const d = Math.max(-1, Math.min(1, (b.left + b.width / 2 - mid) / (r.width / 2 + b.width / 2)));
-      const a = Math.abs(d);
+      // one step away (the next slide) already counts as fully "off": every non-focused photo gets the same smaller size
+      const step = (b.width * 0.95) / (r.width / 2 + b.width / 2);
+      const a = Math.min(1, Math.abs(d) / step);
       const fig = s.firstElementChild; // figure: photo and caption shrink together, so the caption stays on the photo's edge
       if (small) {
         // phones: shrink toward the focused slide and around the photo's bottom edge,
@@ -63,12 +65,12 @@ export function initCarousel(root, reduce) {
       } else {
         fig.style.transformOrigin = d > 0 ? '100% 100%' : '0% 100%';
       }
-      fig.style.transform = `scale(${1 - a * 0.16})`;
+      fig.style.transform = `scale(${1 - a * 0.14})`;
       s.classList.toggle('is-focus', a < 0.22);
       const img = fig.querySelector('img');
       if (img) {
-        img.style.transform = `translateX(${d * -4}%)`;
-        img.style.filter = `brightness(${1 - a * 0.4})`;
+        img.style.transform = '';
+        img.style.filter = `brightness(${1 - a * 0.3})`;
       }
     }
   }

@@ -668,15 +668,15 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     let busy = false;
     const fit = () => {
       if (busy) return; busy = true;
-      // the flower stands on the footer's bottom edge and travels down from the "יצירת קשר" heading
-      const h2 = grid.querySelectorAll('h2')[1] || grid.querySelectorAll('h2')[0];
+      // the flower stands on the footer's bottom edge and travels down from the "באים לחשל" heading
+      const h2 = grid.querySelectorAll('h2')[0];
       const rail = ff.parentElement;
       if (h2 && rail) {
-        // the rail runs from the "יצירת קשר" heading to the footer's end; the flower sticks to the screen bottom inside it
+        // the rail runs from the "באים לחשל" heading to the footer's end; the flower sticks to the screen bottom inside it
         const fr = foot.getBoundingClientRect(), top = Math.round(h2.getBoundingClientRect().top - fr.top);
         rail.style.top = top + 'px';
         const railH = fr.height - top;
-        ff.style.height = Math.round(Math.min(railH * 0.66, innerWidth < 800 ? 200 : 260)) + 'px'; // always the same size, it just travels
+        ff.style.height = Math.round(Math.min(railH * 0.8, innerWidth < 800 ? 340 : 375)) + 'px'; // always the same size, it just travels
       }
       grid.style.paddingInlineEnd = '';
       let pad = 0;

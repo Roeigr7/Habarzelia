@@ -425,7 +425,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .carousel__track.is-drag{cursor:grabbing;scroll-snap-type:none}
 .carousel__track:focus-visible{outline:2px solid var(--flame)}
 .slide{flex:0 0 clamp(16rem,28vw,26rem);scroll-snap-align:start}
-.slide figure{margin:0;will-change:transform}
+.slide figure{margin:0}
 .slide__img{overflow:hidden;aspect-ratio:4/5;background:#141210;transform-origin:50% 100%}
 .slide__img picture{display:block;width:100%;height:100%}
 .slide__img img{width:100%;height:100%;object-fit:cover;scale:1.12;transition:scale .35s cubic-bezier(.2,.7,.3,1)}
@@ -1528,8 +1528,8 @@ a:active img,button:active img,.is-press img,#services .board .is-press .board__
 .carousel__ui[hidden],.svc-ui[hidden]{display:none!important}
 /* 12-22 Roei: both home carousels share one quick, smooth response on hover, keyboard focus and tap: hand cursor, a small zoom and a lift of light */
 .slide__img,#services .board a{cursor:pointer}
-.slide__img img,.slide__img img:not(#x){filter:brightness(calc(var(--dim,1) * var(--lit,1)));transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease-out}
-#services .board .board__img img,#services .board .board__img img:not(#x){filter:brightness(var(--lit,1));transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease-out,transform .22s ease-out;transform:none}
+.slide__img img,.slide__img img:not(#x){filter:brightness(calc(var(--dim,1) * var(--lit,1)));transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .6s ease}
+#services .board .board__img img,#services .board .board__img img:not(#x){filter:brightness(calc(var(--dim,1) * var(--lit,1)));transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .6s ease,transform .22s ease-out;transform:none}
 @media (hover:hover){.slide .slide__img:hover img,.slide.is-focus .slide__img:hover img{scale:1.18;--lit:1.13}#services .board a:hover .board__img img{scale:1.06;--lit:1.13}}
 .slide .slide__img:focus-visible img,.slide__img.is-press img{scale:1.18;--lit:1.13}
 #services .board a:focus-visible .board__img img,#services .board .is-press .board__img img,#services .board a:active .board__img img{scale:1.06;--lit:1.13;translate:none}
@@ -1628,3 +1628,23 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 }
 @keyframes snd-out{0%,100%{opacity:.25}45%{opacity:1}}
 @keyframes snd-calm{0%,100%{opacity:1}50%{opacity:.75}}
+/* 12-22 Roei: moving between cards (services row + works carousel) = light only, no shrinking: the card that is wholly on
+   screen is a little brighter, the others are dark, and the photo's light fades between the two (is-lit set by lightRow in main.js) */
+.has-lit .slide,#services .has-lit .board__row{--dim:.45}
+.has-lit .slide.is-lit,#services .has-lit .board__row.is-lit{--dim:1.08}
+/* more air between the cards */
+.carousel__track,.carousel__track:not(#x){gap:clamp(1.25rem,2.2vw,2.1rem)}
+#services .board{gap:2.4rem}
+@media (max-width:899px){#services .board{gap:1.9rem}}
+/* 12-22 Roei: bigger titles inside the services cards */
+#services .board .board__row h3{font-size:clamp(2.4rem,3.2vw,3.1rem)!important;line-height:1}
+@media (max-width:899px){#services .board .board__row h3{font-size:clamp(2.1rem,10.4vw,3.1rem)!important}}
+/* 12-22 Roei: the gallery filter row was wider than a phone screen and pushed the whole page sideways; it now scales with the screen */
+@media (max-width:599px){
+  .tabs{gap:min(.4rem,1.3vw)}
+  .tabs button{min-width:0;padding-inline:min(.55rem,1.6vw);font-size:min(.9rem,3.6vw)}
+}
+/* inner pages on wide screens: the line of text over the photo sits on its own soft shade, so bright photos don't swallow it */
+@media (min-width:1000px){
+  .page-hero:not(.page-hero--text) .hero__media::after{background:radial-gradient(58% 62% at 14% 100%,rgb(14 15 16/.82),rgb(14 15 16/.5) 50%,transparent),linear-gradient(to top,rgb(14 15 16/.86) 0%,rgb(14 15 16/.6) 14%,rgb(14 15 16/.22) 30%,transparent 46%)}
+}

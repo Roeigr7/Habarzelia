@@ -1,7 +1,7 @@
 /* Works carousel: native scroll-snap track that loops endlessly (the set is repeated
    three times and the scroll position is folded back into the middle copy), progress bar,
-   arrows, mouse drag, and a depth effect (slides away from centre shrink and dim). RTL aware. */
-export function initCarousel(root, reduce) {
+   arrows and mouse drag. Photos wholly on screen are bright, the rest dark (lightRow). RTL aware. */
+export function initCarousel(root, reduce, lightRow) {
   const track = root.querySelector('.carousel__track');
   const bar = root.querySelector('.carousel__progress span');
   const prev = root.querySelector('[data-dir="prev"]');
@@ -44,35 +44,10 @@ export function initCarousel(root, reduce) {
   function render() {
     raf = 0;
     const st = step(), set = N * st;
-    const p = (((pos() % set) + set) % set) / Math.max(1, set - st);
+    let at = pos() % set;
+    if (set - at < 2) at = 0; // sub-pixel scroll positions: the first photo must not read as the end of the row
+    const p = at / Math.max(1, set - st);
     bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, p))})`;
-    if (reduce) return;
-    const r = track.getBoundingClientRect();
-    const mid = r.left + r.width / 2;
-    const small = r.width < 900;
-    for (const s of slides) {
-      const b = s.getBoundingClientRect();
-      if (b.right < r.left - b.width || b.left > r.right + b.width) continue;
-      const d = Math.max(-1, Math.min(1, (b.left + b.width / 2 - mid) / (r.width / 2 + b.width / 2)));
-      // one step away (the next slide) already counts as fully "off": every non-focused photo gets the same smaller size
-      const step = (b.width * 0.95) / (r.width / 2 + b.width / 2);
-      const a = Math.min(1, Math.abs(d) / step);
-      const fig = s.firstElementChild; // figure: photo and caption shrink together, so the caption stays on the photo's edge
-      if (small) {
-        // phones: shrink toward the focused slide and around the photo's bottom edge,
-        // so neighbours stay close and every photo sits on the same baseline
-        fig.style.transformOrigin = `${d > 0 ? '0%' : '100%'} ${b.width * 1.25}px`;
-      } else {
-        fig.style.transformOrigin = d > 0 ? '100% 100%' : '0% 100%';
-      }
-      fig.style.transform = `scale(${1 - a * 0.14})`;
-      s.classList.toggle('is-focus', a < 0.22);
-      const img = fig.querySelector('img');
-      if (img) {
-        img.style.transform = '';
-        img.style.filter = ''; img.style.setProperty('--dim', (1 - a * 0.3).toFixed(3));
-      }
-    }
   }
   const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
   let endT = 0;
@@ -116,4 +91,6 @@ export function initCarousel(root, reduce) {
 
   jump(N * step());
   render();
+  // the three copies of a photo share one state, so folding back to the middle copy never flickers
+  lightRow(track, slides, (i) => i % N);
 }

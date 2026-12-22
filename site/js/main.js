@@ -317,7 +317,7 @@ function galleryLayout() {
   const figs = [...box.querySelectorAll('figure')];
   const SIZES = ['g-l', 'g-sq', 'g-t', 'g-w', 'g-b'];
   figs.forEach((f) => { f.classList.remove(...SIZES); f.style.order = ''; f.style.gridColumn = ''; f.style.gridRow = ''; });
-  if (!matchMedia('(max-width: 759px)').matches) return;
+  if (!matchMedia('(max-width: 759px)').matches) { galleryWide(figs.filter((f) => !f.hidden)); return; }
   const shape = (f) => { const i = f.querySelector('img'); const w = +i.getAttribute('width'), h = +i.getAttribute('height'); return w > h * 1.08 ? 'land' : h > w * 1.08 ? 'port' : 'sq'; };
   const queue = figs.filter((f) => !f.hidden);
   // phones: two columns placed by hand, right column short / left tall, alternating, now and then one photo across both
@@ -358,8 +358,21 @@ function galleryLayout() {
   }
   even();
 }
+/* wider screens (4 or 6 columns): big, tall and wide tiles break the rhythm; the last tiles are all single so they fill
+   every gap, and just enough singles are widened for the last row to end full, whatever the filter shows */
+function galleryWide(figs) {
+  const cols = matchMedia('(min-width: 1100px)').matches ? 6 : 4;
+  const PATTERN = cols === 6
+    ? { 0: [2, 2], 3: [1, 2], 5: [2, 1], 7: [2, 2], 9: [1, 2], 10: [2, 1] }
+    : { 0: [2, 2], 3: [1, 2], 6: [2, 2], 8: [2, 1] };
+  const every = cols === 6 ? 12 : 10;
+  const sizes = figs.map((_, i) => (i < figs.length - cols * 2 && PATTERN[i % every]) || [1, 1]);
+  let short = (cols - (sizes.reduce((sum, [w, h]) => sum + w * h, 0) % cols)) % cols;
+  for (let i = 1; short && i < sizes.length; i += 2) if (sizes[i][0] * sizes[i][1] === 1) { sizes[i] = [2, 1]; short--; }
+  figs.forEach((f, i) => { f.style.gridColumn = `span ${sizes[i][0]}`; f.style.gridRow = `span ${sizes[i][1]}`; });
+}
 galleryLayout();
-{ let mq = matchMedia('(max-width: 759px)'); mq.addEventListener?.('change', galleryLayout); }
+['(max-width: 759px)', '(min-width: 1100px)'].forEach((q) => matchMedia(q).addEventListener?.('change', galleryLayout));
 
 if (document.readyState === 'complete') startReelVideo();
 else addEventListener('load', startReelVideo, { once: true });
@@ -412,8 +425,24 @@ if (board && panel) {
   });
   pick(0);
 }
+/* ---------- photo rows: a card that is wholly on screen is bright, the others are dark; CSS fades between the two.
+   While no card is whole (mid-swipe) the one showing most is the bright one ---------- */
+function lightRow(track, cards, keyOf = (i) => i) {
+  const seen = new Map(cards.map((c) => [c, 0]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => seen.set(e.target, e.intersectionRatio));
+    const best = [];
+    cards.forEach((c, i) => { const k = keyOf(i); best[k] = Math.max(best[k] || 0, seen.get(c)); });
+    const max = Math.max(...best);
+    if (!max) return;
+    const min = Math.min(max, 0.97);
+    cards.forEach((c, i) => c.classList.toggle('is-lit', best[keyOf(i)] >= min));
+    track.classList.add('has-lit');
+  }, { root: track, threshold: Array.from({ length: 21 }, (_, i) => i / 20).concat(0.97) });
+  cards.forEach((c) => io.observe(c));
+}
 const carousel = document.querySelector('[data-carousel]');
-if (carousel) import('./carousel.js').then((m) => m.initCarousel(carousel, reduce));
+if (carousel) import('./carousel.js').then((m) => m.initCarousel(carousel, reduce, lightRow));
 motion();
 
 /* ---------- in-page links (#contact etc.): glide straight to the section, never caught by the snapping steps ---------- */
@@ -558,6 +587,7 @@ if (svList && svUi) {
   svList.addEventListener('scroll', paint, { passive: true });
   addEventListener('resize', paint);
   paint();
+  lightRow(svList, [...svList.children]);
 }
 
 // photo press: keep the pressed look on for at least 450ms so the zoom/light eases in fully instead of flashing

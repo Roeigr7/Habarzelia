@@ -1541,3 +1541,7 @@ a:active img,button:active img,.is-press img,#services .board .is-press .board__
 .svc-flames img,.svc-flames:not(#x) img{position:sticky;bottom:0;left:auto;width:100%;height:min(55vh,520px);flex:none;object-fit:cover;object-position:50% 100%;animation:none;transform:none}
 /* 12-22 Roei: services background a touch darker */
 #services:not(#x){background-color:#2a2d32}
+/* 12-22 Roei: new symmetric flames (taller in the middle), whole width visible on phones too */
+@media (max-width:899px){.svc-flames img,.svc-flames:not(#x) img{object-fit:fill;height:min(40vh,320px)}}
+.svc-flames img,.svc-flames:not(#x) img{opacity:.07}
+#services:not(#x){background-color:#282b2f}

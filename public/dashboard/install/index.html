@@ -32,10 +32,15 @@ ol b{font-weight:600}
 .done{color:#145230;font-weight:600;margin:0 0 18px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #1f5fbf;outline-offset:2px}
+.boot{min-height:100dvh;display:grid;place-items:center}
+.boot i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.boot i{animation-duration:1.8s}}
 </style>
 </head>
 <body>
-<main class="box">
+<div class="boot" id="boot"><i></i></div>
+<main class="box" id="box" hidden>
   <img class="icon" src="/dashboard/icon-192.png" alt="" width="88" height="88">
   <h1>"הברזליה" בטלפון שלך</h1>
   <p class="lead">התקנה של דקה, ואחר כך הפניות נפתחות בלחיצה אחת ממסך הבית, כמו כל אפליקציה.</p>
@@ -74,10 +79,12 @@ ol b{font-weight:600}
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/dashboard/sw.js', { scope: '/dashboard/' }).catch(() => {});
-  if (standalone) { location.replace('/dashboard/'); return; }
-  show(ios ? 'ios' : 'manual');
-  let ev = null;
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; show('ready'); });
+  if (standalone) { location.replace('/dashboard/'); return; } // keep the loader; no flash of the install box
+  let ev = null, decided = false;
+  function decide(id) { if (decided) return; decided = true; show(id); $('boot').hidden = true; $('box').hidden = false; }
+  // Give the browser a short moment to offer the native install prompt, so the page doesn't show the manual steps and then jump to the button.
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; decide('ready'); });
+  setTimeout(() => decide(ios ? 'ios' : 'manual'), ios ? 0 : 800);
   $('installBtn').addEventListener('click', async () => { if (!ev) return; ev.prompt(); const r = await ev.userChoice; ev = null; if (r.outcome === 'accepted') show('installed'); else show('manual'); });
   addEventListener('appinstalled', () => show('installed'));
 })();

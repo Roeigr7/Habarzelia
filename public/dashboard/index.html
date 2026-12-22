@@ -340,11 +340,22 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 /* customers tab (added, shown only when installed with it) */
 .st-לקוח{background:var(--tip-bg);color:var(--tip-ink)}
 .hbars .track i.st-לקוח{background:var(--chart)}
-@media (prefers-reduced-motion:reduce){.spin,.bellbtn.is-busy::before{animation-duration:1.6s}.skel span{animation-duration:3s}.cyc.is-bump .cyc__ic{animation:none}}
+@media (prefers-reduced-motion:reduce){.spin,.bellbtn.is-busy::before,.boot i{animation-duration:1.6s}.skel span{animation-duration:3s}.cyc.is-bump .cyc__ic,.newlink.is-tap,.seg button.is-tap{animation:none}}
+/* clickable "X new leads" -> jump the filter to "חדש" (added) */
+.newlink{all:unset;cursor:pointer;color:var(--chart);font-weight:700;border-radius:6px}
+.newlink:hover{text-decoration:underline;text-underline-offset:3px}
+.newlink:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@keyframes tappop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+.newlink.is-tap,.seg button.is-tap{animation:tappop .22s ease}
+/* boot loader: no flash of app/login before the state is known (added) */
+.boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg)}
+.boot i{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--chart);animation:spin .8s linear infinite}
+.boot[hidden]{display:none}
 
 </style>
 </head>
 <body>
+<div class="boot" id="boot"><i></i></div>
 <div class="demo" id="demoBar" hidden>מצב תצוגה: נתונים לדוגמה בלבד. שום דבר כאן לא נשמר בשיטס.</div>
 
 <section class="login" id="login" hidden>
@@ -359,7 +370,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   </form>
 </section>
 
-<div id="app">
+<div id="app" hidden>
   <header class="top">
     <div class="wrap">
       <a class="brand" href="/dashboard/"><img src="/dashboard/logo.svg" alt="" width="61" height="46"><div><b>הברזליה</b><span>כל הפניות מהאתר</span></div></a>
@@ -551,7 +562,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       showApp();
       render();
     } catch (e) {
-      if (e.message !== 'login' && !quiet) { $('loading').hidden = false; $('loading').textContent = 'לא הצלחנו לטעון את הפניות. בדוק את החיבור לאינטרנט ולחץ "רענון".'; }
+      if (e.message !== 'login' && !quiet) { $('boot').hidden = true; $('app').hidden = false; $('login').hidden = true; $('loading').hidden = false; $('loading').textContent = 'לא הצלחנו לטעון את הפניות. בדוק את החיבור לאינטרנט ולחץ "רענון".'; }
     } finally { busy(false); }
   }
   // Three moving dots next to "updated" whenever the list is loading.
@@ -622,7 +633,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     drawHeads();
     const h = new Date().getHours();
     $('hi').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : 'ערב טוב') + greetName();
-    $('summary').innerHTML = counts['חדש'] ? `יש <strong>${counts['חדש'] === 1 ? 'פנייה חדשה אחת' : counts['חדש'] + ' פניות חדשות'}</strong> שמחכות לך.` : 'אין פניות חדשות שמחכות לך. הכל מטופל.';
+    $('summary').innerHTML = counts['חדש'] ? `יש <button type="button" class="newlink" id="goNew">${counts['חדש'] === 1 ? 'פנייה חדשה אחת' : counts['חדש'] + ' פניות חדשות'}</button> שמחכות לך.` : 'אין פניות חדשות שמחכות לך. הכל מטופל.';
 
     const list = visible(), page = list.slice(0, shown);
     $('rows').innerHTML = page.map((l) => `<tr tabindex="0" data-row="${l.row}">
@@ -727,11 +738,12 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   function drawSt() {
     $('dSt').innerHTML = STATUS.map((s) => `<button type="button" class="stbtn ${cls(s)}" data-s="${esc(s)}" aria-pressed="${current.status === s}">${esc(s)}</button>`).join('');
   }
-  async function save(patch, okText) {
+  async function save(patch, okText, btn) {
     const l = current, before = { status: l.status, notes: l.notes };
     Object.assign(l, patch);
     drawSt(); render();
     $('dMsg').className = ''; $('dMsg').innerHTML = 'שומר' + DOTS;
+    if (btn) btnBusy(btn, true, 'שומר');
     try {
       const j = await api('update', { row: l.row, date: l.rawDate, phone: l.phone, ...patch });
       if (j.row) l.row = j.row;
@@ -740,10 +752,10 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     } catch (e) {
       Object.assign(l, before); drawSt(); render();
       $('dMsg').className = 'err'; $('dMsg').textContent = 'לא נשמר. נסה שוב בעוד רגע.';
-    }
+    } finally { if (btn) btnBusy(btn, false); }
   }
   $('dSt').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b && current && b.dataset.s !== current.status) save({ status: b.dataset.s }, 'המצב עודכן: ' + b.dataset.s); });
-  $('dSave').addEventListener('click', () => current && save({ notes: $('dNotes').value.trim() }, 'ההערה נשמרה'));
+  $('dSave').addEventListener('click', () => current && save({ notes: $('dNotes').value.trim() }, 'ההערה נשמרה', $('dSave')));
   document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
   [dlg, addDlg].forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
   dlg.addEventListener('close', () => { current = null; });
@@ -797,12 +809,22 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     const f = { name: $('aName').value.trim(), phone: $('aPhone').value.trim(), email: $('aEmail').value.trim(), topic: $('aTopic').value, message: $('aMsg').value.trim(), notes: $('aNotes').value.trim() };
     if (!f.name && !f.phone) { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'צריך לפחות שם או טלפון.'; return; }
     $('aMsgOut').className = ''; $('aMsgOut').innerHTML = 'שומר' + DOTS;
+    const sb = e.submitter || e.target.querySelector('button[type=submit]');
+    btnBusy(sb, true, 'מוסיף');
     try { await api('add', f); addDlg.close(); toast('הפנייה נוספה לרשימה'); load(true); }
     catch { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'לא נשמר. נסה שוב בעוד רגע.'; }
+    finally { btnBusy(sb, false); }
   });
 
   // ---------- list events ----------
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; shown = 20; render(); } });
+  // Click "X פניות חדשות" in the greeting -> jump the filter to "חדש", with a small pulse on the tab.
+  $('summary').addEventListener('click', (e) => {
+    if (!e.target.closest('#goNew')) return;
+    filter = 'חדש'; shown = 20; render();
+    const tab = document.querySelector('#tabs [data-f="חדש"]');
+    if (tab) { tab.classList.remove('is-tap'); void tab.offsetWidth; tab.classList.add('is-tap'); }
+  });
   $('statusSel').addEventListener('change', (e) => { filter = e.target.value; shown = 20; render(); });
   $('range').addEventListener('change', (e) => { range = e.target.value; $('customRange').hidden = range !== 'custom'; shown = 20; render(); });
   ['from', 'to'].forEach((id) => $(id).addEventListener('change', () => { shown = 20; render(); }));
@@ -824,10 +846,10 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   if ($('custList')) $('custList').addEventListener('click', (e) => { const c = e.target.closest('[data-row]'); if (c) open(c.dataset.row); });
   if (CUSTOMERS && $('custNav')) $('custNav').hidden = false;
   $('refresh').addEventListener('click', async () => { await load(); toast('הרשימה עודכנה'); });
-  $('logout').addEventListener('click', async () => { try { await api('logout', {}); } catch {} showLogin(); });
+  $('logout').addEventListener('click', async () => { btnBusy($('logout'), true, 'יוצא'); try { await api('logout', {}); } catch {} finally { btnBusy($('logout'), false); } showLogin(); });
 
   // ---------- login ----------
-  function showLogin() { $('app').hidden = true; $('login').hidden = false; $('pw').focus(); }
+  function showLogin() { $('boot').hidden = true; $('app').hidden = true; $('login').hidden = false; $('pw').focus(); }
   function route() {
     const h = location.hash;
     const page = h === '#stats' ? 'stats' : (CUSTOMERS && h === '#customers') ? 'customers' : 'leads';
@@ -849,7 +871,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       || `<div class="card empty">עדיין אין לקוחות. בכרטיס של פנייה סמנו מישהו כ"לקוח" והוא יופיע כאן.</div>`;
   }
   window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
-  function showApp() { $('login').hidden = true; $('app').hidden = false; $('loading').hidden = true; $('tablebox').hidden = false; route(); }
+  function showApp() { $('boot').hidden = true; $('login').hidden = true; $('app').hidden = false; $('loading').hidden = true; $('tablebox').hidden = false; route(); }
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('loginErr').textContent = '';

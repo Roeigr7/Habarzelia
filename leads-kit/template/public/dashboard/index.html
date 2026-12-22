@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#212326">
-<title>הפניות שלי · {{BRAND}}</title>
+<title>{{BRAND}}</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="manifest" href="/dashboard/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/dashboard/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="פניות">
+<meta name="apple-mobile-web-app-title" content="{{BRAND}}">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 @font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/dashboard/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
@@ -261,7 +261,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 <section class="login" id="login" hidden>
   <form id="loginForm">
     <img src="/dashboard/logo.{{LOGO_EXT}}" alt="{{BRAND}}" width="93" height="70">
-    <h1>הפניות שלי</h1>
+    <h1>{{BRAND}}</h1>
     <p>כניסה עם הסיסמה שלך</p>
     <label for="pw" class="lbl" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">סיסמה</label>
     <input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה" required>
@@ -273,7 +273,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 <div id="app">
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="/dashboard/"><img src="/dashboard/logo.{{LOGO_EXT}}" alt="" width="61" height="46"><div><b>הפניות שלי</b><span>{{BRAND}} · כל הפניות מהאתר</span></div></a>
+      <a class="brand" href="/dashboard/"><img src="/dashboard/logo.{{LOGO_EXT}}" alt="" width="61" height="46"><div><b>{{BRAND}}</b><span>כל הפניות מהאתר</span></div></a>
       <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="rdots" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span></span><span class="t">רענון</span></button>
       <a class="tbtn" id="sheetLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span class="t">גוגל שיטס</span></a>
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
@@ -714,7 +714,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('vLeads').hidden = st;
     $('stats').hidden = !st || !lastSync;
     document.querySelectorAll('.view').forEach((a) => a.setAttribute('aria-current', a.dataset.v === (st ? 'stats' : 'leads') ? 'page' : 'false'));
-    document.title = (st ? 'נתונים' : 'הפניות שלי') + ' · {{BRAND}}';
+    document.title = (st ? 'נתונים · ' : '') + '{{BRAND}}';
   }
   window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
   function showApp() { $('login').hidden = true; $('app').hidden = false; $('loading').hidden = true; $('tablebox').hidden = false; route(); }
@@ -782,7 +782,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('notifOn').hidden = st !== 'off';
     $('notifInstall').hidden = st !== 'install';
     $('notifTx').textContent = st === 'install' ? 'באייפון ההתראות עובדות רק כשהדשבורד מותקן במסך הבית. אחרי ההתקנה, פותחים אותו משם ולוחצים כאן על "הפעלת התראות".'
-      : st === 'denied' ? 'ההתראות חסומות בהגדרות של הטלפון. כדי לפתוח אותן: הגדרות ← התראות ← הפניות שלי, ולהפעיל.'
+      : st === 'denied' ? 'ההתראות חסומות בהגדרות של הטלפון. כדי לפתוח אותן: הגדרות ← התראות ← {{BRAND}}, ולהפעיל.'
       : 'ההתראה קופצת מיד כשמישהו משאיר פרטים, גם כשהדשבורד סגור.';
     return st;
   }

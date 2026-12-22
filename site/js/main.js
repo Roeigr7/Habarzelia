@@ -53,6 +53,7 @@ if (menuBtn && navList) {
   menuBtn.addEventListener('click', () => {
     const open = menuBtn.getAttribute('aria-expanded') !== 'true';
     menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) navList.scrollTop = 0;
     navList.classList.toggle('is-open', open);
   });
   navList.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });

@@ -1576,3 +1576,11 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 .intro-play .intro{background:#0a0908 url(/img/promo-first.webp) 50% 50%/cover no-repeat}
 @media (max-aspect-ratio:4/5){.intro-play .intro{background-image:url(/img/promo-first-tall.webp)}}
 .reel:not(#x) .reel__media picture{opacity:.72}
+/* 12-22 Roei: the open phone menu scrolls under a solid strip as tall as the header, so no item ever shows behind the logo;
+   rows close up a little on shorter screens so the whole list fits without scrolling wherever it can */
+@media (max-width:1060px){
+  .nav-list,.nav-list:not(#x){padding-top:0;overscroll-behavior:contain;scroll-padding-top:4.75rem}
+  .nav-list::before{content:"";position:sticky;top:0;z-index:2;flex:none;height:4.75rem;margin-inline:calc(var(--gutter)*-1);background:#0e0f10}
+  .nav-list a:not(.btn),.nav-list a:not(.btn):not(#x){padding-block:clamp(.5rem,1.75dvh,1.2rem)}
+  .nav-list li:last-child,.nav-list li:last-child:not(#x){margin-top:clamp(.75rem,2.6dvh,1.5rem)}
+}

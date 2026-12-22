@@ -1585,20 +1585,20 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
   .nav-list li:first-child{margin-top:clamp(.9rem,2.8dvh,1.6rem)}
   .nav-list li:last-child,.nav-list li:last-child:not(#x){margin-top:clamp(.75rem,2.6dvh,1.5rem)}
 }
-/* 12-22 Roei: loading screen of the home page. Shades of black only, symmetric around the centre; the popup's hammer
-   striking and ONE thin ring that closes around it as the page arrives. Clean, nothing more */
+/* 12-22 Roei: loading screen of the home page. A gradient in shades of black, symmetric around the centre; the logo, and under it
+   the popup's hammer striking inside one ring that heats up (ember to white-gold) and throws a few sparks as it closes */
 .loader{display:none}
-.is-loading .loader,.loader.is-done{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#2a2c2f 0,#1c1e20 24vmax,#101112 46vmax,#060607 74vmax)}
+.is-loading .loader,.loader.is-done{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#505357 0,#35383b 16vmax,#1a1b1d 34vmax,#08080a 50vmax,#000 66vmax)}
 /* if the script never comes, the screen lets go by itself */
 .is-loading .loader{animation:loader-bail .4s linear 9s forwards}
 @keyframes loader-bail{to{opacity:0;visibility:hidden}}
 .loader.is-done{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}
 .is-loading body{overflow:hidden}
 .is-loading .hero:not(.page-hero) .hero__media img{animation:none}
-.loader__dial{position:relative;width:min(74vw,46svh,340px);aspect-ratio:1}
-.loader__ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
-.loader__track{stroke:rgb(236 231 219/.07);stroke-width:2}
-.loader__arc{stroke:var(--flame);stroke-width:2;stroke-dasharray:100 100;stroke-dashoffset:100}
+.loader__dial{position:relative;top:clamp(1.5rem,5svh,3rem);width:min(74vw,46svh,420px);aspect-ratio:1}
+.loader__ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#8a3b1e 0,#f5821f calc(var(--p,0)*45%),#ffb21e calc(var(--p,0)*80%),#fff1c9 calc(var(--p,0)*100%),rgb(236 231 219/.1) calc(var(--p,0)*100% + .15%));-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent)}
+.loader__sparks{position:absolute;inset:-20%;width:140%;height:140%;pointer-events:none}
+.loader__logo{position:absolute;left:50%;bottom:calc(100% + clamp(1.1rem,3.4svh,2rem));width:clamp(84px,14svh,124px);transform:translateX(-50%)}
 .loader__hammer{position:absolute;left:21%;top:20%;width:60%}
 .loader__hammer img{display:block;width:100%;height:auto;transform-origin:8% 92%;animation:loader-strike 1.2s infinite}
 .loader__hammer i{position:absolute;left:88%;top:46%;width:3px;height:3px;border-radius:50%;background:#ffd27a;opacity:0;animation:loader-spark 1.2s linear infinite}
@@ -1620,7 +1620,7 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
   .has-film .hero__media::after{content:"";position:absolute;inset:0 0 auto;height:9rem;background:linear-gradient(rgb(10 10 11/.8),rgb(10 10 11/.5) 45%,transparent);pointer-events:none}
   /* and so does the title, also over the fire */
   .hero.has-film:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.74) 44%,rgb(14 12 11/.35) 54%,transparent 64%)}
-  .hero__film-ctl{display:flex;gap:.5rem;justify-self:start}
+  .hero__film-ctl{display:block;justify-self:end}
   .hero__film-ctl button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:44px;height:44px;padding:0 .7rem;border:0;background:rgb(52 56 60/.88);color:var(--chalk);font:700 var(--s-1)/1 var(--body);clip-path:var(--cut-sq);cursor:pointer;-webkit-tap-highlight-color:transparent}
   .hero__film-ctl button[hidden]{display:none}
   .hero__film-ctl button:focus-visible{color:var(--flame);outline:none}

@@ -8,7 +8,8 @@ export function runLoader({ film }) {
   const html = document.documentElement;
   if (!el) return Promise.resolve();
   if (!html.classList.contains('is-loading')) { el.remove(); return Promise.resolve(); }
-  const arc = el.querySelector('.loader__arc');
+  const ring = el.querySelector('.loader__ring');
+  const sparks = ringSparks(el.querySelector('.loader__sparks'));
   const photo = document.querySelector('.hero__media img');
   const parts = [
     [15, document.fonts.ready],
@@ -38,11 +39,49 @@ export function runLoader({ film }) {
       // never ahead of the shortest showing, and it keeps creeping a little while a part is still on its way
       const goal = ready ? Math.min(1, age / (MIN - 250)) : Math.min(0.94, got + 0.1 * (1 - Math.exp(-age / 1500)), age / (MIN - 250));
       shown = Math.max(shown, Math.min(1, shown + (goal - shown) * (1 - Math.exp(-dt * 9)) + (ready ? dt * 0.4 : 0)));
-      arc.style.strokeDashoffset = String(100 * (1 - shown));
+      ring.style.setProperty('--p', shown.toFixed(4));
+      sparks(shown, dt);
       el.setAttribute('aria-valuenow', String(Math.round(shown * 100)));
       if (shown >= 0.999 && age >= MIN) { setTimeout(end, 120); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
+}
+
+// a few sparks thrown off the hot end of the ring as it moves
+function ringSparks(cv) {
+  const size = cv.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = cv.height = Math.round(size * dpr);
+  const c = cv.getContext('2d');
+  c.scale(dpr, dpr);
+  c.lineCap = 'round';
+  const mid = size / 2, R = size / 1.4 / 2 - 2; // the canvas is 140% of the ring
+  const live = [];
+  let due = 0, was = 0;
+  return (p, dt) => {
+    const a = p * Math.PI * 2 - Math.PI / 2;
+    const x = mid + R * Math.cos(a), y = mid + R * Math.sin(a);
+    // more while the ring runs, a rare one while it waits
+    due += dt * (p > was + 0.0005 ? 42 : 12);
+    was = p;
+    for (; due >= 1; due--) {
+      const out = a + (Math.random() - 0.35) * 1.5, v = 35 + Math.random() * 85;
+      live.push({ x, y, vx: Math.cos(out) * v, vy: Math.sin(out) * v, t: 0, max: 0.35 + Math.random() * 0.45, w: 1.1 + Math.random() * 1.2 });
+    }
+    c.clearRect(0, 0, size, size);
+    for (let i = live.length - 1; i >= 0; i--) {
+      const s = live[i];
+      s.t += dt;
+      if (s.t > s.max) { live.splice(i, 1); continue; }
+      s.vy += 130 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      const k = s.t / s.max;
+      c.strokeStyle = `rgba(255,${Math.round(225 - 110 * k)},${Math.round(150 - 120 * k)},${(1 - k).toFixed(2)})`;
+      c.lineWidth = s.w;
+      c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * 0.05, s.y - s.vy * 0.05); c.stroke();
+    }
+    const g = c.createRadialGradient(x, y, 0, x, y, 9);
+    g.addColorStop(0, 'rgba(255,244,214,.95)'); g.addColorStop(0.3, 'rgba(255,190,70,.5)'); g.addColorStop(1, 'rgba(245,130,31,0)');
+    c.fillStyle = g; c.fillRect(x - 9, y - 9, 18, 18);
+  };
 }

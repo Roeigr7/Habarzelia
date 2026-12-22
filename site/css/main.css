@@ -1566,3 +1566,6 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 /* 12-22 Roei: a click gets its own small beat: the photo presses in a touch and flashes brighter, then settles back */
 .slide .slide__img.is-press img,.slide .slide__img:active img,.slide.is-focus .slide__img.is-press img{scale:1.14;--lit:1.24;transition-duration:.12s}
 #services .board .is-press .board__img img,#services .board a:active .board__img img,#services .board a.is-press:hover .board__img img{scale:1.025;--lit:1.24;transition-duration:.12s}
+/* 12-22 Roei: every orange dash and square list marker becomes the same orange diamond */
+.checks li::before,.checks li:not(#x)::before{width:8px;height:8px;margin-top:.6em;background:#f5921c;transform:rotate(45deg)}
+.timeline li::before,.timeline li:not(#x)::before{background:#f5921c;transform:rotate(45deg);width:9px;height:9px}

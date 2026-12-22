@@ -556,6 +556,20 @@ if (svList && svUi) {
   paint();
 }
 
+// photo press: keep the pressed look on for at least 450ms so the zoom/light eases in fully instead of flashing
+{
+  let held = null, t0 = 0;
+  const off = () => { if (!held) return; const el = held; held = null; setTimeout(() => el.classList.remove('is-press'), Math.max(0, 450 - (performance.now() - t0))); };
+  addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('a,button'); if (!el || !el.querySelector('img')) return; held = el; t0 = performance.now(); el.classList.add('is-press'); }, { passive: true });
+  addEventListener('pointerup', off, { passive: true });
+  addEventListener('pointercancel', off, { passive: true });
+  // service cards open their page after the zoom has had a moment to show
+  document.querySelectorAll('#services .board a').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    e.preventDefault(); a.classList.add('is-press'); setTimeout(() => { location.href = a.href; }, 280);
+  }));
+}
+
 // copyright year follows the calendar
 document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Date().getFullYear(); });
 

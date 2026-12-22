@@ -1532,3 +1532,19 @@ a:active img,button:active img{translate:none;filter:brightness(1.12);scale:1.03
 /* overflow:hidden made the footer a scroll container, so the sticky flower never moved; clip cuts the same edges without that */
 .site-footer,.site-footer:not(#x){overflow:clip}
 @media (max-width:799px){.footer-rail,.footer-rail:not(#x){left:.4rem}}
+/* photo press: a gradual zoom + light, held long enough to be seen (class set by JS on pointerdown) */
+a img,button img,#services .board .board__img img{transition:transform .45s var(--ease),scale .45s cubic-bezier(.2,.7,.2,1),filter .45s ease}
+a:active img,button:active img,.is-press img,#services .board .is-press .board__img img{translate:none;scale:1.05;filter:brightness(1.14)}
+@media (prefers-reduced-motion:reduce){a img,button img{transition:filter .2s ease}.is-press img{scale:1}}
+/* 12-22 Roei: services flames span the whole screen width and stay stuck to the screen bottom while the section is on screen */
+.svc-flames,.svc-flames:not(#x){inset:0;height:auto;display:flex;flex-direction:column;justify-content:flex-end}
+.svc-flames img,.svc-flames:not(#x) img{position:sticky;bottom:0;left:auto;width:100%;height:min(55vh,520px);flex:none;object-fit:cover;object-position:50% 100%;animation:none;transform:none}
+/* 12-22 Roei: services background a touch darker */
+#services:not(#x){background-color:#2a2d32}
+/* 12-22 Roei: new symmetric flames (taller in the middle), whole width visible on phones too */
+@media (max-width:899px){.svc-flames img,.svc-flames:not(#x) img{object-fit:fill;height:min(40vh,320px)}}
+.svc-flames img,.svc-flames:not(#x) img{opacity:.07}
+#services:not(#x){background-color:#282b2f}
+
+/* 12-22 Roei: services loses the flames and gets the same soft texture as the contact section */
+#services::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .5 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}

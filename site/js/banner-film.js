@@ -1,11 +1,8 @@
 // Phones: an upright cut of the opening film (scripts/film-tall.py) fills the home banner behind the title, instead of a full-screen popup.
 // It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
 // One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
-const ICON = {
-  muted: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
-  sound: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.7a7.5 7.5 0 0 1 0 10.6"/>',
-};
-const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${ICON[n]}</svg>`;
+// the speaker, orange waves leaving it (CSS moves them: a clear call while silent, calm once the sound is on) and a slash while silent
+const ICON = '<svg viewBox="0 0 34 24" aria-hidden="true" fill="none" stroke-width="2.2" stroke-linecap="round"><path class="spk" d="M3 9.2h4L12.2 5v14L7 14.8H3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><g class="waves"><path d="M16.2 9a4.4 4.4 0 0 1 0 6"/><path d="M20 6.2a8.6 8.6 0 0 1 0 11.6"/><path d="M23.8 3.4a13 13 0 0 1 0 17.2"/></g><path class="slash" d="M3.5 3.5l17 17"/></svg>';
 
 export function bannerFilm() {
   const hero = document.querySelector('.hero:not(.page-hero)');
@@ -21,10 +18,10 @@ export function bannerFilm() {
 
   const bar = document.createElement('div');
   bar.className = 'hero__film-ctl';
-  bar.innerHTML = '<button type="button"></button>';
+  bar.innerHTML = `<button type="button">${ICON}</button>`;
   const btn = bar.firstChild;
   const label = () => {
-    btn.innerHTML = svg(v.muted ? 'muted' : 'sound');
+    bar.classList.toggle('is-silent', v.muted);
     btn.setAttribute('aria-label', v.muted ? 'הפעלת סאונד' : 'השתקת הסרטון');
   };
 

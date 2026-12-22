@@ -1631,9 +1631,22 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
   .has-film .hero__media::after{content:"";position:absolute;inset:0 0 auto;height:9rem;background:linear-gradient(rgb(10 10 11/.8),rgb(10 10 11/.5) 45%,transparent);pointer-events:none}
   /* and so does the title, also over the fire */
   .hero.has-film:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.74) 44%,rgb(14 12 11/.35) 54%,transparent 64%)}
-  .hero__film-ctl{display:block;justify-self:end}
-  .hero__film-ctl button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:44px;height:44px;padding:0 .7rem;border:0;background:rgb(52 56 60/.88);color:var(--chalk);font:700 var(--s-1)/1 var(--body);clip-path:var(--cut-sq);cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .hero__film-ctl button[hidden]{display:none}
+  .hero__film-ctl{display:block;position:relative;justify-self:end}
+  .hero__film-ctl button{display:grid;place-items:center;width:64px;height:48px;padding:0;border:0;background:rgb(40 43 47/.94);color:var(--chalk);clip-path:var(--cut-sq);cursor:pointer;-webkit-tap-highlight-color:transparent}
   .hero__film-ctl button:focus-visible{color:var(--flame);outline:none}
-  .hero__film-ctl svg{width:22px;height:22px;flex:none}
+  .hero__film-ctl svg{width:44px;height:31px;overflow:visible}
+  .hero__film-ctl .waves path{stroke:var(--flame);animation:snd-calm 2.4s ease-in-out infinite}
+  .hero__film-ctl .waves path:nth-child(2){stroke:#ff9a1f;animation-delay:.2s}
+  .hero__film-ctl .waves path:nth-child(3){stroke:var(--ember);animation-delay:.4s}
+  .hero__film-ctl .slash{stroke:var(--chalk);display:none}
+  /* silent: the waves run out of the speaker one after the other, and a soft orange ring leaves the button with them */
+  .is-silent .slash{display:block}
+  .is-silent .waves path{animation:snd-out 1.5s ease-out infinite}
+  .is-silent .waves path:nth-child(2){animation-delay:.18s}
+  .is-silent .waves path:nth-child(3){animation-delay:.36s}
+  .hero__film-ctl.is-silent::before{content:"";position:absolute;inset:3px;border-radius:12px;border:2px solid var(--flame);opacity:0;animation:snd-ring 1.5s ease-out .3s infinite;pointer-events:none}
+  .is-off .hero__film-ctl *,.is-off .hero__film-ctl::before{animation-play-state:paused}
 }
+@keyframes snd-out{0%{opacity:0;transform:translateX(-4px)}30%{opacity:1;transform:none}60%{opacity:1}90%,100%{opacity:0;transform:translateX(3px)}}
+@keyframes snd-calm{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes snd-ring{0%{opacity:.8;transform:none}75%,100%{opacity:0;transform:scale(1.35,1.5)}}

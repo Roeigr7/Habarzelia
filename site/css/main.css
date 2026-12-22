@@ -1582,5 +1582,6 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
   .nav-list,.nav-list:not(#x){padding-top:0;overscroll-behavior:contain;scroll-padding-top:4.75rem}
   .nav-list::before{content:"";position:sticky;top:0;z-index:2;flex:none;height:4.75rem;margin-inline:calc(var(--gutter)*-1);background:#0e0f10}
   .nav-list a:not(.btn),.nav-list a:not(.btn):not(#x){padding-block:clamp(.5rem,1.75dvh,1.2rem)}
+  .nav-list li:first-child{margin-top:clamp(.9rem,2.8dvh,1.6rem)}
   .nav-list li:last-child,.nav-list li:last-child:not(#x){margin-top:clamp(.75rem,2.6dvh,1.5rem)}
 }

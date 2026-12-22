@@ -1,19 +1,35 @@
-// Phones: an upright cut of the opening film (scripts/film-tall.py) fills the home banner behind the title, instead of a full-screen popup.
+// The opening film fills the home banner behind the title: an upright cut on upright screens (scripts/film-tall.py), a wide one elsewhere (scripts/film-wide.py).
 // It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
 // One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
+// a visitor who muted the film keeps it muted for the rest of the visit
+const MUTED = 'hb-film-muted';
+const keepMuted = (on) => { try { if (on) sessionStorage.setItem(MUTED, '1'); else sessionStorage.removeItem(MUTED); } catch (e) { /* ignore */ } };
+const isKeptMuted = () => { try { return sessionStorage.getItem(MUTED) === '1'; } catch (e) { return false; } };
+
 // the speaker, orange waves leaving it (CSS moves them: a clear call while silent, calm once the sound is on) and a slash while silent
 const ICON = '<svg viewBox="0 0 34 24" aria-hidden="true" fill="none" stroke-width="2.2" stroke-linecap="round"><path class="spk" d="M3 9.2h4L12.2 5v14L7 14.8H3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><g class="waves"><path d="M16.2 9a4.4 4.4 0 0 1 0 6"/><path d="M20 6.2a8.6 8.6 0 0 1 0 11.6"/><path d="M23.8 3.4a13 13 0 0 1 0 17.2"/></g><path class="slash" d="M3.5 3.5l17 17"/></svg>';
 
+// With sound if the browser agrees; silent only when it is the browser that refused, not when play() was merely interrupted.
+// Resolves to whether the film is heard.
+const playLoud = (v) => {
+  v.muted = false;
+  return v.play().catch((e) => {
+    if (e.name !== 'NotAllowedError') return null;
+    v.muted = true;
+    return v.play().catch(() => {});
+  }).then(() => !v.muted && !v.paused);
+};
+
 export function bannerFilm() {
   const hero = document.querySelector('.hero:not(.page-hero)');
-  if (!hero || !matchMedia('(max-width:767px) and (max-aspect-ratio:4/5)').matches) return null;
+  if (!hero) return null;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return null;
 
   const v = document.createElement('video');
   v.className = 'hero__film';
   v.muted = true; v.playsInline = true; v.preload = 'auto';
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-  v.src = '/video/promo-tall-1.mp4';
+  v.src = matchMedia('(max-aspect-ratio:4/5)').matches ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
   hero.querySelector('.hero__media').append(v);
 
   const bar = document.createElement('div');
@@ -27,8 +43,7 @@ export function bannerFilm() {
 
   let started = false, came = false, over = false, seen = true;
   const silent = () => { v.muted = true; return v.play().catch(() => {}); };
-  // with sound if the browser agrees, otherwise the same film silent
-  const loud = () => { v.muted = false; return v.play().catch((e) => { if (e.name === 'NotAllowedError') return silent(); }).then(() => !v.muted); };
+  const loud = () => playLoud(v);
   const show = () => { hero.classList.add('has-film'); hero.querySelector('.hero__inner').prepend(bar); label(); };
 
   // iPhones fetch nothing until play() is called: it runs silently under the loading screen and is rewound at the start
@@ -38,11 +53,11 @@ export function bannerFilm() {
 
   // Where the browser held the sound back, the first tap or swipe on the page turns it on.
   // Links are left out for taps: they lead away from the film. The sound button has its own handler.
-  const TAPS = ['pointerup', 'touchend', 'click', 'keydown'];
+  const TAPS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   let busy = false;
   const stopTaps = () => { TAPS.forEach((t) => removeEventListener(t, tap, true)); swipe.off(); };
   function tap(e) {
-    if (busy || !started || !came || !seen) return;
+    if (busy || !started || !seen || v.error) return;
     if (!swipe.moved() && e.target.closest && e.target.closest('a[href], .hero__film-ctl')) return;
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
     if (!v.muted) { stopTaps(); return; }
@@ -60,12 +75,12 @@ export function bannerFilm() {
 
   v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); bar.remove(); });
   v.addEventListener('volumechange', label);
-  btn.addEventListener('click', () => { stopTaps(); if (v.muted) loud(); else v.muted = true; });
+  btn.addEventListener('click', () => { stopTaps(); if (v.muted) loud(); else v.muted = true; keepMuted(v.muted); });
   // rests while the banner is off the screen
   new IntersectionObserver(([en]) => {
     seen = en.isIntersecting;
     if (!started || over) return;
-    if (seen) v.play().catch(silent); else v.pause();
+    if (seen) v.play().catch((e) => { if (e.name === 'NotAllowedError') silent(); }); else v.pause();
   }, { threshold: 0.15 }).observe(hero);
 
   return {
@@ -76,7 +91,7 @@ export function bannerFilm() {
       if (v.error) return;
       if (v.currentTime > 0) v.currentTime = 0;
       if (came) show();
-      if (seen) loud().then((ok) => { if (ok) stopTaps(); });
+      if (isKeptMuted()) { stopTaps(); if (seen) silent(); } else if (seen) loud().then((ok) => { if (ok) stopTaps(); });
     },
   };
 }

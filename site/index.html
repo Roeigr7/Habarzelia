@@ -22,11 +22,7 @@ var inside=false;try{inside=!!document.referrer&&new URL(document.referrer).host
 var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
 /* loading screen: on every entry to the site; not when coming from another page of it or going back */
 var load=!inside&&nav.type!=='back_forward';if(load){d.classList.add('is-loading');setTimeout(function(){d.classList.remove('is-loading')},9500)}
-/* phones: the opening film plays inside the banner, so there is no full-screen film */
-var phone=matchMedia('(max-width:767px) and (max-aspect-ratio:4/5)').matches;
-var s=phone||inside||sessionStorage.getItem('hb-intro-seen')==='1';try{if(Date.now()-(+localStorage.getItem('hb-intro-at')||0)<864e5)s=true}catch(e){}
-d.classList.add('hero-wait');setTimeout(function(){d.classList.remove('hero-wait')},s&&!load?4000:10000);
-if(!s){d.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1');try{localStorage.setItem('hb-intro-at',Date.now())}catch(e){}window.__introFailsafe=setTimeout(function(){d.classList.remove('intro-play')},load?11000:6000)}
+d.classList.add('hero-wait');setTimeout(function(){d.classList.remove('hero-wait')},load?10000:4000);
 }catch(e){}})();
 </script>
 <script type="application/ld+json">
@@ -50,17 +46,6 @@ if(!s){d.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1')
     <span class="loader__ring" aria-hidden="true"></span>
     <canvas class="loader__sparks" aria-hidden="true"></canvas>
     <span class="loader__hammer" aria-hidden="true"><img src="/img/hammer-hot-460.webp" width="460" height="451" alt="" fetchpriority="high" decoding="async"><i></i><i></i><i></i><i></i></span>
-  </div>
-</div>
-
-<div class="intro" data-intro role="dialog" aria-label="סרטון פתיחה">
-  <video class="intro__video" playsinline preload="none" aria-hidden="true"></video>
-  <div class="intro__shade" aria-hidden="true"></div>
-  <div class="intro__bar" aria-hidden="true"><span></span></div>
-  <button class="intro__close vdialog__close" type="button" aria-label="סגירת הסרטון"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>
-  <div class="intro__controls">
-    <button class="btn btn--ghost intro__sound" type="button" aria-pressed="false">הפעלת סאונד</button>
-    <button class="btn intro__skip" type="button">דלגו לאתר</button>
   </div>
 </div>
 

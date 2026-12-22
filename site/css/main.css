@@ -133,21 +133,6 @@ a,button{-webkit-tap-highlight-color:transparent}
 /* ===== Intro ===== */
 
 /* ===== Hero (video) ===== */
-.intro{position:fixed;inset:0;z-index:300;display:none;background:#0a0908}
-.intro-play .intro{display:block}
-html.intro-play body{overflow:hidden}
-.intro__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}
-.intro.is-playing .intro__video{opacity:1}
-.intro__skip{animation:sound-call 1.6s ease-in-out 1.2s 3}
-@keyframes sound-call{50%{background:rgb(255 110 30/.28)}}
-.intro__shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgb(10 9 8/.75),transparent 28%),linear-gradient(to bottom,rgb(10 9 8/.45),transparent 18%)}
-.intro__bar{position:absolute;inset-inline:0;bottom:0;height:2px;background:rgb(255 255 255/.08)}
-.intro__bar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ember),var(--flame));transform-origin:100% 50%;transform:scaleX(0)}
-.intro__controls{position:absolute;inset-inline:0;bottom:clamp(1.25rem,4vh,2.5rem);display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-inline:var(--gutter)}
-.intro__skip,.intro__sound{min-height:44px;padding:.55rem 1.25rem;border:1px solid rgb(236 231 219/.35);background:rgb(10 9 8/.6);color:var(--chalk);font:700 1rem var(--body);cursor:pointer;transition:border-color .3s,color .3s,background-color .3s}
-.intro__skip:hover,.intro__skip:focus-visible,.intro__sound:hover,.intro__sound:focus-visible{border-color:var(--flame);color:var(--whitehot);outline:none}
-.intro__skip{border-color:var(--flame)}
-.intro__sound[aria-pressed="true"]{color:var(--flame)}
 .hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;padding-block:7rem clamp(2.5rem,6vh,4.5rem);isolation:isolate;overflow:hidden;background:#120f0d}
 .hero__media{position:absolute;inset:0;z-index:-2}
 .hero__media picture,.hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
@@ -161,8 +146,6 @@ html.intro-play body{overflow:hidden}
 @keyframes hero-breathe{from{opacity:.55}to{opacity:1}}
 /* one slow cinematic settle of the photograph, nothing else moves */
 .hero:not(.page-hero) .hero__media img{animation:hero-settle 2.8s cubic-bezier(.2,.7,.1,1) .2s both;transform-origin:30% 40%;will-change:transform;filter:brightness(1.14)}
-/* while the film plays the photo waits, then settles as the film fades */
-.intro-play .hero:not(.page-hero) .hero__media img{animation:none}
 @keyframes hero-settle{from{transform:scale(1.07)}to{transform:scale(1)}}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgb(14 12 11/.96) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.5) 46%,transparent 62%,rgb(14 12 11/.4) 100%)}
 @media (min-width:1000px){.hero::before{background:linear-gradient(to top,var(--plate) 0%,rgb(14 12 11/.4) 22%,transparent 45%),linear-gradient(to left,rgb(14 12 11/.7) 0%,rgb(14 12 11/.25) 38%,transparent 58%)}.hero:not(.page-hero)::before{background:linear-gradient(to left,rgb(14 12 11/.92) 0%,rgb(14 12 11/.8) 30%,rgb(14 12 11/0) 54%),linear-gradient(to top,rgb(14 12 11/.6) 0%,transparent 30%)}}
@@ -657,7 +640,6 @@ body.cta-on .wa-float{transform:translateY(calc(-1 * var(--cta-h,72px)))}
 @media (max-width:999px){.cta-bar .cta-sub{display:none}}
 @media (max-width:599px){.cta-bar strong{font-size:var(--s1)}.cta-bar .cta-long{display:none}.cta-bar .cta-short{display:inline}}
 .contact .field select,.contact .field select:hover,.contact .field select:focus{background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}
-.intro__close{position:absolute;top:1rem;inset-inline-start:auto;inset-inline-end:1rem;z-index:3}
 body:has(.hero__title) .cta-bar{display:none}
 /* video modal: the film over a blurred copy of itself, edge to edge */
 .vdialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;overflow:hidden;background:#0a0908}
@@ -666,9 +648,6 @@ body:has(.hero__title) .cta-bar{display:none}
 .vdialog .vdialog__main{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:transparent}
 .vdialog .vdialog__close{z-index:2}
 @media (prefers-reduced-motion:reduce){.vdialog .vdialog__fill{display:none}}
-/* intro X: larger, framed in flame, clear of the phone's notch and status bar */
-.intro .intro__close{top:max(1.25rem,calc(env(safe-area-inset-top) + .75rem));inset-inline-end:max(1rem,env(safe-area-inset-left));width:56px;height:56px;z-index:20;border:2px solid var(--flame);background:rgb(10 9 8/.72);color:#fff;box-shadow:0 6px 18px -6px rgb(0 0 0/.7)}
-.intro .intro__close svg{width:26px;height:26px}
 /* reel: video sits back behind the quote (dimmed, soft edges) until the modal is opened */
 .reel::before{background:linear-gradient(rgb(16 14 12/.42),rgb(16 14 12/.42)),radial-gradient(60% 55% at 50% 50%,rgb(14 12 11/.55),transparent 80%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgb(10 9 8/.7))}
 /* the film's colour treatment is baked into the file */
@@ -1361,16 +1340,11 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .sent-pop.is-on .sent-pop__sp:nth-of-type(6){--dx:-6px;--dy:-26px}
 .sent-pop.is-on .sent-pop__sp:nth-of-type(7){--dx:40px;--dy:8px;width:2px;height:2px}
 @media (prefers-reduced-motion:reduce){.sent-pop.is-on .sent-pop__sp{animation:none}}
-/* 18:54 Roei: every control in the site's own language. Intro skip = brass forged button, sound = steel ghost button; every X / arrow = a small forged steel plate (same cut edge as the buttons) with a hot X on hover */
-.intro .intro__skip.btn,.intro .intro__sound.btn{min-height:48px;padding:.65em 1.7em;border:0;font:700 var(--s0)/1.2 var(--body);clip-path:var(--cut)}
-.intro .intro__skip.btn{background:var(--brass);color:#16120a}
-.intro .intro__skip.btn:hover,.intro .intro__skip.btn:focus-visible{color:#16120a}
-.intro .intro__sound.btn{background:rgb(52 56 60/.88);color:var(--chalk)}
-.intro .intro__sound.btn[aria-pressed="true"]{color:var(--flame)}
+/* 18:54 Roei: every control in the site's own language. Every X / arrow = a small forged steel plate (same cut edge as the buttons) with a hot X on hover */
 :root{--cut-sq:polygon(4% 6%,38% 0,70% 5%,96% 0,100% 36%,95% 70%,100% 96%,62% 100%,30% 95%,3% 100%,0 64%,5% 32%)}
-.lightbox__close:not(#x),.vdialog__close:not(#x),.intro .intro__close:not(#x),.lightbox__nav:not(#x),.sent-pop__x:not(#x){border:0;box-shadow:none;background:rgb(52 56 60/.92);color:var(--chalk);clip-path:var(--cut-sq)}
-.lightbox__close:not(#x):hover,.vdialog__close:not(#x):hover,.intro .intro__close:not(#x):hover,.lightbox__nav:not(#x):hover,.sent-pop__x:not(#x):hover,
-.lightbox__close:not(#x):focus-visible,.vdialog__close:not(#x):focus-visible,.intro .intro__close:not(#x):focus-visible,.lightbox__nav:not(#x):focus-visible,.sent-pop__x:not(#x):focus-visible{background:rgb(64 68 73/.96);color:var(--flame);outline:none}
+.lightbox__close:not(#x),.vdialog__close:not(#x),.lightbox__nav:not(#x),.sent-pop__x:not(#x){border:0;box-shadow:none;background:rgb(52 56 60/.92);color:var(--chalk);clip-path:var(--cut-sq)}
+.lightbox__close:not(#x):hover,.vdialog__close:not(#x):hover,.lightbox__nav:not(#x):hover,.sent-pop__x:not(#x):hover,
+.lightbox__close:not(#x):focus-visible,.vdialog__close:not(#x):focus-visible,.lightbox__nav:not(#x):focus-visible,.sent-pop__x:not(#x):focus-visible{background:rgb(64 68 73/.96);color:var(--flame);outline:none}
 .sent-pop__x:not(#x){width:40px;height:40px;top:.6rem;inset-inline-end:.6rem}
 /* 19:07 Roei picked from the steel-only sheet: About = graphite with a light from the top (3), reviews = steel with a fine grain (5) */
 section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(120% 90% at 15% 0%,var(--surf-4) 0%,transparent 60%),#202226}
@@ -1419,7 +1393,6 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
   @keyframes cue-bounce{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(7px);opacity:.55}}
   @supports (animation-timeline:scroll()){.scroll-cue{animation:cue-out linear both;animation-timeline:scroll(root);animation-range:0 160px}@keyframes cue-out{to{opacity:0;visibility:hidden}}}
 }
-.intro-play .scroll-cue{visibility:hidden}
 /* 22:45 Roei: on phones the contact fire sits below the form card, whole, not under it */
 @media (max-width:899px){.section.contact,.section.contact:not(#x){padding-bottom:calc(var(--space-l,2.5rem) + 64vw)}}
 
@@ -1573,8 +1546,6 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 .hero:not(.page-hero) .hero__media img,.hero:not(.page-hero) .hero__media img:not(#x){filter:none}
 .is-off .hero__glow,.is-off .scroll-cue svg,.is-off .contact-fire *{animation-play-state:paused}
 /* the opening film and the reel stand on their own first frame until they play */
-.intro-play .intro{background:#0a0908 url(/img/promo-first.webp) 50% 50%/cover no-repeat}
-@media (max-aspect-ratio:4/5){.intro-play .intro{background-image:url(/img/promo-first-tall.webp)}}
 .reel:not(#x) .reel__media picture{opacity:.72}
 /* 12-22 Roei: the open phone menu scrolls under a solid strip as tall as the header, so no item ever shows behind the logo;
    rows close up a little on shorter screens so the whole list fits without scrolling wherever it can */
@@ -1619,32 +1590,41 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 .loader__hammer i:nth-of-type(4){--dx:20px;--dy:-48px}
 @keyframes loader-strike{0%{transform:rotate(-24deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}30%{transform:rotate(3deg);animation-timing-function:ease-out}40%{transform:rotate(-2.5deg)}50%{transform:none;animation-timing-function:cubic-bezier(.4,0,.3,1)}92%,100%{transform:rotate(-24deg)}}
 @keyframes loader-spark{0%,29%{opacity:0;transform:none}31%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.2,.7,.3,1)}78%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
-/* 12-22 Roei: on phones an upright cut of the opening film fills the whole banner behind the title */
-.hero__film,.hero__film-ctl{display:none}
-@media (max-width:767px) and (max-aspect-ratio:4/5){
-  .hero__film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .7s ease;pointer-events:none}
-  .has-film .hero__film{opacity:1}
-  .hero:not(.page-hero) .hero__media{background:#120f0d}
-  .hero__media picture{transition:opacity .7s ease}
-  .has-film .hero__media picture{opacity:0}
-  /* the logo and menu stay readable over bright shots */
-  .has-film .hero__media::after{content:"";position:absolute;inset:0 0 auto;height:9rem;background:linear-gradient(rgb(10 10 11/.8),rgb(10 10 11/.5) 45%,transparent);pointer-events:none}
+/* 12-22 Roei: the opening film fills the whole banner behind the title, on every screen (it replaced the full-screen popup) */
+.hero__film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .7s ease;pointer-events:none}
+.has-film .hero__film{opacity:1}
+.hero:not(.page-hero) .hero__media{background:#120f0d}
+.hero__media picture{transition:opacity .7s ease}
+.has-film .hero__media picture{opacity:0}
+/* the logo and menu stay readable over bright shots */
+.has-film .hero__media::after{content:"";position:absolute;inset:0 0 auto;height:9rem;background:linear-gradient(rgb(10 10 11/.8),rgb(10 10 11/.5) 45%,transparent);pointer-events:none}
+.hero__film-ctl{display:block;position:relative;justify-self:end}
+.hero__film-ctl button{display:grid;place-items:center;width:56px;height:48px;padding:0;border:0;background:none;color:var(--chalk);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hero__film-ctl button:focus-visible{color:var(--flame);outline:none}
+.hero__film-ctl svg{width:44px;height:31px;overflow:visible;filter:drop-shadow(0 0 2px rgb(0 0 0/.85)) drop-shadow(0 1px 5px rgb(0 0 0/.6))}
+.hero__film-ctl .waves path{stroke:var(--flame);animation:snd-calm 1.6s ease-in-out infinite}
+.hero__film-ctl .waves path:nth-child(2){stroke:#ff9a1f;animation-delay:.2s}
+.hero__film-ctl .waves path:nth-child(3){stroke:var(--ember);animation-delay:.4s}
+.hero__film-ctl .slash{stroke:var(--chalk);display:none}
+/* silent: the waves light up softly one after the other, away from the speaker */
+.is-silent .slash{display:block}
+.is-silent .waves path{animation:snd-out 1.5s ease-in-out infinite}
+.is-silent .waves path:nth-child(2){animation-delay:.16s}
+.is-silent .waves path:nth-child(3){animation-delay:.32s}
+.is-off .hero__film-ctl *{animation-play-state:paused}
+@media (max-width:999px){
   /* and so does the title, also over the fire */
   .hero.has-film:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.74) 44%,rgb(14 12 11/.35) 54%,transparent 64%)}
-  .hero__film-ctl{display:block;position:relative;justify-self:end}
-  .hero__film-ctl button{display:grid;place-items:center;width:56px;height:48px;padding:0;border:0;background:none;color:var(--chalk);cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .hero__film-ctl button:focus-visible{color:var(--flame);outline:none}
-  .hero__film-ctl svg{width:44px;height:31px;overflow:visible;filter:drop-shadow(0 0 2px rgb(0 0 0/.85)) drop-shadow(0 1px 5px rgb(0 0 0/.6))}
-  .hero__film-ctl .waves path{stroke:var(--flame);animation:snd-calm 1.6s ease-in-out infinite}
-  .hero__film-ctl .waves path:nth-child(2){stroke:#ff9a1f;animation-delay:.2s}
-  .hero__film-ctl .waves path:nth-child(3){stroke:var(--ember);animation-delay:.4s}
-  .hero__film-ctl .slash{stroke:var(--chalk);display:none}
-  /* silent: the waves light up softly one after the other, away from the speaker */
-  .is-silent .slash{display:block}
-  .is-silent .waves path{animation:snd-out 1.5s ease-in-out infinite}
-  .is-silent .waves path:nth-child(2){animation-delay:.16s}
-  .is-silent .waves path:nth-child(3){animation-delay:.32s}
-  .is-off .hero__film-ctl *{animation-play-state:paused}
+}
+/* a phone held sideways: the text takes nearly the whole height */
+@media (max-width:999px) and (max-height:520px){
+  .hero.has-film:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.94) 0%,rgb(14 12 11/.8) 50%,rgb(14 12 11/.45) 72%,transparent 92%)}
+}
+/* wide screens: the text stands on the right, so the film moves left and its subject stays clear of it */
+@media (min-width:1000px){
+  .hero__film{left:-13%;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 24%);mask-image:linear-gradient(to left,transparent 0,#000 24%)}
+  .hero.has-film:not(.page-hero)::before{background:linear-gradient(to left,rgb(14 12 11/.94) 0%,rgb(14 12 11/.86) 34%,rgb(14 12 11/.62) 45%,rgb(14 12 11/.22) 55%,transparent 65%),linear-gradient(to top,rgb(14 12 11/.4) 0%,transparent 18%)}
+  .hero__film-ctl{position:absolute;left:5.4rem;bottom:1.3rem;width:auto}
 }
 @keyframes snd-out{0%,100%{opacity:.25}45%{opacity:1}}
 @keyframes snd-calm{0%,100%{opacity:1}50%{opacity:.75}}

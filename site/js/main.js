@@ -71,7 +71,7 @@ if (!reduce) {
   let layer = null;
   document.addEventListener('pointerdown', (e) => {
     const t = e.target.closest('[data-spark], .btn');
-    if (e.button > 0 || document.documentElement.classList.contains('intro-play')) return;
+    if (e.button > 0) return;
     if (!layer) {
       const c = document.createElement('canvas');
       c.className = 'spark-layer';
@@ -181,7 +181,7 @@ if (ctaBar) {
 
 /* ---------- press pulse on every button ---------- */
 document.addEventListener('pointerdown', (e) => {
-  const el = e.target.closest('.btn, .link, .wa-float, .menu-btn, .carousel__btn, .tabs button, .intro__sound, .intro__skip, .lightbox__close, .vdialog__close, .contact__ways a');
+  const el = e.target.closest('.btn, .link, .wa-float, .menu-btn, .carousel__btn, .tabs button, .lightbox__close, .vdialog__close, .contact__ways a');
   if (!el) return;
   el.classList.remove('is-pulse'); void el.offsetWidth; el.classList.add('is-pulse');
   el.addEventListener('animationend', () => el.classList.remove('is-pulse'), { once: true });
@@ -368,17 +368,14 @@ else addEventListener('load', startReelVideo, { once: true });
 async function motion() {
   // if any part of the opening fails to arrive, the site opens at once instead of waiting behind the loading screen
   try {
-    if (document.querySelector('[data-intro]')) {
-      const [{ runIntro, introFile }, { runLoader }, { bannerFilm }] = await Promise.all([import('./intro.js'), import('./loader.js'), import('./banner-film.js')]);
+    if (document.querySelector('[data-loader]')) {
+      const [{ runLoader }, { bannerFilm }] = await Promise.all([import('./loader.js'), import('./banner-film.js')]);
       const film = bannerFilm();
-      const popup = document.documentElement.classList.contains('intro-play') && document.querySelector('.intro__video');
-      if (popup) { popup.preload = 'auto'; popup.src = introFile(); }
-      await runLoader({ video: film ? film.video : popup, film: film ? film.ready : popup ? new Promise((r) => popup.addEventListener('canplay', r, { once: true })) : null });
+      await runLoader({ video: film && film.video, film: film && film.ready });
       if (film) film.start();
-      await runIntro();
     }
   } catch (e) {
-    document.documentElement.classList.remove('is-loading', 'intro-play', 'hero-wait');
+    document.documentElement.classList.remove('is-loading', 'hero-wait');
   }
   window.__introOver();
   if (reduce) return;

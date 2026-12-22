@@ -2,7 +2,7 @@
 Each shot is framed on its own subject (centre = share of the width). The strip with the burned-in captions is left out,
 because the banner's title covers that part. Usage: python3 scripts/film-tall.py"""
 import subprocess
-SRC, OUT, END = 'public/video/promo-1080-2.mp4', 'public/video/promo-tall-1.mp4', 45.12
+SRC, OUT, END = 'media/promo-1080.mp4', 'public/video/promo-tall-1.mp4', 45.12
 SHOTS = [(0, .52), (1.44, .44), (2.24, .60), (3.76, .50), (5.72, .46), (7.84, .51), (9.36, .49), (10.88, .50), (12, .47),
          (12.76, .61), (14.08, .45), (15.32, .42), (16.92, .48), (18.28, .46), (21.08, .54), (24.28, .48), (26.08, .41),
          (27.44, .51), (29.92, .45), (31.04, .66), (32.08, .52), (33.08, .75), (33.64, .45), (35.5, .62), (36.1, .55),

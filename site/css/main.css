@@ -1585,11 +1585,10 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
   .nav-list li:first-child{margin-top:clamp(.9rem,2.8dvh,1.6rem)}
   .nav-list li:last-child,.nav-list li:last-child:not(#x){margin-top:clamp(.75rem,2.6dvh,1.5rem)}
 }
-/* 12-22 Roei: loading screen of the home page. A symmetric fire gradient (dark steel in the middle, ember at both ends),
-   the popup's hammer striking in the centre and a ring that closes around it as the page arrives */
+/* 12-22 Roei: loading screen of the home page. Shades of black only, symmetric around the centre; the popup's hammer
+   striking and ONE thin ring that closes around it as the page arrives. Clean, nothing more */
 .loader{display:none}
-.is-loading .loader,.loader.is-done{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:
-  linear-gradient(180deg,#ffb21e -9%,#f5821f 0%,#8a3b1e 13%,#2c1a14 29%,#101113 43%,#101113 57%,#2c1a14 71%,#8a3b1e 87%,#f5821f 100%,#ffb21e 109%)}
+.is-loading .loader,.loader.is-done{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#2a2c2f 0,#1c1e20 24vmax,#101112 46vmax,#060607 74vmax)}
 /* if the script never comes, the screen lets go by itself */
 .is-loading .loader{animation:loader-bail .4s linear 9s forwards}
 @keyframes loader-bail{to{opacity:0;visibility:hidden}}
@@ -1598,38 +1597,32 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 .is-loading .hero:not(.page-hero) .hero__media img{animation:none}
 .loader__dial{position:relative;width:min(74vw,46svh,340px);aspect-ratio:1}
 .loader__ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
-.loader__track{stroke:rgb(236 231 219/.14);stroke-width:2}
-.loader__arc{stroke:url(#ld-hot);stroke-width:4.5;stroke-dasharray:100 100;stroke-dashoffset:100}
-.loader__wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--flame);opacity:0;animation:loader-wave 1.2s linear infinite}
+.loader__track{stroke:rgb(236 231 219/.07);stroke-width:2}
+.loader__arc{stroke:var(--flame);stroke-width:2;stroke-dasharray:100 100;stroke-dashoffset:100}
 .loader__hammer{position:absolute;left:21%;top:20%;width:60%}
 .loader__hammer img{display:block;width:100%;height:auto;transform-origin:8% 92%;animation:loader-strike 1.2s infinite}
-.loader__hammer i{position:absolute;left:88%;top:46%;width:4px;height:4px;border-radius:50%;background:#ffd27a;opacity:0;animation:loader-spark 1.2s linear infinite}
+.loader__hammer i{position:absolute;left:88%;top:46%;width:3px;height:3px;border-radius:50%;background:#ffd27a;opacity:0;animation:loader-spark 1.2s linear infinite}
 .loader__hammer i:nth-of-type(1){--dx:46px;--dy:-34px}
 .loader__hammer i:nth-of-type(2){--dx:58px;--dy:-6px}
 .loader__hammer i:nth-of-type(3){--dx:48px;--dy:28px}
 .loader__hammer i:nth-of-type(4){--dx:20px;--dy:-48px}
-.loader__hammer i:nth-of-type(5){--dx:26px;--dy:46px}
-.loader__hammer i:nth-of-type(6){--dx:-12px;--dy:44px}
-.loader__hammer i:nth-of-type(7){--dx:66px;--dy:14px;width:3px;height:3px}
 @keyframes loader-strike{0%{transform:rotate(-24deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}30%{transform:rotate(3deg);animation-timing-function:ease-out}40%{transform:rotate(-2.5deg)}50%{transform:none;animation-timing-function:cubic-bezier(.4,0,.3,1)}92%,100%{transform:rotate(-24deg)}}
 @keyframes loader-spark{0%,29%{opacity:0;transform:none}31%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.2,.7,.3,1)}78%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
-@keyframes loader-wave{0%,29%{opacity:0;transform:none}31%{opacity:.55;transform:none;animation-timing-function:ease-out}80%,100%{opacity:0;transform:scale(1.13)}}
-/* 12-22 Roei: on phones the opening film plays in the banner. The portrait cut is slid up so the full frame, captions
-   included, sits right under the header; its blurred fill melts into the dark behind the title */
+/* 12-22 Roei: on phones an upright cut of the opening film fills the whole banner behind the title */
 .hero__film,.hero__film-ctl{display:none}
 @media (max-width:767px) and (max-aspect-ratio:4/5){
-  .hero__film{display:block;position:absolute;left:0;top:-62.5vw;width:100vw;height:200vw;max-width:none;opacity:0;transition:opacity .7s ease;pointer-events:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+  .hero__film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .7s ease;pointer-events:none}
   .has-film .hero__film{opacity:1}
   .hero:not(.page-hero) .hero__media{background:#120f0d}
   .hero__media picture{transition:opacity .7s ease}
   .has-film .hero__media picture{opacity:0}
   /* the logo and menu stay readable over bright shots */
   .has-film .hero__media::after{content:"";position:absolute;inset:0 0 auto;height:9rem;background:linear-gradient(rgb(10 10 11/.8),rgb(10 10 11/.5) 45%,transparent);pointer-events:none}
+  /* and so does the title, also over the fire */
+  .hero.has-film:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.88) 30%,rgb(14 12 11/.74) 44%,rgb(14 12 11/.35) 54%,transparent 64%)}
   .hero__film-ctl{display:flex;gap:.5rem;justify-self:start}
   .hero__film-ctl button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:44px;height:44px;padding:0 .7rem;border:0;background:rgb(52 56 60/.88);color:var(--chalk);font:700 var(--s-1)/1 var(--body);clip-path:var(--cut-sq);cursor:pointer;-webkit-tap-highlight-color:transparent}
   .hero__film-ctl button[hidden]{display:none}
   .hero__film-ctl button:focus-visible{color:var(--flame);outline:none}
   .hero__film-ctl svg{width:22px;height:22px;flex:none}
 }
-/* taller phones have room for a larger frame, a little lower */
-@media (max-width:767px) and (max-aspect-ratio:4/7) and (min-height:700px){.hero__film{left:-5vw;top:calc(2.1rem - 68.75vw);width:110vw;height:220vw}}

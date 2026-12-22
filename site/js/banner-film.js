@@ -1,7 +1,6 @@
-// Phones: the opening film plays inside the home banner, above the title, instead of a full-screen popup.
+// Phones: an upright cut of the opening film (scripts/film-tall.py) fills the home banner behind the title, instead of a full-screen popup.
 // It starts silent (browsers allow nothing else without a tap); sound and pause sit on the film itself.
 // When it is over the banner photo comes back.
-const END = 45.1; // the film's closing card (logo and address on black) is left out: the page already carries both
 
 const ICON = {
   muted: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
@@ -20,7 +19,7 @@ export function bannerFilm() {
   v.className = 'hero__film';
   v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-  v.src = '/video/promo-portrait-2.mp4';
+  v.src = '/video/promo-tall-1.mp4';
   hero.querySelector('.hero__media').append(v);
 
   const bar = document.createElement('div');
@@ -50,7 +49,6 @@ export function bannerFilm() {
   ready.then(() => { came = !v.error; if (!came) return; if (started) show(); else v.pause(); });
   play();
 
-  v.addEventListener('timeupdate', () => { if (v.currentTime >= END) finish(); });
   v.addEventListener('ended', finish);
   ['play', 'pause', 'volumechange'].forEach((t) => v.addEventListener(t, label));
   bSound.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && v.paused) { held = false; play(); } });

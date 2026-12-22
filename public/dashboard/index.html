@@ -58,7 +58,8 @@ a{color:inherit}
 .hello h1{margin:0;font-size:1.65rem;line-height:1.2;font-weight:600}
 .hello p{margin:.3rem 0 0;font-size:1.02rem;color:var(--ink-2)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.head .bellbtn{flex:none;align-self:center;margin-top:20px}
+.head .bellbtn{flex:none;align-self:flex-start;margin-top:24px}
+@media (max-width:600px){.bellbtn{padding:0;width:44px;min-height:44px;justify-content:center}.bellbtn svg{width:21px;height:21px}#bellTx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .tools{display:flex;justify-content:flex-end;margin-top:14px}
 .head__act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pop{position:relative}

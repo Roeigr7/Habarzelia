@@ -198,7 +198,7 @@ document.querySelectorAll('.slide__img').forEach((el) => {
 });
 // every other content photo opens large as well
 document.querySelectorAll('main picture img').forEach((img) => {
-  if (img.closest('.hero__media, [data-full], .slide__img, .video-thumb, a, button')) return;
+  if (img.closest('.hero__media, .reel__media, [data-full], .slide__img, .video-thumb, a, button')) return;
   const pic = img.closest('picture');
   const cap = img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt || '';
   pic.classList.add('zoomable');

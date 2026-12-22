@@ -77,7 +77,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .link--arrow:hover .ico-arrow,.link--arrow:focus-visible .ico-arrow{transform:translateX(-.35em)}
 .btn svg{width:1.2em;height:1.2em;flex:none;transition:transform .35s var(--ease)}
 .btn:hover svg{transform:scale(1.12)}
-.btn--ghost{background:rgb(52 56 60/.88);color:var(--chalk);backdrop-filter:blur(6px)}
+.btn--ghost{background:rgb(52 56 60/.95);color:var(--chalk)}
 .btn--ghost::before{background:linear-gradient(90deg,#3a1a0c,var(--rust) 40%,#b4471b 100%);background-size:100% 100%}
 .btn--ghost:hover,.btn--ghost:focus-visible{color:var(--whitehot)}
 .btn--ghost svg{color:var(--flame)}
@@ -91,7 +91,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 /* ===== Header ===== */
 .site-header{position:fixed;inset:0 0 auto;z-index:100;transition:border-color .35s ease;border-bottom:1px solid transparent}
 /* the frosted plate is one layer: tint and blur fade in together, so the blur never shows on its own */
-.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgb(28 29 31/.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .35s ease;pointer-events:none}
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgb(28 29 31/.97);opacity:0;transition:opacity .35s ease;pointer-events:none}
 .site-header.is-solid{border-color:var(--plate-3)}
 .site-header.is-solid::before{opacity:1}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:4.75rem}
@@ -126,7 +126,7 @@ a,button{-webkit-tap-highlight-color:transparent}
   .nav-list .nav-list-cta{margin-top:2.25rem;display:flex;justify-content:center}
   .nav-list .nav-list-cta a.btn{display:inline-flex;width:auto;padding:.75em 2em;border:0;font:700 1.05rem var(--body);color:#fff}
   /* while the menu is open the bar above it is solid, not see-through */
-  .site-header:has(.nav-list.is-open)::before{opacity:1;background:#0d0c0b;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .site-header:has(.nav-list.is-open)::before{opacity:1;background:#0d0c0b}
 }
 @media (min-width:1061px){.nav-list-cta{display:none}}
 
@@ -144,7 +144,7 @@ html.intro-play body{overflow:hidden}
 .intro__bar{position:absolute;inset-inline:0;bottom:0;height:2px;background:rgb(255 255 255/.08)}
 .intro__bar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ember),var(--flame));transform-origin:100% 50%;transform:scaleX(0)}
 .intro__controls{position:absolute;inset-inline:0;bottom:clamp(1.25rem,4vh,2.5rem);display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-inline:var(--gutter)}
-.intro__skip,.intro__sound{min-height:44px;padding:.55rem 1.25rem;border:1px solid rgb(236 231 219/.35);background:rgb(10 9 8/.35);color:var(--chalk);font:700 1rem var(--body);cursor:pointer;backdrop-filter:blur(6px);transition:border-color .3s,color .3s,background-color .3s}
+.intro__skip,.intro__sound{min-height:44px;padding:.55rem 1.25rem;border:1px solid rgb(236 231 219/.35);background:rgb(10 9 8/.6);color:var(--chalk);font:700 1rem var(--body);cursor:pointer;transition:border-color .3s,color .3s,background-color .3s}
 .intro__skip:hover,.intro__skip:focus-visible,.intro__sound:hover,.intro__sound:focus-visible{border-color:var(--flame);color:var(--whitehot);outline:none}
 .intro__skip{border-color:var(--flame)}
 .intro__sound[aria-pressed="true"]{color:var(--flame)}
@@ -228,8 +228,6 @@ html.intro-play body{overflow:hidden}
 
 /* Forged bar: sits right above each section heading and heats up with the scroll */
 .forge-divider{display:block;overflow:visible;width:100%;height:clamp(40px,2rem + 1.1vw,56px);margin:0 0 var(--space-xs)}
-.bar-halo{mix-blend-mode:screen;animation:bar-flicker 1.3s steps(1) infinite}
-@keyframes bar-flicker{0%{transform:scale(1)}17%{transform:scale(1.12)}33%{transform:scale(.94)}52%{transform:scale(1.06)}70%{transform:scale(.97)}86%{transform:scale(1.1)}}
 .bar-halo{transform-box:fill-box;transform-origin:center}
 .works__head .forge-divider{flex-basis:100%;margin-bottom:0}
 
@@ -315,10 +313,10 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .video-thumb{position:relative;display:block;width:100%;padding:0;border:0;background:#000;cursor:pointer;overflow:hidden;border-radius:var(--r)}
 .video-thumb img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .4s var(--ease),filter .4s}
 .video-thumb:hover img{transform:scale(1.04);filter:brightness(1.1)}
-.video-thumb__play{position:absolute;inset-inline-start:1.2rem;bottom:1.2rem;display:inline-flex;align-items:center;gap:.6rem;padding:.7rem 1.1rem;background:rgb(28 29 31/.85);color:var(--chalk);font:700 1rem var(--body);backdrop-filter:blur(6px)}
+.video-thumb__play{position:absolute;inset-inline-start:1.2rem;bottom:1.2rem;display:inline-flex;align-items:center;gap:.6rem;padding:.7rem 1.1rem;background:rgb(28 29 31/.85);color:var(--chalk);font:700 1rem var(--body)}
 .video-thumb__play svg{width:1.5rem;height:1.5rem;color:var(--flame)}
 .vdialog{border:0;padding:0;background:transparent;width:min(94vw,1200px);max-height:92vh;color:var(--chalk)}
-.vdialog::backdrop{background:rgb(10 9 8/.92);backdrop-filter:blur(4px)}
+.vdialog::backdrop{background:rgb(10 9 8/.92)}
 .vdialog video{width:100%;height:auto;max-height:86vh;background:#000}
 
 /* Horizontal works */
@@ -635,7 +633,7 @@ body:has(.page-hero) .site-header{border-bottom-color:transparent}
 .contact .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d2e' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 /* ---------- bottom sign-up panel, on every page ---------- */
-.cta-bar{position:fixed;inset:auto 0 0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem max(var(--gutter),calc((100% - var(--wrap))/2));background:rgb(13 13 14/.94);border-top:1px solid #2c2e31;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transform:translateY(105%);transition:transform .4s var(--ease);will-change:transform}
+.cta-bar{position:fixed;inset:auto 0 0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem max(var(--gutter),calc((100% - var(--wrap))/2));background:rgb(13 13 14/.98);border-top:1px solid #2c2e31;transform:translateY(105%);transition:transform .4s var(--ease);will-change:transform}
 .cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9a1f 30%,#ffe2a2 50%,#ff9a1f 70%,transparent)}
 .cta-bar.is-on{transform:none}
 .cta-bar p{margin:0;display:flex;flex-direction:column;line-height:1.25;max-width:none}
@@ -673,7 +671,7 @@ body:has(.hero__title) .cta-bar{display:none}
 .intro .intro__close svg{width:26px;height:26px}
 /* reel: video sits back behind the quote (dimmed, soft edges) until the modal is opened */
 .reel::before{background:linear-gradient(rgb(16 14 12/.42),rgb(16 14 12/.42)),radial-gradient(60% 55% at 50% 50%,rgb(14 12 11/.55),transparent 80%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgb(10 9 8/.7))}
-.reel__video{filter:brightness(1.05) saturate(.9) contrast(1.05)}
+/* the film's colour treatment is baked into the file */
 .reel__video.is-playing{opacity:.7}
 /* lightbox paging */
 .lightbox__nav{position:fixed;top:50%;z-index:2;width:52px;height:52px;margin-top:-26px;display:grid;place-items:center;border:1px solid var(--seam);background:rgb(20 21 22/.82);color:var(--chalk);cursor:pointer;transition:color .2s,border-color .2s,transform .18s}
@@ -1370,7 +1368,7 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .intro .intro__sound.btn{background:rgb(52 56 60/.88);color:var(--chalk)}
 .intro .intro__sound.btn[aria-pressed="true"]{color:var(--flame)}
 :root{--cut-sq:polygon(4% 6%,38% 0,70% 5%,96% 0,100% 36%,95% 70%,100% 96%,62% 100%,30% 95%,3% 100%,0 64%,5% 32%)}
-.lightbox__close:not(#x),.vdialog__close:not(#x),.intro .intro__close:not(#x),.lightbox__nav:not(#x),.sent-pop__x:not(#x){border:0;box-shadow:none;background:rgb(52 56 60/.92);color:var(--chalk);clip-path:var(--cut-sq);backdrop-filter:blur(6px)}
+.lightbox__close:not(#x),.vdialog__close:not(#x),.intro .intro__close:not(#x),.lightbox__nav:not(#x),.sent-pop__x:not(#x){border:0;box-shadow:none;background:rgb(52 56 60/.92);color:var(--chalk);clip-path:var(--cut-sq)}
 .lightbox__close:not(#x):hover,.vdialog__close:not(#x):hover,.intro .intro__close:not(#x):hover,.lightbox__nav:not(#x):hover,.sent-pop__x:not(#x):hover,
 .lightbox__close:not(#x):focus-visible,.vdialog__close:not(#x):focus-visible,.intro .intro__close:not(#x):focus-visible,.lightbox__nav:not(#x):focus-visible,.sent-pop__x:not(#x):focus-visible{background:rgb(64 68 73/.96);color:var(--flame);outline:none}
 .sent-pop__x:not(#x){width:40px;height:40px;top:.6rem;inset-inline-end:.6rem}
@@ -1569,3 +1567,12 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 /* 12-22 Roei: every orange dash and square list marker becomes the same orange diamond */
 .checks li::before,.checks li:not(#x)::before{width:8px;height:8px;margin-top:.6em;background:#f5921c;transform:rotate(45deg)}
 .timeline li::before,.timeline li:not(#x)::before{background:#f5921c;transform:rotate(45deg);width:9px;height:9px}
+
+/* 12-22 performance (Roei): no live filters over things that move. The hero photo's brightness is baked into
+   its files (amnon-anvil4d for wide screens, 4m up to 999px); endless animations rest when their section is off screen */
+.hero:not(.page-hero) .hero__media img,.hero:not(.page-hero) .hero__media img:not(#x){filter:none}
+.is-off .hero__glow,.is-off .scroll-cue svg,.is-off .contact-fire *{animation-play-state:paused}
+/* the opening film and the reel stand on their own first frame until they play */
+.intro-play .intro{background:#0a0908 url(/img/promo-first.webp) 50% 50%/cover no-repeat}
+@media (max-aspect-ratio:4/5){.intro-play .intro{background-image:url(/img/promo-first-tall.webp)}}
+.reel:not(#x) .reel__media picture{opacity:.72}

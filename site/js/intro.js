@@ -54,7 +54,7 @@ export function runIntro() {
     video.addEventListener('ended', finish);
     video.addEventListener('error', finish);
 
-    video.src = tall ? '/video/promo-portrait.mp4' : big ? '/video/promo-1080.mp4' : '/video/promo-720.mp4';
+    video.src = tall ? '/video/promo-portrait-2.mp4' : big ? '/video/promo-1080-2.mp4' : '/video/promo-720-2.mp4';
     video.preload = 'auto';
     const label = () => {
       sound.setAttribute('aria-pressed', String(!video.muted));

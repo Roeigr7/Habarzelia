@@ -14,19 +14,30 @@ window.__barsReady = (async () => {
   for (let i = 0; i < svgs.length; i++) { await pause(); buildBar(svgs[i], rects[i]); }
 })();
 
-/* ---------- below-the-fold photos: their sources go in once the first screen has loaded and painted ---------- */
+/* ---------- below-the-fold photos: each one is fetched only when it is about one screen away ---------- */
+const introOver = new Promise((r) => { window.__introOver = r; });
+const wake = (box) => box.querySelectorAll('source[data-srcset], img[data-src]').forEach((el) => {
+  if (el.dataset.srcset) { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); }
+  if (el.dataset.src) { el.src = el.dataset.src; el.removeAttribute('data-src'); }
+});
 {
-  const wake = () => document.querySelectorAll('source[data-srcset], img[data-src]').forEach((el) => {
-    if (el.dataset.srcset) { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); }
-    if (el.dataset.src) { el.src = el.dataset.src; el.removeAttribute('data-src'); }
-  });
-  // after load and an idle moment (or at once when the visitor starts scrolling)
-  let done = false, res;
-  window.__afterFirst = new Promise((r) => { res = r; });
-  const fire = () => { if (done) return; done = true; wake(); res(); };
-  const go = () => (window.requestIdleCallback ? requestIdleCallback(() => setTimeout(fire, 300), { timeout: 1200 }) : setTimeout(fire, 600));
-  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
-  addEventListener('scroll', fire, { once: true, passive: true });
+  // a sideways strip wakes as one piece, so a swipe never meets an empty photo
+  const units = new Set([...document.querySelectorAll('picture')].filter((p) => p.querySelector('[data-src]')).map((p) => p.closest('.carousel__track, .board') || p));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); wake(e.target); } }), { rootMargin: '100% 0px' });
+    // after the first screen has loaded and painted, or at once when the visitor starts scrolling
+    let on = false;
+    const go = () => { if (on) return; on = true; units.forEach((u) => io.observe(u)); };
+    const soon = () => (window.requestIdleCallback ? requestIdleCallback(() => setTimeout(go, 300), { timeout: 1200 }) : setTimeout(go, 600));
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
+    addEventListener('scroll', go, { once: true, passive: true });
+  } else units.forEach(wake);
+}
+
+/* ---------- endless CSS animations stand still while their section is off the screen ---------- */
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-off', !e.isIntersecting)));
+  document.querySelectorAll('.hero, .contact').forEach((s) => io.observe(s));
 }
 
 /* ---------- header, nav ---------- */
@@ -79,7 +90,7 @@ document.addEventListener('click', (e) => {
   const dlg = document.createElement('dialog');
   dlg.className = 'vdialog';
   dlg.setAttribute('aria-label', b.dataset.videoTitle || 'סרטון');
-  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><video class="vdialog__fill" aria-hidden="true" tabindex="-1" muted playsinline preload="auto" src="${b.dataset.video}"></video><video class="vdialog__main" src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="${b.dataset.videoPoster || '/img/promo-poster-1600.webp'}"></video>`;
+  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img class="vdialog__fill" alt="" aria-hidden="true" src="${b.dataset.videoPoster}"><video class="vdialog__main" src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="${b.dataset.videoPoster || '/img/promo-poster-1600.webp'}"></video>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });
@@ -88,25 +99,15 @@ document.addEventListener('click', (e) => {
   const v = dlg.querySelector('.vdialog__main');
   v.muted = false; v.volume = 1;
   v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
-  // the same film, blurred, fills whatever the picture leaves empty, and follows it frame for frame
-  const fill = dlg.querySelector('.vdialog__fill');
-  fill.muted = true;
-  const sync = () => { if (Math.abs(fill.currentTime - v.currentTime) > 0.3) fill.currentTime = v.currentTime; };
-  v.addEventListener('play', () => { sync(); fill.play().catch(() => {}); });
-  v.addEventListener('pause', () => fill.pause());
-  v.addEventListener('seeked', sync);
-  v.addEventListener('timeupdate', sync);
 });
-// warm the film up before the tap: fetch its opening as soon as a play button is near the screen
-if ('IntersectionObserver' in window) {
-  const vio = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    vio.unobserve(e.target);
-    const src = innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? e.target.dataset.video.replace('-720', '-1080') : e.target.dataset.video;
-    const pv = document.createElement('video'); pv.preload = 'auto'; pv.muted = true; pv.src = src; pv.load();
-  }), { rootMargin: '300px 0px' });
-  addEventListener('load', () => document.querySelectorAll('[data-video]').forEach((b) => vio.observe(b)), { once: true });
-}
+// the film is fetched when a finger or pointer heads for its button, never before
+['pointerenter', 'pointerdown', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => {
+  const b = e.target.closest?.('[data-video]');
+  if (!b || b.__warm) return;
+  b.__warm = document.createElement('video');
+  b.__warm.preload = 'auto'; b.__warm.muted = true; b.__warm.src = b.dataset.video;
+  new Image().src = b.dataset.videoPoster;
+}, { passive: true, capture: true }));
 
 /* ---------- hero background video: loads after the page is idle ---------- */
 function startReelVideo() {
@@ -116,17 +117,17 @@ function startReelVideo() {
   // silent background loop: loaded as soon as the page is up, playing before the section scrolls in
   v.muted = true; v.defaultMuted = true; v.preload = 'auto';
   v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
-  // the file (1.7MB+) is fetched only once the band is within two screens, so it never competes with the first view
+  // the file is fetched only once the opening film is over and the band is about to come in; its first frame stands there until then
   const near = new IntersectionObserver(([en]) => {
     if (!en.isIntersecting) return;
     near.disconnect();
     if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
-  }, { rootMargin: '2000px 0px' });
-  window.__afterFirst.then(() => near.observe(v));
+  }, { rootMargin: '60% 0px' });
+  introOver.then(() => near.observe(v));
   new IntersectionObserver(([en]) => {
     if (!en.isIntersecting) return v.pause();
     v.play().catch(() => {});
-  }, { rootMargin: '900px 0px' }).observe(v);
+  }, { rootMargin: '80px 0px' }).observe(v);
 }
 
 /* ---------- FAQ: answer opens downward in step with the icon turn ---------- */
@@ -206,9 +207,12 @@ document.querySelectorAll('main picture img').forEach((img) => {
   pic.dataset.caption = cap;
   img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
 });
-// the right size for this screen: the smallest WebP at least as wide as the screen in device pixels
+// AVIF where the browser already shows it on the page
+const AVIF = () => [...document.images].some((i) => /\.avif$/.test(i.currentSrc));
+// the right size for this screen: the smallest file at least as wide as the screen in device pixels
 const fullOf = (el) => {
-  const set = el.querySelector('source[type="image/webp"]')?.getAttribute('srcset') || '';
+  const s = el.querySelector(`source[type="image/${AVIF() ? 'avif' : 'webp'}"]`);
+  const set = s?.getAttribute('srcset') || s?.dataset.srcset || '';
   const opts = set.split(',').map((x) => x.trim().split(' ')).filter((x) => x[0]).map(([u, w]) => [u, parseInt(w, 10) || 0]).sort((a, b) => a[1] - b[1]);
   const need = Math.min(innerWidth, 1400) * Math.min(devicePixelRatio || 1, 2);
   const pick = opts.find((o) => o[1] >= need) || opts[opts.length - 1];
@@ -228,15 +232,6 @@ const warm = (el) => {
 ['pointerenter', 'pointerdown', 'focusin', 'touchstart'].forEach((ev) => document.addEventListener(ev, (e) => {
   const el = e.target.closest?.(ZOOM); if (el) warm(el);
 }, { passive: true, capture: true }));
-// and quietly for the photos already on screen, once the page is idle
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    (window.requestIdleCallback || setTimeout)(() => warm(e.target));
-  }), { rootMargin: '200px 0px' });
-  addEventListener('load', () => document.querySelectorAll(ZOOM).forEach((el) => io.observe(el)), { once: true });
-}
 // photos in the same group (gallery grid, works carousel, or the page) that are on show, in order
 const groupOf = (btn) => {
   const box = btn.closest('.masonry, .carousel__track') || document.querySelector('main');
@@ -374,6 +369,7 @@ async function motion() {
     const { runIntro } = await import('./intro.js');
     await runIntro();
   }
+  window.__introOver();
   if (reduce) return;
   // Inner pages have nothing animated above the fold: load the scroll engine on first interaction.
   if (!document.querySelector('.hero__title, .page-hero h1')) {
@@ -597,7 +593,8 @@ document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Da
     const small = matchMedia('(max-width: 899px)').matches;
     // drawn at the size it is shown (never more than the screen's real pixels): every extra pixel is shader work on each frame
     const shown = box.clientWidth * (small ? 2.3 : Math.max(0.8, 1100 / Math.max(1, box.clientWidth)));
-    cv.width = Math.round(Math.min(small ? 1200 : 1800, shown * Math.min(devicePixelRatio || 1, small ? 1.5 : 2)) / 3) * 3; cv.height = cv.width / 3;
+    // flames are soft: a little under the screen's pixels looks the same at half the work
+    cv.width = Math.round(Math.min(small ? 840 : 1320, shown * Math.min(devicePixelRatio || 1, small ? 1 : 1.25)) / 3) * 3; cv.height = cv.width / 3;
     gl.viewport(0, 0, cv.width, cv.height);
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
     // the noise comes from a small repeating texture, not from maths in the shader: phone GPUs (mediump floats) cannot compute a sin-hash, and the flames stood still there
@@ -661,13 +658,13 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     img.src = '/img/contact-fire-2172.webp';
   };
   // prepared well before it comes into view (so the swap from the still picture is never seen), drawn only when near the screen
-  const pre = new IntersectionObserver(([e]) => { if (e.isIntersecting) box.classList.add('is-near'); if (e.isIntersecting && !started) { pre.disconnect(); start(); } }, { rootMargin: '2400px 0px' });
+  const pre = new IntersectionObserver(([e]) => { if (e.isIntersecting) box.classList.add('is-near'); if (e.isIntersecting && !started) { pre.disconnect(); start(); } }, { rootMargin: '1200px 0px' });
   pre.observe(box);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible && !started) start();
     if (visible && draw && !raf) raf = requestAnimationFrame(draw);
-  }, { rootMargin: '300px 0px' }).observe(box);
+  }, { rootMargin: '40px 0px' }).observe(box);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && draw && !raf) raf = requestAnimationFrame(draw); });
 })();
 

@@ -17,9 +17,11 @@ export function startHeroEmbers(hero) {
   box.append(glow, cv);
   hero.querySelector('.hero__media').after(box);
   const ctx = cv.getContext('2d');
+  // light: fewer embers and coarser pixels, for data saver and for devices that can't hold the frame rate
+  let light = !!(navigator.connection && navigator.connection.saveData);
   let W = 0, H = 0, dpr = 1;
   const fit = () => {
-    dpr = Math.min(1.5, devicePixelRatio || 1);
+    dpr = Math.min(light ? 1 : 1.25, devicePixelRatio || 1);
     W = box.clientWidth; H = box.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -28,7 +30,7 @@ export function startHeroEmbers(hero) {
   addEventListener('resize', fit, { passive: true });
 
   const small = W < 700;
-  const MAX = small ? 280 : 520;
+  const MAX = small ? 170 : 320;
   // a calm fire at rest. Each swipe or wheel flick sets off a boom: a big, fast burst
   // that then slows and thins out over a few seconds
   const BASE = 0.5;
@@ -38,7 +40,7 @@ export function startHeroEmbers(hero) {
     if (now - lastBoom < gap || !on) return;
     lastBoom = now;
     kick = 1;
-    for (let i = 0; i < Math.round((small ? 95 : 240) * more); i++) spawn(true, true);
+    for (let i = 0; i < Math.round((small ? 60 : 140) * more * (light ? 0.5 : 1)); i++) spawn(true, true);
   };
   // one burst per gesture, and only for gestures on the hero itself: a tap, a click or a
   // swipe fires once when it starts (holding or dragging longer never fires again), and a
@@ -90,8 +92,20 @@ export function startHeroEmbers(hero) {
   };
 
   let last = 0, raf = 0, on = false, acc = 0;
+  // slow frames in a row mean the device is struggling: drop to the light fire, and if even that is too much, rest
+  let slow = 0;
+  const watch = (gap) => {
+    slow = gap > 28 && gap < 250 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow < 45) return;
+    slow = 0;
+    if (!light) { light = true; fit(); } else { dead = true; run(false); ctx.clearRect(0, 0, W, H); }
+  };
+  let dead = false;
   const frame = (t) => {
     raf = requestAnimationFrame(frame);
+    if (last && t - last < 12) return; // 60 draws a second are plenty, also on 120Hz screens
+    if (last) watch(t - last);
+    if (dead) return;
     const raw = Math.min(0.05, (t - (last || t)) / 1000);
     kick *= Math.exp(-raw / 0.5); // the boom dies back over a few seconds
     fuel = BASE + 3.6 * kick;
@@ -99,7 +113,7 @@ export function startHeroEmbers(hero) {
     const dt = raw * pace;
     last = t;
     acc += raw;
-    const step = 0.065 / fuel;
+    const step = (light ? 0.2 : 0.1) / fuel;
     while (acc > step && P.length < MAX * fuel / 5.3) { acc -= step; spawn(false); }
     if (acc > step) acc = step;
     ctx.clearRect(0, 0, W, H);
@@ -141,12 +155,12 @@ export function startHeroEmbers(hero) {
     ctx.globalCompositeOperation = 'source-over';
   };
   const run = (v) => {
-    if (v === on) return;
+    if (v === on || (v && dead)) return;
     on = v;
     if (v) { last = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
   };
   // every few seconds a burst, like a blow on the anvil
-  setInterval(() => { if (on) for (let i = 0; i < Math.round((small ? 7 : 14) * fuel); i++) spawn(true); }, 4600);
+  setInterval(() => { if (on) for (let i = 0; i < Math.round((small ? 5 : 9) * fuel); i++) spawn(true); }, 4600);
   let seen = true;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen && !document.hidden); }).observe(hero);
   document.addEventListener('visibilitychange', () => run(seen && !document.hidden));

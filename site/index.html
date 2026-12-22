@@ -12,7 +12,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="אמנון גרינשפן, נפח אומן, ליד הסדן בברזליה">
-<link rel="preload" as="image" type="image/avif" imagesrcset="/img/amnon-anvil2-480.avif 480w, /img/amnon-anvil2-960.avif 960w, /img/amnon-anvil2-1225.avif 1225w" imagesizes="(max-width:999px) 100vh, 62vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(max-width:999px)" imagesrcset="/img/amnon-anvil4m-480.avif 480w, /img/amnon-anvil4m-960.avif 960w, /img/amnon-anvil4m-1225.avif 1225w" imagesizes="100vh" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(min-width:999.02px)" imagesrcset="/img/amnon-anvil4d-480.avif 480w, /img/amnon-anvil4d-960.avif 960w, /img/amnon-anvil4d-1225.avif 1225w" imagesizes="62vw" fetchpriority="high">
 <script>
 (function(){try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('hb-intro-seen')==='1';try{if(Date.now()-(+localStorage.getItem('hb-intro-at')||0)<864e5)s=true}catch(e){}try{if(document.referrer&&new URL(document.referrer).host===location.host)s=true}catch(e){}if(!r){document.documentElement.classList.add('hero-wait');setTimeout(function(){document.documentElement.classList.remove('hero-wait')},s?4000:10000)}if(!r&&!s){document.documentElement.classList.add('intro-play');sessionStorage.setItem('hb-intro-seen','1');try{localStorage.setItem('hb-intro-at',Date.now())}catch(e){}window.__introFailsafe=setTimeout(function(){document.documentElement.classList.remove('intro-play')},6000)}}catch(e){}})();
 </script>
@@ -46,7 +47,7 @@
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__media">
-      <picture><source type="image/avif" srcset="/img/amnon-anvil2-480.avif 480w, /img/amnon-anvil2-960.avif 960w, /img/amnon-anvil2-1225.avif 1225w" sizes="(max-width:999px) 100vh, 62vw"><source type="image/webp" srcset="/img/amnon-anvil2-480.webp 480w, /img/amnon-anvil2-960.webp 960w, /img/amnon-anvil2-1225.webp 1225w" sizes="(max-width:999px) 100vh, 62vw"><img src="/img/amnon-anvil2-1225.webp" width="1225" height="1284" alt="הנפח אמנון גרינשפן עובד עם ברזל לוהט על הסדן בנפחייה בקיבוץ רוחמה" fetchpriority="high" decoding="async"></picture>
+      <picture><source media="(max-width:999px)" type="image/avif" srcset="/img/amnon-anvil4m-480.avif 480w, /img/amnon-anvil4m-960.avif 960w, /img/amnon-anvil4m-1225.avif 1225w" sizes="100vh"><source type="image/avif" srcset="/img/amnon-anvil4d-480.avif 480w, /img/amnon-anvil4d-960.avif 960w, /img/amnon-anvil4d-1225.avif 1225w" sizes="62vw"><source media="(max-width:999px)" type="image/webp" srcset="/img/amnon-anvil4m-480.webp 480w, /img/amnon-anvil4m-960.webp 960w, /img/amnon-anvil4m-1225.webp 1225w" sizes="100vh"><source type="image/webp" srcset="/img/amnon-anvil4d-480.webp 480w, /img/amnon-anvil4d-960.webp 960w, /img/amnon-anvil4d-1225.webp 1225w" sizes="62vw"><img src="/img/amnon-anvil4d-1225.webp" width="1225" height="1284" alt="הנפח אמנון גרינשפן עובד עם ברזל לוהט על הסדן בנפחייה בקיבוץ רוחמה" fetchpriority="high" decoding="async"></picture>
     </div>
     <div class="wrap hero__inner">
       <h1 id="hero-title" class="hero__title"><span class="line">בית ספר</span> <span class="line">לנפחות</span><span class="sr-only"> בהברזליה, קיבוץ רוחמה</span></h1>
@@ -107,12 +108,12 @@
 
   <section class="reel" aria-labelledby="reel-quote">
     <div class="reel__media" aria-hidden="true">
-      <pic name="hero-poster" alt="" sizes="100vw">
-      <video class="reel__video" muted loop playsinline preload="none" data-src-lg="/video/hero-1600.mp4" data-src-sm="/video/hero-960.mp4"></video>
+      <pic name="reel-first" alt="" sizes="100vw">
+      <video class="reel__video" muted loop playsinline preload="none" data-src-lg="/video/reel-1600.mp4" data-src-sm="/video/reel-960.mp4"></video>
     </div>
     <div class="wrap reel__inner">
       <blockquote id="reel-quote">"אני אוהב לתפוס רגעים מהטבע ולהפיח בהם חיים חדשים דרך מתכת ואש"<cite>אמנון גרינשפן, נפח אומן</cite></blockquote>
-      <button class="btn btn--forge" type="button" data-video="/video/story-848.mp4" data-video-poster="/img/story-poster.webp" data-video-title="לראות את זה קורה: הברזליה"><!-- include:icon-play -->לסרטון המלא</button>
+      <button class="btn btn--forge" type="button" data-video="/video/story-848-2.mp4" data-video-poster="/img/story-first.webp" data-video-title="לראות את זה קורה: הברזליה"><!-- include:icon-play -->לסרטון המלא</button>
     </div>
   </section>
 

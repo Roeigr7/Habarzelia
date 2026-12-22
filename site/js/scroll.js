@@ -114,8 +114,9 @@ function dividers() {
       const live = pr > 0.004 && pr < 0.996 ? 1 : 0;
       if (bar.heatParts) bar.heatParts(pr >= 0.999 ? (bar.T || L) + 1 : run);
       core.setAttribute('cx', pt.x); core.setAttribute('cy', pt.y); core.setAttribute('opacity', live);
+      halo.style.display = live ? '' : 'none';
       halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y); halo.setAttribute('opacity', live * 0.85);
-      if (live && pr - last > 0.006) {
+      if (live && pr - last > 0.014) {
         spark(svg, pt.x, pt.y);
         if (Math.random() > 0.5) spark(svg, pt.x, pt.y, true);
       }
@@ -144,7 +145,9 @@ function dividers() {
     ScrollTrigger.create({
       trigger: h2 || svg, start: () => (h2 ? Math.min(at(h2, 0.76), at(svg, 0.6)) : at(svg, 0.82)),
       end: (self) => Math.max(self.start + 80, h2 ? Math.min(at(h2, 0.3), at(svg, 0.2)) : at(svg, 0.36)),
-      scrub: 1.2, onUpdate: (st) => render(st.progress),
+      scrub: 1.2,
+      // redraw only for a change the eye can see
+      onUpdate: (st) => { const p = st.progress; if (Math.abs(p - cur) > 0.004 || ((p === 0 || p === 1) && p !== cur)) render(p); },
     });
   });
 }
@@ -210,9 +213,22 @@ function parallax() {
   document.querySelectorAll('.hero:not(.page-hero) .hero__media').forEach((m) => {
     gsap.to(m, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: m.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
   });
-  document.querySelectorAll('.photo img, .video-thumb img').forEach((img) => {
-    gsap.fromTo(img, { yPercent: -4, scale: 1.08 }, { yPercent: 4, scale: 1.08, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
+}
+
+// GSAP's clock runs on every frame even when nothing moves: it sleeps once the page has been still
+// for a moment and no tween is running, and wakes with the next scroll or touch
+function sleeper() {
+  let t = 0;
+  const rest = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      if (gsap.globalTimeline.getChildren(true, true, true).some((x) => x.isActive())) rest();
+      else gsap.ticker.sleep();
+    }, 1800);
+  };
+  const up = () => { gsap.ticker.wake(); rest(); };
+  ['scroll', 'pointerdown', 'resize'].forEach((e) => addEventListener(e, up, { passive: true }));
+  rest();
 }
 
 const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
@@ -226,6 +242,7 @@ export async function initScroll() {
   await yieldTask();
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
+  sleeper();
   // late photos, fonts or an opened answer move everything below them: measure again,
   // otherwise a bar further down heats at the wrong place or not at all
   if (typeof ResizeObserver !== 'undefined') {

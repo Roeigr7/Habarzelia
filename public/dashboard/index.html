@@ -310,7 +310,10 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 :root[data-fs=s]{font-size:15.5px}:root[data-fs=l]{font-size:19px}
 @media (max-width:980px){:root[data-fs=s]{font-size:15px}:root[data-fs=l]{font-size:18.5px}}
 /* themes: light (default), mid, dark */
-:root[data-th=mid]{color-scheme:dark;--bg:#69645d;--card:#747068;--ink:#ffffff;--ink-2:#f6f2eb;--ink-3:#ebe5dc;--line:#a39d93;--line-2:#8f897f;--field:#6d6861;--zebra:#868077;--hover:#8c7b50;--soft:#807a72;--link:#d2e4ff;--danger-bg:#7a4a44;--danger-line:#a8665e;--err:#ffc2bb;--sel-bg:#f4f1ec;--sel-ink:#1d1f22;--muted:#f0eae2;--shadow:0 1px 2px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.14)}
+:root[data-th=mid]{color-scheme:dark;--bg:#7d776f;--card:#625d56;--ink:#ffffff;--ink-2:#f6f2eb;--ink-3:#e9e3da;--line:#9d978d;--line-2:#827c73;--field:#57524c;--zebra:#78726a;--hover:#8c7b50;--soft:#716b63;--link:#d2e4ff;--danger-bg:#7a4a44;--danger-line:#a8665e;--err:#ffc2bb;--sel-bg:#f4f1ec;--sel-ink:#1d1f22;--muted:#f0eae2;--shadow:0 1px 3px rgb(0 0 0/.22),0 6px 18px rgb(0 0 0/.16)}
+:root[data-th=mid] tbody tr{background:#57524b}
+:root[data-th=mid] tbody tr:nth-child(even){background:var(--zebra)}
+:root[data-th=mid] tbody tr:hover{background:var(--hover)}
 :root[data-th=mid] .notif__ic{background:#4a3c14;color:#ffd36b}
 :root[data-th=mid] thead th{background:#2b2d31}
 :root[data-th=mid] ::placeholder,:root[data-th=dark] ::placeholder{color:var(--ink-3);opacity:.85}
@@ -372,7 +375,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
           <button type="button" class="ctl" id="thBtn" aria-haspopup="true" aria-expanded="false" title="צבע התצוגה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="t">צבע</span></button>
           <div class="menu" id="thMenu" role="menu" hidden>
             <button type="button" role="menuitemradio" data-th="light" aria-checked="true"><span class="sw" style="background:#f4f2ee"></span>בהיר</button>
-            <button type="button" role="menuitemradio" data-th="mid" aria-checked="false"><span class="sw" style="background:#747068"></span>ביניים</button>
+            <button type="button" role="menuitemradio" data-th="mid" aria-checked="false"><span class="sw" style="background:#7d776f"></span>ביניים</button>
             <button type="button" role="menuitemradio" data-th="dark" aria-checked="false"><span class="sw" style="background:#141517"></span>כהה</button>
           </div>
         </div>

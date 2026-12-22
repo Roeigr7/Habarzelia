@@ -1529,3 +1529,6 @@ a:active img,button:active img{translate:none;filter:brightness(1.12);scale:1.03
 .page-hero .hero__media{min-height:calc(38svh + 4.75rem)}
 @media (max-width:899px){.page-hero .hero__media{min-height:calc(52svh + 4.75rem)}}
 .page-hero .hero__media::before{content:"";position:absolute;inset:0 0 auto;height:9rem;z-index:1;background:linear-gradient(rgb(10 10 11/.62),rgb(10 10 11/.25) 55%,transparent);pointer-events:none}
+/* overflow:hidden made the footer a scroll container, so the sticky flower never moved; clip cuts the same edges without that */
+.site-footer,.site-footer:not(#x){overflow:clip}
+@media (max-width:799px){.footer-rail,.footer-rail:not(#x){left:.4rem}}

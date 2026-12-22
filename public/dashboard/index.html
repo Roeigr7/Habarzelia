@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#212326">
 <title>הברזליה</title>
-<link rel="icon" href="/favicon.ico?v=2">
+<link rel="icon" href="/favicon.ico">
 <link rel="manifest" href="/dashboard/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/dashboard/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -133,6 +133,9 @@ tbody tr:nth-child(even){background:var(--zebra)}
 tbody tr:hover{background:var(--hover)}
 tbody tr:focus-visible{outline-offset:-3px}
 td{padding:12px 14px;vertical-align:middle;font-size:.97rem}
+/* thin separators between columns (added) */
+td,thead th{border-inline-start:1px solid var(--line-2)}
+td:first-child,thead th:first-child{border-inline-start:0}
 td.name{font-weight:600}
 td.date{white-space:nowrap;color:var(--ink-2)}
 td.phone a{white-space:nowrap;direction:ltr;display:inline-block;text-decoration:none;font-weight:600;color:var(--link)}
@@ -208,7 +211,7 @@ dialog::backdrop{background:rgb(20 20 22/.55)}
 .facts dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .facts a{color:var(--link)}
 .lbl{display:block;font-weight:600;font-size:1rem;margin:0 0 10px}
-.stbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.stbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
 .stbtn{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:600;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px}
 .stbtn[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 .stbtn[aria-pressed=true]::before{content:"✓";font-size:1.1rem}
@@ -217,7 +220,9 @@ textarea{min-height:130px;resize:vertical}
 .field{margin-bottom:14px}
 .field label{display:block;font-weight:600;margin-bottom:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.savebar{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.savebar{display:flex;align-items:center;gap:12px;margin-top:4px}
+.savebar .btn{min-width:168px}
+#dMsg,#aMsgOut{font-weight:600;transition:opacity .3s}
 .saved{color:var(--s-set);font-weight:600}
 .err{color:var(--err);font-weight:600}
 
@@ -238,13 +243,16 @@ textarea{min-height:130px;resize:vertical}
 .notif__x{background:none;border:0;color:var(--muted);font:inherit;font-weight:600;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tbtn.is-on{border-color:var(--brass);color:var(--brass)}
 @media (max-width:600px){.notif{flex-wrap:wrap;padding:14px 16px}.notif__act{width:100%}}
-.del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
+.del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2);text-align:center}
+.del__ask{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:transparent;color:var(--err);font:inherit;font-weight:600;cursor:pointer}
+.del__ask:hover{background:var(--danger-bg)}
 .del__ask svg{width:18px;height:18px}
+.del__box{max-width:420px;margin:0 auto}
 #rows tr,#cards .lead{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .is-pressing{transition:transform .5s ease,background-color .5s ease;transform:scale(.985);background-color:var(--danger-bg)!important}
 #delDlg .dlg{max-width:440px}
 .del__box{background:var(--danger-bg);border:1px solid var(--danger-line);border-radius:12px;padding:14px 16px}
-.del__box p{margin:0 0 12px;color:#5c1610}
+.del__box p{margin:0 0 12px;color:var(--err)}
 .del__btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn.btn--danger{background:#b3261e;color:#fff}
 .btn.btn--danger:hover{background:#9a1f18}
@@ -479,7 +487,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <textarea id="dNotes" placeholder="למשל: דיברנו, נקבעה סדנה ל-15 בחודש"></textarea>
       <div class="savebar"><button class="btn" id="dSave" type="button">שמירת ההערה</button><span id="dMsg" role="status"></span></div>
       <div class="del">
-        <button class="btn btn--danger del__ask" id="dDel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>מחיקת הפנייה</button>
+        <button class="del__ask" id="dDel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>מחיקת הפנייה</button>
         <div class="del__box" id="dDelBox" hidden>
           <p><b>למחוק את הפנייה של <span id="dDelName"></span>?</b><br>היא תימחק מהדשבורד ומגוגל שיטס, ואי אפשר לבטל את זה.</p>
           <div class="del__btns"><button class="btn btn--danger" id="dDelYes" type="button">כן, למחוק</button><button class="btn btn--ghost" id="dDelNo" type="button">ביטול</button></div>
@@ -494,7 +502,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     <div class="dlg__head"><div><h2 id="aH">פנייה חדשה</h2><p>למשל מישהו שהתקשר בטלפון</p></div><button class="x" type="button" data-close aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="dlg__body">
       <div class="row2"><div class="field"><label for="aName">שם</label><input id="aName" autocomplete="off"></div><div class="field"><label for="aPhone">טלפון</label><input id="aPhone" type="tel" dir="ltr" autocomplete="off"></div></div>
-      <div class="row2"><div class="field"><label for="aTopic">נושא</label><select id="aTopic"><option>סדנה זוגית או משפחתית</option><option>יום גיבוש או קבוצה</option><option>קורס נפחות בסיסי</option><option>הרצאה והדגמה לקבוצה</option><option>עבודה בהזמנה אישית</option><option>משהו אחר</option></select></div><div class="field"><label for="aEmail">אימייל (לא חובה)</label><input id="aEmail" type="email" dir="ltr" autocomplete="off"></div></div>
+      <div class="row2"><div class="field"><label for="aTopic">נושא</label><select id="aTopic"><option>כללי</option><option>סדנה זוגית או משפחתית</option><option>יום גיבוש או קבוצה</option><option>קורס נפחות בסיסי</option><option>הרצאה והדגמה לקבוצה</option><option>עבודה בהזמנה אישית</option><option>משהו אחר</option></select></div><div class="field"><label for="aEmail">אימייל (לא חובה)</label><input id="aEmail" type="email" dir="ltr" autocomplete="off"></div></div>
       <div class="field"><label for="aMsg">מה ביקש</label><textarea id="aMsg" style="min-height:90px"></textarea></div>
       <div class="field"><label for="aNotes">מה ענית / הערות</label><textarea id="aNotes" style="min-height:90px"></textarea></div>
       <div class="savebar"><button class="btn" type="submit">הוספה לרשימה</button><span id="aMsgOut" role="status"></span></div>
@@ -530,7 +538,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   // Greeting name: config USER_NAME, or the signed-in user's name if the API returns one (list -> {user}).
   let USER_NAME = 'אמנון';
   const greetName = () => (USER_NAME ? ', ' + USER_NAME : '');
-  let leads = [], sheetUrl = '', filter = 'all', query = '', range = 'all', sortK = 'date', sortDir = -1, shown = 20, lastSync = 0, current = null;
+  let leads = [], sheetUrl = '', filter = 'all', query = '', range = 'all', sortK = '', sortDir = -1, shown = 20, lastSync = 0, current = null;
 
   // ---------- data ----------
   function parse(r) {
@@ -610,11 +618,12 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   const coll = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
   function sorter(a, b) {
+    const k = sortK || 'date', dir = sortK ? sortDir : -1;
     let r;
-    if (sortK === 'date') r = (a.d || 0) - (b.d || 0) || a.row - b.row;
-    else if (sortK === 'status') r = STATUS.indexOf(a.status) - STATUS.indexOf(b.status) || (b.d || 0) - (a.d || 0);
-    else { const x = a[sortK] || '', y = b[sortK] || ''; if (!x !== !y) return x ? -1 : 1; r = coll.compare(x, y); }
-    return r * sortDir;
+    if (k === 'date') r = (a.d || 0) - (b.d || 0) || a.row - b.row;
+    else if (k === 'status') r = STATUS.indexOf(a.status) - STATUS.indexOf(b.status) || (b.d || 0) - (a.d || 0);
+    else { const x = a[k] || '', y = b[k] || ''; if (!x !== !y) return x ? -1 : 1; r = coll.compare(x, y); }
+    return r * dir;
   }
   function visible() { return leads.filter((l) => (filter === 'all' || l.status === filter) && inRange(l) && matches(l)).sort(sorter); }
   function drawHeads() {
@@ -731,7 +740,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       .filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     drawSt();
     $('dNotes').value = l.notes;
-    $('dMsg').textContent = ''; $('dMsg').className = '';
+    $('dMsg').textContent = ''; $('dMsg').className = ''; $('dMsg').style.opacity = '';
     $('dDelBox').hidden = true; $('dDel').hidden = false; $('dDelName').textContent = l.name || l.phone || 'הזאת';
     dlg.showModal();
   }
@@ -742,12 +751,13 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     const l = current, before = { status: l.status, notes: l.notes };
     Object.assign(l, patch);
     drawSt(); render();
-    $('dMsg').className = ''; $('dMsg').innerHTML = 'שומר' + DOTS;
-    if (btn) btnBusy(btn, true, 'שומר');
+    $('dMsg').style.opacity = '';
+    if (btn) btnBusy(btn, true, 'שומר'); else { $('dMsg').className = ''; $('dMsg').innerHTML = 'שומר' + DOTS; }
     try {
       const j = await api('update', { row: l.row, date: l.rawDate, phone: l.phone, ...patch });
       if (j.row) l.row = j.row;
-      $('dMsg').className = 'saved'; $('dMsg').textContent = '✓ נשמר בגוגל שיטס';
+      $('dMsg').className = 'saved'; $('dMsg').textContent = '✓ נשמר';
+      clearTimeout(save.t); save.t = setTimeout(() => { if ($('dMsg').classList.contains('saved')) { $('dMsg').style.opacity = '0'; setTimeout(() => { $('dMsg').textContent = ''; $('dMsg').className = ''; $('dMsg').style.opacity = ''; }, 300); } }, 2200);
       toast(okText);
     } catch (e) {
       Object.assign(l, before); drawSt(); render();
@@ -828,7 +838,14 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   $('statusSel').addEventListener('change', (e) => { filter = e.target.value; shown = 20; render(); });
   $('range').addEventListener('change', (e) => { range = e.target.value; $('customRange').hidden = range !== 'custom'; shown = 20; render(); });
   ['from', 'to'].forEach((id) => $(id).addEventListener('change', () => { shown = 20; render(); }));
-  $('heads').addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = k === 'date' ? -1 : 1; } render(); document.querySelector(`#heads button[data-k="${k}"]`).focus(); });
+  // Tri-state sort: 1st click ascending ▲, 2nd descending ▼, 3rd back to the default order (newest first).
+  $('heads').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k;
+    if (k !== sortK) { sortK = k; sortDir = 1; }
+    else if (sortDir === 1) { sortDir = -1; }
+    else { sortK = ''; sortDir = -1; }
+    render(); const el = document.querySelector(`#heads button[data-k="${k}"]`); if (el) el.focus();
+  });
   $('q').addEventListener('input', (e) => { query = e.target.value; shown = 20; render(); });
   $('waiting').addEventListener('click', (e) => { const b = e.target.closest('[data-row]'); if (b) open(b.dataset.row); });
   $('more').addEventListener('click', () => { shown += 20; render(); });
@@ -1002,7 +1019,8 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   // ---------- text size + colour theme: one tap cycles, the icon shows the state (remembered on this device) ----------
   const root = document.documentElement;
   const FS = ['s', 'm', 'l'], FS_TX = { s: 'קטן', m: 'בינוני', l: 'גדול' }, FS_IC = { s: '13px', m: '16px', l: '20px' };
-  const TH = ['light', 'mid', 'dark'], TH_TX = { light: 'בהיר', mid: 'ביניים', dark: 'כהה' }, TH_BG = { light: '#f4f2ee', mid: '#dcc8ac', dark: '#161513' };
+  const TH = ['light', 'dark'], TH_TX = { light: 'בהיר', dark: 'כהה' }, TH_BG = { light: '#f4f2ee', dark: '#161513' };
+  if (root.dataset.th === 'mid') { delete root.dataset.th; localStorage.removeItem('hb-th'); } // retired the beige mid theme
   function drawPrefs() {
     const fs = root.dataset.fs || 'm', th = root.dataset.th || 'light';
     if ($('fsIc')) $('fsIc').style.fontSize = FS_IC[fs];
@@ -1016,8 +1034,8 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   function setFs(fs) { if (fs === 'm') { delete root.dataset.fs; localStorage.removeItem('hb-fs'); } else { root.dataset.fs = fs; localStorage.setItem('hb-fs', fs); } }
   function setTh(th) { if (th === 'light') { delete root.dataset.th; localStorage.removeItem('hb-th'); } else { root.dataset.th = th; localStorage.setItem('hb-th', th); } }
   function bump(btn) { btn.classList.remove('is-bump'); void btn.offsetWidth; btn.classList.add('is-bump'); }
-  $('fsBtn').addEventListener('click', () => { setFs(FS[(FS.indexOf(root.dataset.fs || 'm') + 1) % 3]); drawPrefs(); bump($('fsBtn')); });
-  $('thBtn').addEventListener('click', () => { setTh(TH[(TH.indexOf(root.dataset.th || 'light') + 1) % 3]); drawPrefs(); bump($('thBtn')); });
+  $('fsBtn').addEventListener('click', () => { setFs(FS[(FS.indexOf(root.dataset.fs || 'm') + 1) % FS.length]); drawPrefs(); bump($('fsBtn')); });
+  $('thBtn').addEventListener('click', () => { setTh(TH[(TH.indexOf(root.dataset.th || 'light') + 1) % TH.length]); drawPrefs(); bump($('thBtn')); });
   drawPrefs();
   $('notifX').addEventListener('click', () => { localStorage.setItem('hb-notif-later', String(Date.now() + 7 * 864e5)); $('notif').hidden = true; });
   if (DEMO) { $('notif').hidden = false; $('bell').hidden = false; $('bellTx').textContent = 'התראות כבויות'; } else drawPush();

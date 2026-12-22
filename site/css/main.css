@@ -1545,3 +1545,6 @@ a:active img,button:active img,.is-press img,#services .board .is-press .board__
 @media (max-width:899px){.svc-flames img,.svc-flames:not(#x) img{object-fit:fill;height:min(40vh,320px)}}
 .svc-flames img,.svc-flames:not(#x) img{opacity:.07}
 #services:not(#x){background-color:#282b2f}
+
+/* 12-22 Roei: services loses the flames and gets the same soft texture as the contact section */
+#services::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .5 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}

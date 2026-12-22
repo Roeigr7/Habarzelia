@@ -1555,3 +1555,14 @@ a:active img,button:active img,.is-press img,#services .board .is-press .board__
 .reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.5),rgb(14 13 12/.5)),radial-gradient(60% 55%,rgb(12 11 10/.6),transparent 80%)}
 /* 12-22 Roei: no progress line when the whole carousel fits on screen */
 .carousel__ui[hidden],.svc-ui[hidden]{display:none!important}
+
+/* 12-22 Roei: button to the easy version (/easy/, large type, one page) in the header on every page */
+.easy-link{background:rgb(14 12 11/.78);display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.3rem .85rem;border:1px solid var(--dim);color:var(--chalk);font-weight:700;font-size:1rem;line-height:1.1;text-decoration:none;white-space:nowrap;transition:color .25s,border-color .25s}
+.easy-link:hover,.easy-link:focus-visible{color:var(--flame);border-color:var(--flame)}
+.easy-link__a{font-size:1.35rem;line-height:1;color:var(--flame)}
+.easy-link__a small{font-size:.62em}
+@media (min-width:1061px){.easy-link{order:1;margin-inline-start:auto}.nav .nav-cta{order:2}}
+@media (max-width:1060px){.easy-link{margin-inline-start:auto}}
+/* narrow laptops: the header row stays on one line with the extra button */
+.nav-list a,.nav-cta{white-space:nowrap}
+@media (min-width:1061px) and (max-width:1240px){.nav{gap:.6rem}.nav-list a{padding-inline:.45rem;font-size:.95rem}.nav .brand small{display:none}.easy-link{padding-inline:.6rem}.nav .nav-cta{padding-inline:1.1em}}

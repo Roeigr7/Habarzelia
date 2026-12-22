@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c1d1f">
+<title>הברזליה, גרסה קלה: אותיות גדולות וכל הפרטים בעמוד אחד</title>
+<meta name="description" content="סדנת נפחות, קורס והרצאות בקיבוץ רוחמה: מחירים, טלפון ודרכי הגעה בעמוד אחד, באותיות גדולות.">
+<!-- the same information as the full site, so only the full site is offered to search engines -->
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/assistant-hebrew-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/assistant-hebrew-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Easy version: one page, no motion, nothing hidden. Large type, contrast of 7:1 and up, tap targets of 64px and up */
+@font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/fonts/assistant-latin-400-normal.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"Assistant";font-weight:700;font-display:swap;src:url(/fonts/assistant-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-weight:700;font-display:swap;src:url(/fonts/assistant-latin-700-normal.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+2013-2014,U+2018-201E,U+2026}
+:root{--paper:#fbf8f1;--card:#fff;--ink:#1c1d1f;--soft:#43464a;--line:#8a857a;--brass:#f7ab00;--green:#17593f;--red:#8f1d12;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.375rem/1.6 "Assistant",Arial,sans-serif;padding-bottom:7.5rem}
+img,svg{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1{font-size:clamp(2.2rem,1.6rem + 2.8vw,3.4rem);line-height:1.15}
+h2{font-size:clamp(1.9rem,1.5rem + 1.8vw,2.6rem);line-height:1.2}
+h3{font-size:clamp(1.6rem,1.4rem + .8vw,1.9rem);line-height:1.25}
+a{color:var(--ink);text-underline-offset:.2em}
+:focus-visible{outline:4px solid #0b57d0;outline-offset:3px}
+.wrap{width:min(100% - 2.5rem,60rem);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top{background:var(--ink);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:5.25rem}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.6rem}
+.brand svg{width:3.2rem}
+.back{display:inline-flex;align-items:center;min-height:3.25rem;padding:.3rem 1rem;border:2px solid #fff;border-radius:6px;color:#fff;font-weight:700;font-size:1.15rem;line-height:1.2;text-align:center;text-decoration:none}
+section{padding-block:2.5rem}
+section+section{border-top:2px solid #d8d2c4}
+section h2{margin-bottom:1.25rem}
+.intro{display:grid;gap:1.75rem}
+.intro p{margin-top:.8rem}
+.photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.actions{display:grid;gap:1rem;margin-top:1.6rem}
+.big{display:flex;align-items:center;justify-content:center;gap:.8rem;width:100%;min-height:5rem;padding:.7rem 1.2rem;border:0;border-radius:8px;background:var(--brass);color:var(--ink);font:700 1.5rem/1.25 "Assistant",Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.big svg{width:2.1rem;flex:none}
+.big b{display:block;font-size:1.65rem;white-space:nowrap}
+.big--wa{background:var(--green);color:#fff}
+.big--dark{background:var(--ink);color:#fff}
+.big[disabled]{opacity:.7;cursor:default}
+@media (hover:hover){.big:hover{box-shadow:0 0 0 4px var(--ink)}.big--wa:hover,.big--dark:hover{box-shadow:0 0 0 4px var(--brass)}}
+.cards{display:grid;gap:1.5rem;list-style:none}
+.card{background:var(--card);border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.card__in{padding:1.4rem 1.3rem 1.6rem}
+.card .photo{border-radius:0;aspect-ratio:16/10}
+.card p{margin-top:.6rem}
+.price{display:block;margin-top:.9rem;padding:.55rem 1rem;background:#fdeec8;border-inline-start:6px solid var(--brass);font-weight:700;font-size:1.6rem;line-height:1.3}
+.qa{display:grid;gap:1.6rem}
+.qa dt{font-weight:700;font-size:1.5rem;line-height:1.35}
+.field{display:grid;gap:.4rem;margin-bottom:1.3rem}
+.field label{font-weight:700;font-size:1.5rem}
+.field input{width:100%;min-height:4.25rem;padding:.4rem 1rem;border:3px solid var(--soft);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:1.6rem}
+.field input[dir=ltr]{text-align:right}
+.field input[aria-invalid=true]{border-color:var(--red)}
+.err{color:var(--red);font-weight:700}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.msg{margin-top:1.2rem;padding:1.1rem 1.2rem;border-radius:8px;font-weight:700;background:#dff1e7;border:3px solid var(--green)}
+.msg a{white-space:nowrap}
+.msg.is-bad{background:#fbe6e2;border-color:var(--red)}
+.foot{padding-block:2rem;border-top:2px solid #d8d2c4;font-size:1.2rem}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem}
+.foot a{display:inline-flex;align-items:center;min-height:3rem}
+/* call and WhatsApp stay at hand at the bottom once the two big buttons at the top are out of view */
+.bar{position:fixed;inset:auto 0 0;z-index:5;background:#fff;border-top:3px solid var(--ink);padding:.75rem 0 max(.75rem,env(safe-area-inset-bottom))}
+.bar .wrap{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.bar .big{min-height:4.25rem;padding-inline:.5rem;font-size:1.4rem;gap:.5rem}
+.bar .big svg{width:1.8rem}
+.bar[hidden]{display:none}
+@media (min-width:800px){
+  .intro{grid-template-columns:1.1fr .9fr;align-items:center;gap:2.5rem}
+  .intro .photo{aspect-ratio:4/5;max-height:34rem}
+  .card{display:grid;grid-template-columns:2fr 3fr}
+  .card picture{position:relative;min-height:18rem}
+  .card .photo{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+  .card__in{padding:1.8rem}
+  .narrow{max-width:38rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand"><svg viewBox="396 576 1995 1501" aria-hidden="true"><path fill="#ffb000" fill-rule="evenodd" d="%LOGO_PATH%"/></svg>הברזליה</span>
+    <a class="back" href="/">לאתר הרגיל</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-labelledby="t">
+    <div>
+      <h1 id="t">באים לעבוד בברזל חם, ולוקחים הביתה מה שהכנתם</h1>
+      <p>אני אמנון גרינשפן, נפח כבר יותר מ-20 שנה. אני מלמד נפחות בקיבוץ רוחמה. לא צריך ניסיון ולא צריך כוח.</p>
+      <div class="actions" data-actions>
+        <a class="big" href="tel:+972542420588"><!-- include:icon-tel --><span>להתקשר לאמנון <b dir="ltr">054-242-0588</b></span></a>
+        <a class="big big--wa" href="https://wa.me/972542420588?text=%D7%94%D7%99%D7%99%20%D7%90%D7%9E%D7%A0%D7%95%D7%9F%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A4%D7%A8%D7%98%D7%99%D7%9D"><!-- include:icon-wa --><span>לכתוב בוואטסאפ</span></a>
+      </div>
+    </div>
+    <picture><source type="image/avif" srcset="/img/amnon-smithy-960.avif"><img class="photo" src="/img/amnon-smithy-960.webp" width="960" height="960" alt="אמנון גרינשפן עובד על הסדן בנפחייה" decoding="async"></picture>
+  </section>
+
+  <section aria-labelledby="what">
+    <h2 id="what">מה אפשר לעשות אצלי?</h2>
+    <ul class="cards">
+      <li class="card">
+        <picture><source type="image/avif" srcset="/img/course-3-960.avif"><img class="photo" src="/img/course-3-960.webp" width="960" height="1283" alt="שני משתתפים עובדים על הסדן בסדנה" loading="lazy" decoding="async"></picture>
+        <div class="card__in">
+          <h3>סדנה</h3>
+          <p>לזוגות, למשפחה ולחברים. מתאים גם ליום הולדת. מכינים חפץ מברזל, למשל מתלה או פמוט, ולוקחים אותו הביתה.</p>
+          <strong class="price">500 ₪ לאדם</strong>
+          <p>לפחות 2 אנשים. כל הציוד כלול במחיר.</p>
+        </div>
+      </li>
+      <li class="card">
+        <picture><source type="image/avif" srcset="/img/course-10-960.avif"><img class="photo" src="/img/course-10-960.webp" width="960" height="720" alt="תלמידים בקורס עובדים ליד הסדנים" loading="lazy" decoding="async"></picture>
+        <div class="card__in">
+          <h3>קורס למתחילים</h3>
+          <p>8 מפגשים, 4 שעות בכל מפגש. קבוצה קטנה, עד 7 תלמידים.</p>
+          <strong class="price">3,500 ₪ לכל הקורס</strong>
+          <p>מגיל 14, לנשים ולגברים.</p>
+        </div>
+      </li>
+      <li class="card">
+        <picture><source type="image/avif" srcset="/img/demo-watch-960.avif"><img class="photo" src="/img/demo-watch-960.webp" width="960" height="475" alt="קבוצה יושבת וצופה בעבודת הנפח" loading="lazy" decoding="async"></picture>
+        <div class="card__in">
+          <h3>הרצאה לקבוצות</h3>
+          <p>שעה של סיפורים, ורואים איך נפח עובד. יש קפה, תה ומים קרים, ויש שירותים במקום.</p>
+          <strong class="price">600 ₪ לקבוצה של עד 20 אנשים</strong>
+          <p>יותר מ-20 אנשים: 30 ₪ לאדם. עד 40 אנשים.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="way">
+    <h2 id="way">איך מגיעים?</h2>
+    <div class="narrow">
+      <p>הנפחייה נמצאת בקיבוץ רוחמה, בצפון הנגב. יש הרבה חניה ליד הנפחייה.</p>
+      <div class="actions"><a class="big big--dark" href="https://waze.com/ul?q=%D7%94%D7%91%D7%A8%D7%96%D7%9C%D7%99%D7%94%20%D7%A8%D7%95%D7%97%D7%9E%D7%94&amp;navigate=yes"><!-- include:icon-pin --><span>לנסוע לשם עם וויז</span></a></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ask">
+    <h2 id="ask">שאלות ותשובות</h2>
+    <dl class="qa narrow">
+      <div><dt>צריך להיות חזקים?</dt><dd>לא. הטכניקה עושה את העבודה, לא השרירים.</dd></div>
+      <div><dt>מה צריך להביא?</dt><dd>כלום. גם סינר ומשקפי מגן מקבלים אצלי.</dd></div>
+      <div><dt>איך קובעים?</dt><dd>מתקשרים אליי או כותבים לי בוואטסאפ, ונמצא יחד יום שנוח לכם.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="call">
+    <h2 id="call">רוצים שאני אתקשר אליכם?</h2>
+    <div class="narrow">
+      <p style="margin-bottom:1.3rem">כתבו שם וטלפון, ולחצו על הכפתור הצהוב.</p>
+      <form method="POST" action="/api/contact/" novalidate data-easy-form>
+        <p class="hp" aria-hidden="true"><label>לא למילוי <input name="company" tabindex="-1" autocomplete="off"></label></p>
+        <input type="hidden" name="topic" value="כללי">
+        <input type="hidden" name="message" value="מהגרסה הקלה באתר: נא להתקשר אליי.">
+        <div class="field"><label for="e-name">השם שלכם</label><input id="e-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="e-phone">מספר הטלפון</label><input id="e-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required></div>
+        <button class="big" type="submit">תתקשרו אליי</button>
+        <div role="status" aria-live="polite" data-msg></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><a href="/">לאתר הרגיל</a><a href="/accessibility/">הצהרת נגישות</a><a href="/privacy/">מדיניות פרטיות</a></div></footer>
+
+<nav class="bar" aria-label="יצירת קשר" data-bar>
+  <div class="wrap">
+    <a class="big" href="tel:+972542420588"><!-- include:icon-tel -->להתקשר</a>
+    <a class="big big--wa" href="https://wa.me/972542420588?text=%D7%94%D7%99%D7%99%20%D7%90%D7%9E%D7%A0%D7%95%D7%9F%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A4%D7%A8%D7%98%D7%99%D7%9D"><!-- include:icon-wa -->וואטסאפ</a>
+  </div>
+</nav>
+<script type="module" src="/js/easy.js"></script>
+</body>
+</html>

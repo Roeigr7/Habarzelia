@@ -13,6 +13,7 @@ const pages = {
   lectures: 'lectures/index.html',
   about: 'about/index.html',
   gallery: 'gallery/index.html',
+  easy: 'easy/index.html',
   thanks: 'thanks/index.html',
   privacy: 'privacy/index.html',
   accessibility: 'accessibility/index.html',

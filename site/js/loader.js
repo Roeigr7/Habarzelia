@@ -3,7 +3,7 @@
 const MIN = 1500; // one whole strike is always seen
 const MAX = 4500; // a slow network never holds the visitor longer than this
 
-export function runLoader({ film }) {
+export function runLoader({ film, video }) {
   const el = document.querySelector('[data-loader]');
   const html = document.documentElement;
   if (!el) return Promise.resolve();
@@ -18,6 +18,21 @@ export function runLoader({ film }) {
     [15, import('./scroll.js')],
     ...(film ? [[20, film]] : []),
   ];
+  // a tap while the page loads already counts as permission for sound. Safari grants it only to a film that was
+  // told to play inside the tap itself, so it is asked to, and put back at once
+  const TAPS = ['pointerup', 'touchend', 'click', 'keydown'];
+  const allow = () => {
+    if (!video || (navigator.userActivation && !navigator.userActivation.isActive)) return;
+    drop();
+    const silent = video.muted, ran = !video.paused;
+    video.muted = false;
+    video.play().catch(() => {});
+    video.pause();
+    video.muted = silent;
+    if (ran) video.play().catch(() => {});
+  };
+  const drop = () => TAPS.forEach((t) => removeEventListener(t, allow, true));
+  TAPS.forEach((t) => addEventListener(t, allow, true));
   const total = parts.reduce((n, [w]) => n + w, 0);
   let got = 0;
   parts.forEach(([w, p]) => Promise.resolve(p).catch(() => {}).then(() => { got += w / total; }));
@@ -26,6 +41,7 @@ export function runLoader({ film }) {
     let shown = 0, last = performance.now();
     const born = last;
     const end = () => {
+      drop();
       html.classList.remove('is-loading');
       el.classList.add('is-done');
       setTimeout(() => el.remove(), 600);

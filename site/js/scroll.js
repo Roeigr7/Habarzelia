@@ -38,7 +38,10 @@ function heroTitle() {
   const h = document.querySelector('.hero__title');
   if (!h) return;
   const lines = [...h.querySelectorAll('.line')];
-  const split = SplitText.create(lines, { type: 'chars', charsClass: 'ch' });
+  // the heading keeps its full text for screen readers; the split letters are hidden from them
+  h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+  const split = SplitText.create(lines, { type: 'chars', charsClass: 'ch', aria: 'none' });
+  lines.forEach((l) => l.setAttribute('aria-hidden', 'true'));
   gsap.set(lines, { clipPath: 'inset(-40% -8% -6% -8%)' });
   const tl = gsap.timeline({ onComplete: () => gsap.set(lines, { clearProps: 'clipPath' }) });
   tl.call(() => document.documentElement.classList.remove('hero-wait'), null, 0);

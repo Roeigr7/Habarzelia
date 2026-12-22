@@ -371,7 +371,7 @@ async function motion() {
     const film = bannerFilm();
     const popup = document.documentElement.classList.contains('intro-play') && document.querySelector('.intro__video');
     if (popup) { popup.preload = 'auto'; popup.src = introFile(); }
-    await runLoader({ film: film ? film.ready : popup ? new Promise((r) => popup.addEventListener('canplay', r, { once: true })) : null });
+    await runLoader({ video: film ? film.video : popup, film: film ? film.ready : popup ? new Promise((r) => popup.addEventListener('canplay', r, { once: true })) : null });
     if (film) film.start();
     await runIntro();
   }

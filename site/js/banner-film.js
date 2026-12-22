@@ -39,14 +39,18 @@ export function bannerFilm() {
   ready.then(() => { came = !v.error; if (!came) return; if (started) show(); else v.pause(); });
   silent();
 
-  // the first tap anywhere but on a link or a button turns the sound on (a scroll is not a tap for the browser)
+  // Where the browser held the sound back, the first tap on the page turns it on (a scroll is not a tap for the browser).
+  // Links are left out: they lead away from the film. The sound button has its own handler.
   const TAPS = ['pointerup', 'touchend', 'click', 'keydown'];
   const stopTaps = () => TAPS.forEach((t) => removeEventListener(t, tap, true));
   function tap(e) {
-    if (!started || !came || !seen || (e.target.closest && e.target.closest('a, button, input, select, textarea'))) return;
+    if (!started || !came || !seen || (e.target.closest && e.target.closest('a[href], .hero__film-ctl'))) return;
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
     stopTaps();
-    if (v.muted) loud();
+    if (!v.muted) return;
+    // still near the beginning: start over, so the film is heard from its first word
+    if (v.currentTime < 12) v.currentTime = 0;
+    loud();
   }
   TAPS.forEach((t) => addEventListener(t, tap, true));
 
@@ -61,6 +65,7 @@ export function bannerFilm() {
   }, { threshold: 0.15 }).observe(hero);
 
   return {
+    video: v,
     ready,
     start() {
       started = true;

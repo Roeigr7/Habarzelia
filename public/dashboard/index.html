@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#212326">
-<title>הפניות שלי · הברזליה</title>
+<title>הברזליה</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="manifest" href="/dashboard/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/dashboard/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="פניות">
+<meta name="apple-mobile-web-app-title" content="הברזליה">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>try{var d=document.documentElement,f=localStorage.getItem("hb-fs"),t=localStorage.getItem("hb-th");if(f)d.dataset.fs=f;if(t)d.dataset.th=t}catch(e){}</script>
 <style>
 @font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/fonts/assistant-hebrew-600-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
@@ -22,6 +23,7 @@
 @font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/fonts/assistant-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
 :root{
   --bg:#f4f2ee;--card:#fff;--ink:#1d1f22;--ink-2:#4a4f55;--ink-3:#6b7077;--line:#dedad3;--line-2:#ebe8e2;
+  --field:#fff;--zebra:#faf9f7;--hover:#fff8e6;--soft:#f0eee9;--link:#174c9b;--danger-bg:#fdeceb;--danger-line:#f1c3bf;--err:#b42318;--sel-bg:var(--plate);--sel-ink:#fff;--muted:#5b5f66;
   --plate:#212326;--brass:#f7ab00;--brass-d:#d99500;--ember:#c4580f;--focus:#1f5fbf;
   --s-new-bg:#fff1c2;--s-new:#6e4a00;--s-back-bg:#dbe7fb;--s-back:#1b3a78;--s-set-bg:#d7f3df;--s-set:#145230;--s-no-bg:#ebebea;--s-no:#4f4f4f;
   --r:12px;--shadow:0 1px 2px rgb(0 0 0/.05),0 4px 14px rgb(0 0 0/.05);
@@ -55,14 +57,27 @@ a{color:inherit}
 .hello{padding:24px 0 4px}
 .hello h1{margin:0;font-size:1.65rem;line-height:1.2;font-weight:600}
 .hello p{margin:.3rem 0 0;font-size:1.02rem;color:var(--ink-2)}
-.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.head .btn{margin-bottom:2px}
-.head__act{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.head .bellbtn{flex:none;align-self:center;margin-top:20px}
+.tools{display:flex;justify-content:flex-end;margin-top:14px}
+.head__act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pop{position:relative}
+.ctl{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
+.ctl svg{width:18px;height:18px}.ctl[aria-expanded=true]{border-color:var(--ink-3);color:var(--ink)}
+.ctl:focus-visible,.menu button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.menu{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:30;min-width:170px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgb(0 0 0/.18);padding:6px;display:grid;gap:2px}
+.menu[hidden]{display:none}
+.menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer;color:var(--ink);font-weight:600;font-size:1rem}
+.menu button:hover{background:var(--soft)}
+.menu button[aria-checked=true]{background:var(--soft)}
+.menu button[aria-checked=true]::after{content:"";margin-inline-start:auto;width:7px;height:12px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none}
+.sw--fs{border:0;border-radius:6px;display:grid;place-items:center;font-weight:700;line-height:1;color:var(--ink)}
 .vsw{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .vsw button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:.92rem}
 .vsw button+button{border-inline-start:2px solid var(--line)}
 .vsw button svg{width:18px;height:18px}
-.vsw button[aria-pressed=true]{background:var(--plate);color:#fff}
+.vsw button[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink)}
 .vsw button:focus-visible,.bellbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .bellbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
 .bellbtn svg{width:18px;height:18px}.bellbtn .b-on{display:none}
@@ -72,21 +87,21 @@ a{color:inherit}
 
 /* toolbar */
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:12px;margin:18px 0 14px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#faf9f7;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--zebra);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .seg button{border:0;border-inline-start:1px solid var(--line);background:transparent;min-height:40px;padding:0 14px;font-size:.95rem;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .seg button:first-child{border-inline-start:0}
 .seg button i{font-style:normal;font-weight:400;font-size:.85rem;color:var(--ink-3)}
-.seg button:hover{background:#f0eee9}
-.seg button[aria-pressed=true]{background:var(--plate);color:#fff}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink)}
 .seg button[aria-pressed=true] i{color:#d6d1c6}
 .fdate{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fdate select,.fdate input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;font-size:.95rem}
+.fdate select,.fdate input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:0 10px;font-size:.95rem}
 
 .msel{display:none;min-height:40px;border:1px solid var(--line);border-radius:10px;font-size:.95rem}
 @media (max-width:600px){.filters .seg{display:none}.msel{display:block;flex:1 1 40%}.filters>.fdate{flex:1 1 40%}.fdate select{width:100%}}
 .fdate .to{color:var(--ink-3);font-size:.9rem}
 .search{position:relative;flex:1 1 220px;max-width:340px;margin-inline-start:auto}
-.search input{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 40px 0 12px;font-size:.95rem}
+.search input{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 40px 0 12px;font-size:.95rem}
 .search svg{position:absolute;inset-inline-start:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--ink-3)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .btn.btn--sm{min-height:40px;padding:0 16px;font-size:.95rem}
@@ -95,7 +110,7 @@ a{color:inherit}
 .btn:hover{background:var(--brass-d)}
 .btn svg{width:20px;height:20px;flex:none}
 .btn--ghost{background:var(--card);border:2px solid var(--line);color:var(--ink)}
-.btn--ghost:hover{background:#f7f6f3}
+.btn--ghost:hover{background:var(--soft)}
 .btn--call{background:#1f5fbf;color:#fff}.btn--call:hover{background:#174c9b}
 .btn--wa{background:#2c6a56;color:#fff}.btn--wa:hover{background:#225545}
 .btn--mail{background:#4a4f55;color:#fff}.btn--mail:hover{background:#3a3e43}
@@ -112,13 +127,13 @@ thead th span.plain{display:block;padding:12px 14px}
 thead th button:hover .si{opacity:.6}
 thead th[aria-sort] .si{opacity:.85}
 tbody tr{border-top:1px solid var(--line-2);cursor:pointer}
-tbody tr:nth-child(even){background:#faf9f7}
-tbody tr:hover{background:#fff8e6}
+tbody tr:nth-child(even){background:var(--zebra)}
+tbody tr:hover{background:var(--hover)}
 tbody tr:focus-visible{outline-offset:-3px}
 td{padding:12px 14px;vertical-align:middle;font-size:.97rem}
 td.name{font-weight:600}
 td.date{white-space:nowrap;color:var(--ink-2)}
-td.phone a{white-space:nowrap;direction:ltr;display:inline-block;text-decoration:none;font-weight:600;color:#174c9b}
+td.phone a{white-space:nowrap;direction:ltr;display:inline-block;text-decoration:none;font-weight:600;color:var(--link)}
 td.phone a:hover{text-decoration:underline}
 td.msg,td.notes{color:var(--ink-2);max-width:340px}
 td.msg div,td.notes div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -137,7 +152,7 @@ td.go svg{width:18px;height:18px;display:block}
 
 /* stats */
 .sec{margin:0}.sec .tiles{margin-top:20px}
-.views{background:#fff;border-bottom:1px solid var(--line)}
+.views{background:var(--card);border-bottom:1px solid var(--line)}
 .views .wrap{display:flex;gap:6px}
 .view{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;font-weight:600;font-size:1rem;text-decoration:none;color:var(--ink-2);border-bottom:4px solid transparent;margin-bottom:-1px}
 .view svg{width:20px;height:20px}
@@ -148,7 +163,7 @@ td.go svg{width:18px;height:18px;display:block}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .waitlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .waitlist button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:start;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;font:inherit;color:inherit;cursor:pointer}
-.waitlist button:hover{background:#ece9e3}
+.waitlist button:hover{background:var(--soft)}
 .waitlist b{font-weight:600}.waitlist small{color:#a3261b;font-weight:600;white-space:nowrap}
 .tile{padding:20px 22px}
 .tile h3{font-weight:600;margin:0;font-size:.95rem;color:var(--ink-2);font-weight:600}
@@ -175,13 +190,13 @@ td.go svg{width:18px;height:18px;display:block}
 .foot{margin:44px 0 30px;color:var(--ink-3);font-size:.9rem;text-align:center}
 
 /* dialog */
-dialog{border:0;padding:0;border-radius:16px;width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);box-shadow:0 30px 80px rgb(0 0 0/.35);color:var(--ink)}
+dialog{border:0;padding:0;border-radius:16px;width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);box-shadow:0 30px 80px rgb(0 0 0/.35);color:var(--ink);background:var(--card)}
 dialog::backdrop{background:rgb(20 20 22/.55)}
 .dlg{display:flex;flex-direction:column;max-height:calc(100dvh - 20px)}
 .dlg__head{display:flex;align-items:flex-start;gap:12px;padding:22px 24px 14px;border-bottom:1px solid var(--line-2)}
 .dlg__head h2{margin:0;font-size:1.45rem;font-weight:600;line-height:1.2}
 .dlg__head p{margin:.2rem 0 0;color:var(--ink-3)}
-.x{margin-inline-start:auto;width:44px;height:44px;flex:none;border-radius:10px;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
+.x{margin-inline-start:auto;width:44px;height:44px;flex:none;border-radius:10px;border:2px solid var(--line);background:var(--field);color:var(--ink);display:grid;place-items:center}
 .x svg{width:24px;height:24px}
 .dlg__body{padding:18px 24px 24px;overflow:auto}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
@@ -189,23 +204,24 @@ dialog::backdrop{background:rgb(20 20 22/.55)}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0 0 20px}
 .facts dt{color:var(--ink-3);font-weight:600}
 .facts dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.facts a{color:var(--link)}
 .lbl{display:block;font-weight:600;font-size:1rem;margin:0 0 10px}
 .stbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
-.stbtn{min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px}
+.stbtn{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:600;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px}
 .stbtn[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 .stbtn[aria-pressed=true]::before{content:"✓";font-size:1.1rem}
-textarea,.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:1rem;line-height:1.5}
+textarea,.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field);color:var(--ink);font-size:1rem;line-height:1.5}
 textarea{min-height:130px;resize:vertical}
 .field{margin-bottom:14px}
 .field label{display:block;font-weight:600;margin-bottom:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .savebar{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
 .saved{color:var(--s-set);font-weight:600}
-.err{color:#b42318;font-weight:600}
+.err{color:var(--err);font-weight:600}
 
 /* login */
 .login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:var(--plate)}
-.login form{width:min(440px,100%);background:#fff;border-radius:16px;padding:34px 30px;text-align:center;box-shadow:0 30px 80px rgb(0 0 0/.4)}
+.login form{width:min(440px,100%);background:var(--card);border-radius:16px;padding:34px 30px;text-align:center;box-shadow:0 30px 80px rgb(0 0 0/.4)}
 .login img{height:70px;width:auto;margin-bottom:12px}
 .login h1{margin:0 0 4px;font-size:1.8rem}
 .login p{margin:0 0 22px;color:var(--ink-2)}
@@ -215,17 +231,17 @@ textarea{min-height:130px;resize:vertical}
 .notif{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:18px 0 16px;border-inline-start:5px solid var(--brass)}
 .notif__ic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff3cd;color:#7a5200;display:grid;place-items:center}
 .notif__ic svg{width:24px;height:24px}
-.notif__tx{flex:1;min-width:0}.notif__tx b{font-size:1.08rem}.notif__tx p{margin:2px 0 0;color:var(--muted,#5b5f66)}
+.notif__tx{flex:1;min-width:0}.notif__tx b{font-size:1.08rem}.notif__tx p{margin:2px 0 0;color:var(--muted)}
 .notif__act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.notif__x{background:none;border:0;color:var(--muted,#5b5f66);font:inherit;font-weight:600;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.notif__x{background:none;border:0;color:var(--muted);font:inherit;font-weight:600;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tbtn.is-on{border-color:var(--brass);color:#ffd36b}
 @media (max-width:600px){.notif{flex-wrap:wrap;padding:14px 16px}.notif__act{width:100%}}
 .del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
 .del__ask svg{width:18px;height:18px}
 #rows tr,#cards .lead{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.is-pressing{transition:transform .5s ease,background-color .5s ease;transform:scale(.985);background-color:#fdeceb!important}
+.is-pressing{transition:transform .5s ease,background-color .5s ease;transform:scale(.985);background-color:var(--danger-bg)!important}
 #delDlg .dlg{max-width:440px}
-.del__box{background:#fdeceb;border:1px solid #f1c3bf;border-radius:12px;padding:14px 16px}
+.del__box{background:var(--danger-bg);border:1px solid var(--danger-line);border-radius:12px;padding:14px 16px}
 .del__box p{margin:0 0 12px;color:#5c1610}
 .del__btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn.btn--danger{background:#b3261e;color:#fff}
@@ -271,20 +287,39 @@ textarea{min-height:130px;resize:vertical}
 .lead__meta{color:var(--ink-3);font-size:.95rem}
 .lead__msg{color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:980px){
-  #vLeads[data-view=table] .tablebox{overflow-x:auto}
-  #vLeads[data-view=table] th[data-k=topic],#vLeads[data-view=table] td.topic,#vLeads[data-view=table] th[data-k=msg],#vLeads[data-view=table] th[data-k=notes],#vLeads[data-view=table] td.msg,#vLeads[data-view=table] td.notes,#vLeads[data-view=table] td.go,#vLeads[data-view=table] thead th:last-child:not([data-k]){display:none}
+  #vLeads[data-view=table] .tablebox{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  #vLeads[data-view=table] table{width:max-content;min-width:100%}
+  #vLeads[data-view=table] td.topic{min-width:7em;max-width:10em}
+  #vLeads[data-view=table] td.msg,#vLeads[data-view=table] td.notes{min-width:11em;max-width:15em}
+  #vLeads[data-view=table] td.msg div,#vLeads[data-view=table] td.notes div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #vLeads[data-view=table] td.go,#vLeads[data-view=table] thead th:last-child:not([data-k]){display:none}
   #vLeads[data-view=table] td{padding:10px 6px;font-size:.86rem}
   #vLeads[data-view=table] thead th{font-size:.8rem}
   #vLeads[data-view=table] thead th button,#vLeads[data-view=table] thead th span.plain{padding:10px 6px}
   #vLeads[data-view=table] td.name{max-width:8.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #vLeads[data-view=table] td.date{font-size:.8rem}
   #vLeads[data-view=table] .pill{font-size:.78rem;padding:2px 8px}
-  .head{align-items:stretch}.head__act{width:100%}.head__act #addBtn{margin-inline-start:auto}
+  .tools{justify-content:stretch}.head__act{width:100%}.head__act #addBtn{margin-inline-start:auto}
 }
-@media (max-width:520px){.vsw .t,.bellbtn .t{display:none}.vsw button{padding:0 10px}.bellbtn{padding:0 10px}}
+@media (max-width:520px){.vsw .t,.ctl .t{display:none}.ctl{padding:0 10px}.vsw button{padding:0 10px}.bellbtn{padding:0 10px}}
 @media (max-width:520px){.top .wrap{gap:8px}.tbtn{padding:0 12px}.brand{gap:10px}.brand img{height:38px}.brand b{font-size:1.1rem}.brand span{display:none}.tbtn .t{display:none}.hello h1{font-size:1.6rem}.tile b{font-size:2.1rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-html .fdate select,html .msel,html .field select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7077' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 14px center;padding-inline-start:12px;padding-inline-end:38px;cursor:pointer}
+html .fdate select,html .msel,html .field select{-webkit-appearance:none;appearance:none;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7077' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 14px center;padding-inline-start:12px;padding-inline-end:38px;cursor:pointer}
+
+/* font size (Roei 12-22): small / medium (default) / large */
+:root[data-fs=s]{font-size:15.5px}:root[data-fs=l]{font-size:19px}
+@media (max-width:980px){:root[data-fs=s]{font-size:15px}:root[data-fs=l]{font-size:18.5px}}
+/* themes: light (default), mid, dark */
+:root[data-th=mid]{color-scheme:dark;--bg:#7d776f;--card:#625d56;--ink:#ffffff;--ink-2:#f6f2eb;--ink-3:#e9e3da;--line:#9d978d;--line-2:#827c73;--field:#57524c;--zebra:#78726a;--hover:#8c7b50;--soft:#716b63;--link:#d2e4ff;--danger-bg:#7a4a44;--danger-line:#a8665e;--err:#ffc2bb;--sel-bg:#f4f1ec;--sel-ink:#1d1f22;--muted:#f0eae2;--shadow:0 1px 3px rgb(0 0 0/.22),0 6px 18px rgb(0 0 0/.16)}
+:root[data-th=mid] tbody tr{background:#57524b}
+:root[data-th=mid] tbody tr:nth-child(even){background:var(--zebra)}
+:root[data-th=mid] tbody tr:hover{background:var(--hover)}
+:root[data-th=mid] .notif__ic{background:#4a3c14;color:#ffd36b}
+:root[data-th=mid] thead th{background:#2b2d31}
+:root[data-th=mid] ::placeholder,:root[data-th=dark] ::placeholder{color:var(--ink-3);opacity:.85}
+:root[data-th=dark]{color-scheme:dark;--bg:#141517;--card:#1f2124;--ink:#f1efe9;--ink-2:#cbc7bf;--ink-3:#a29d94;--line:#383b40;--line-2:#2c2f33;--field:#1a1c1f;--zebra:#24262a;--hover:#2e2b21;--soft:#2b2e32;--link:#8fb8ff;--danger-bg:#3a1d1b;--danger-line:#6b2b26;--err:#ff8a80;--sel-bg:#f2efe8;--sel-ink:#1d1f22;--muted:#b8b3aa;--shadow:0 1px 2px rgb(0 0 0/.4),0 4px 14px rgb(0 0 0/.3)}
+:root[data-th=mid] tbody tr{border-top-color:var(--line)}
+:root[data-th=dark] .notif__ic{background:#4a3c14;color:#ffd36b}
 </style>
 </head>
 <body>
@@ -293,7 +328,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 <section class="login" id="login" hidden>
   <form id="loginForm">
     <img src="/logo.svg" alt="הברזליה" width="93" height="70">
-    <h1>הפניות שלי</h1>
+    <h1>הברזליה</h1>
     <p>כניסה עם הסיסמה שלך</p>
     <label for="pw" class="lbl" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">סיסמה</label>
     <input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה" required>
@@ -305,7 +340,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 <div id="app">
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="/dashboard/"><img src="/logo.svg" alt="" width="61" height="46"><div><b>הפניות שלי</b><span>הברזליה · כל הפניות מהאתר</span></div></a>
+      <a class="brand" href="/dashboard/"><img src="/logo.svg" alt="" width="61" height="46"><div><b>הברזליה</b><span>כל הפניות מהאתר</span></div></a>
       <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="rdots" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span></span><span class="t">רענון</span></button>
       <a class="tbtn" id="sheetLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span class="t">גוגל שיטס</span></a>
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
@@ -320,13 +355,31 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     <div id="vLeads">
     <div class="head">
       <div class="hello"><h1 id="hi">שלום אמנון</h1><p id="summary"></p></div>
+      <button class="bellbtn" id="bell" type="button" hidden><svg class="b-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><svg class="b-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg><span class="t" id="bellTx">התראות</span></button>
+    </div>
+    <div class="tools">
       <div class="head__act">
         <div class="vsw" role="group" aria-label="תצוגה">
           <button type="button" data-view="table" aria-pressed="false" title="תצוגת טבלה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg><span class="t">טבלה</span></button>
           <button type="button" data-view="cards" aria-pressed="false" title="תצוגת כרטיסיות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg><span class="t">כרטיסיות</span></button>
         </div>
-        <button class="bellbtn" id="bell" type="button" hidden><svg class="b-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><svg class="b-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg><span class="t" id="bellTx">התראות</span></button>
-        <button class="btn btn--sm" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>פנייה חדשה</button>
+        <div class="pop">
+          <button type="button" class="ctl" id="fsBtn" aria-haspopup="true" aria-expanded="false" title="גודל כתב"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 14.5h6.4M15 19l3.2-8 3.2 8M16 16.5h4.4"/></svg><span class="t">גודל כתב</span></button>
+          <div class="menu" id="fsMenu" role="menu" hidden>
+            <button type="button" role="menuitemradio" data-fs="s" aria-checked="false"><span class="sw sw--fs" style="font-size:15px">א</span>קטן</button>
+            <button type="button" role="menuitemradio" data-fs="m" aria-checked="true"><span class="sw sw--fs" style="font-size:18px">א</span>בינוני</button>
+            <button type="button" role="menuitemradio" data-fs="l" aria-checked="false"><span class="sw sw--fs" style="font-size:22px">א</span>גדול</button>
+          </div>
+        </div>
+        <div class="pop">
+          <button type="button" class="ctl" id="thBtn" aria-haspopup="true" aria-expanded="false" title="צבע התצוגה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="t">צבע</span></button>
+          <div class="menu" id="thMenu" role="menu" hidden>
+            <button type="button" role="menuitemradio" data-th="light" aria-checked="true"><span class="sw" style="background:#f4f2ee"></span>בהיר</button>
+            <button type="button" role="menuitemradio" data-th="mid" aria-checked="false"><span class="sw" style="background:#7d776f"></span>ביניים</button>
+            <button type="button" role="menuitemradio" data-th="dark" aria-checked="false"><span class="sw" style="background:#141517"></span>כהה</button>
+          </div>
+        </div>
+        <button class="btn btn--sm" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>צור פנייה</button>
       </div>
     </div>
 
@@ -638,7 +691,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('dActs').innerHTML = (l.phone ? `<a class="btn btn--call" href="tel:${esc(tel(l.phone))}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>להתקשר</a>
       <a class="btn btn--wa" href="${esc(wa(l.phone))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>וואטסאפ</a>` : '') +
       (l.email ? `<a class="btn btn--mail" href="mailto:${esc(l.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>מייל</a>` : '');
-    $('dFacts').innerHTML = [['טלפון', l.phone && `<a href="tel:${esc(tel(l.phone))}" dir="ltr" style="font-weight:700;color:#174c9b">${esc(l.phone)}</a>`], ['אימייל', l.email && esc(l.email)], ['נושא', esc(l.topic)], ['מה כתב', esc(l.msg)], ['מאיפה', esc(pageName(l.page))]]
+    $('dFacts').innerHTML = [['טלפון', l.phone && `<a href="tel:${esc(tel(l.phone))}" dir="ltr" style="font-weight:700;color:var(--link)">${esc(l.phone)}</a>`], ['אימייל', l.email && esc(l.email)], ['נושא', esc(l.topic)], ['מה כתב', esc(l.msg)], ['מאיפה', esc(pageName(l.page))]]
       .filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     drawSt();
     $('dNotes').value = l.notes;
@@ -753,7 +806,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('vLeads').hidden = st;
     $('stats').hidden = !st || !lastSync;
     document.querySelectorAll('.view').forEach((a) => a.setAttribute('aria-current', a.dataset.v === (st ? 'stats' : 'leads') ? 'page' : 'false'));
-    document.title = (st ? 'נתונים' : 'הפניות שלי') + ' · הברזליה';
+    document.title = (st ? 'נתונים · ' : '') + 'הברזליה';
   }
   window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
   function showApp() { $('login').hidden = true; $('app').hidden = false; $('loading').hidden = true; $('tablebox').hidden = false; route(); }
@@ -826,7 +879,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('notifOn').hidden = st !== 'off';
     $('notifInstall').hidden = st !== 'install';
     $('notifTx').textContent = st === 'install' ? 'באייפון ההתראות עובדות רק כשהדשבורד מותקן במסך הבית. אחרי ההתקנה, פותחים אותו משם ולוחצים כאן על "הפעלת התראות".'
-      : st === 'denied' ? 'ההתראות חסומות בהגדרות של הטלפון. כדי לפתוח אותן: הגדרות ← התראות ← הפניות שלי, ולהפעיל.'
+      : st === 'denied' ? 'ההתראות חסומות בהגדרות של הטלפון. כדי לפתוח אותן: הגדרות ← התראות ← הברזליה, ולהפעיל.'
       : 'ההתראה קופצת מיד כשמישהו משאיר פרטים, גם כשהדשבורד סגור.';
     return st;
   }
@@ -875,6 +928,28 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   document.querySelectorAll('.vsw button').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('hb-view', b.dataset.view); drawView(); }));
   small.addEventListener('change', drawView);
   drawView();
+  // ---------- text size + colour theme (remembered on this device) ----------
+  const root = document.documentElement;
+  function drawPrefs() {
+    const fs = root.dataset.fs || 'm', th = root.dataset.th || 'light';
+    document.querySelectorAll('#fsMenu [data-fs]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.fs === fs)));
+    document.querySelectorAll('#thMenu [data-th]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.th === th)));
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = th === 'light' ? (tc.dataset.light || (tc.dataset.light = tc.content)) : th === 'mid' ? '#212326' : '#0e0f10';
+  }
+  function closeMenus(except) { document.querySelectorAll('.pop').forEach((p) => { if (p === except) return; p.querySelector('.menu').hidden = true; p.querySelector('.ctl').setAttribute('aria-expanded', 'false'); }); }
+  document.querySelectorAll('.pop').forEach((pop) => {
+    const btn = pop.querySelector('.ctl'), menu = pop.querySelector('.menu');
+    btn.addEventListener('click', (e) => { e.stopPropagation(); const open = menu.hidden; closeMenus(pop); menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) (menu.querySelector('[aria-checked=true]') || menu.querySelector('button')).focus(); });
+    menu.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.fs) { if (b.dataset.fs === 'm') { delete root.dataset.fs; localStorage.removeItem('hb-fs'); } else { root.dataset.fs = b.dataset.fs; localStorage.setItem('hb-fs', b.dataset.fs); } }
+      if (b.dataset.th) { if (b.dataset.th === 'light') { delete root.dataset.th; localStorage.removeItem('hb-th'); } else { root.dataset.th = b.dataset.th; localStorage.setItem('hb-th', b.dataset.th); } }
+      drawPrefs(); closeMenus(); btn.focus();
+    });
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.pop')) closeMenus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
+  drawPrefs();
   $('notifX').addEventListener('click', () => { localStorage.setItem('hb-notif-later', String(Date.now() + 7 * 864e5)); $('notif').hidden = true; });
   if (DEMO) { $('notif').hidden = false; $('bell').hidden = false; $('bellTx').textContent = 'התראות כבויות'; } else drawPush();
   if (DEMO) $('demoBar').hidden = false;

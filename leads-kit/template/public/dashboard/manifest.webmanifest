@@ -1,7 +1,7 @@
 {
   "id": "/dashboard/",
-  "name": "הפניות שלי · {{BRAND}}",
-  "short_name": "פניות",
+  "name": "{{BRAND}} · פניות",
+  "short_name": "{{BRAND}}",
   "description": "כל הפניות מאתר {{BRAND}}, מסונכרנות עם גוגל שיטס",
   "lang": "he",
   "dir": "rtl",

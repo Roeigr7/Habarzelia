@@ -1563,3 +1563,6 @@ a:active img,button:active img,.is-press img,#services .board .is-press .board__
 .slide .slide__img:focus-visible img,.slide__img.is-press img{scale:1.18;--lit:1.13}
 #services .board a:focus-visible .board__img img,#services .board .is-press .board__img img,#services .board a:active .board__img img{scale:1.06;--lit:1.13;translate:none}
 a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease-out}
+/* 12-22 Roei: a click gets its own small beat: the photo presses in a touch and flashes brighter, then settles back */
+.slide .slide__img.is-press img,.slide .slide__img:active img,.slide.is-focus .slide__img.is-press img{scale:1.14;--lit:1.24;transition-duration:.12s}
+#services .board .is-press .board__img img,#services .board a:active .board__img img,#services .board a.is-press:hover .board__img img{scale:1.025;--lit:1.24;transition-duration:.12s}

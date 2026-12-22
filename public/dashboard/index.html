@@ -15,21 +15,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>try{var d=document.documentElement,f=localStorage.getItem("hb-fs"),t=localStorage.getItem("hb-th");if(f)d.dataset.fs=f;if(t)d.dataset.th=t}catch(e){}</script>
 <style>
-@font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/fonts/assistant-hebrew-600-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/fonts/assistant-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
-@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/fonts/assistant-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/fonts/assistant-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
-@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/fonts/assistant-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/dashboard/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/dashboard/fonts/assistant-hebrew-600-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/dashboard/fonts/assistant-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/dashboard/fonts/assistant-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/dashboard/fonts/assistant-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/dashboard/fonts/assistant-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
 :root{
-  --bg:#f4f2ee;--card:#fff;--ink:#1d1f22;--ink-2:#4a4f55;--ink-3:#6b7077;--line:#dedad3;--line-2:#ebe8e2;
-  --field:#fff;--zebra:#faf9f7;--hover:#fff8e6;--soft:#f0eee9;--link:#174c9b;--danger-bg:#fdeceb;--danger-line:#f1c3bf;--err:#b42318;--sel-bg:var(--plate);--sel-ink:#fff;--muted:#5b5f66;
-  --plate:#212326;--brass:#f7ab00;--brass-d:#d99500;--ember:#c4580f;--focus:#1f5fbf;
+  --card:#fff;--bg:#f4f2ee;--ink:#211f1c;--ink-2:#524e47;--ink-3:#746f68;--line:#dfdad3;--line-2:#ece8e2;--zebra:#faf9f7;--hover:#fff7ec;--soft:#f1eee9;--muted:#635e57;--top-ink:#f3efe8;--top-sub:#c1c1c2;--top-btn:#2c2e31;--top-btn-h:#393b3e;--top-line:#4d4f51;--thead:#2b2d30;--chart:#dd9a13;--chart-now:#aa7610;--tip-bg:#ffeed5;--tip-ink:#674605; /* from the palette: tools/palette.mjs */
+  --field:#fff;--row:var(--card);--link:#174c9b;--danger-bg:#fdeceb;--danger-line:#f1c3bf;--err:#b42318;--sel-bg:var(--plate);--sel-ink:#fff;
+  --plate:#212326;--brass:#f7ab00;--brass-d:#d99500;--focus:#1f5fbf;
   --s-new-bg:#fff1c2;--s-new:#6e4a00;--s-back-bg:#dbe7fb;--s-back:#1b3a78;--s-set-bg:#d7f3df;--s-set:#145230;--s-no-bg:#ebebea;--s-no:#4f4f4f;
   --r:12px;--shadow:0 1px 2px rgb(0 0 0/.05),0 4px 14px rgb(0 0 0/.05);
   font-size:17px;
 }
 *{box-sizing:border-box}
+img[src^="/dashboard/logo."]{object-fit:contain}
 html{-webkit-text-size-adjust:100%}
 b,strong{font-weight:600}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -41,15 +42,15 @@ a{color:inherit}
 [hidden]{display:none!important}
 
 /* header */
-.top{background:var(--plate);color:#f2efe8}
+.top{background:var(--plate);color:var(--top-ink)}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:10px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;margin-inline-end:auto}
 .brand img{height:40px;width:auto}
 .brand b{font-size:1.2rem;font-weight:600;letter-spacing:.01em}
-.brand span{display:block;font-size:.85rem;color:#bdb8ae;font-weight:400}
-.top__meta{color:#cfcac0;font-size:.9rem}
-.tbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid #4a4f55;background:#2c2f33;color:#f2efe8;text-decoration:none;font-weight:600;font-size:.95rem}
-.tbtn:hover{background:#373b40}
+.brand span{display:block;font-size:.85rem;color:var(--top-sub);font-weight:400}
+.top__meta{color:var(--top-sub);font-size:.9rem}
+.tbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--top-line);background:var(--top-btn);color:var(--top-ink);text-decoration:none;font-weight:600;font-size:.95rem}
+.tbtn:hover{background:var(--top-btn-h)}
 .tbtn svg{width:18px;height:18px;flex:none}
 .tbtn .rdots{display:none;min-width:18px;justify-content:center}.tbtn.is-busy svg{display:none}.tbtn.is-busy .rdots{display:inline-flex}.rdots .dots{margin:0}
 
@@ -82,9 +83,9 @@ a{color:inherit}
 .vsw button:focus-visible,.bellbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .bellbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
 .bellbtn svg{width:18px;height:18px}.bellbtn .b-on{display:none}
-.bellbtn.is-on{border-color:var(--brass);color:var(--ink)}.bellbtn.is-on .b-on{display:block;color:var(--brass-d)}.bellbtn.is-on .b-off{display:none}
+.bellbtn.is-on{border-color:var(--brass);color:var(--ink)}.bellbtn.is-on .b-on{display:block;color:var(--chart)}.bellbtn.is-on .b-off{display:none}
 .bellbtn[hidden]{display:none}
-.hello p strong{color:var(--ink)}
+.hello p strong{color:var(--chart);font-weight:700}
 
 /* toolbar */
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:12px;margin:18px 0 14px}
@@ -94,7 +95,7 @@ a{color:inherit}
 .seg button i{font-style:normal;font-weight:400;font-size:.85rem;color:var(--ink-3)}
 .seg button:hover{background:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink)}
-.seg button[aria-pressed=true] i{color:#d6d1c6}
+.seg button[aria-pressed=true] i{color:inherit;opacity:.8}
 .fdate{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fdate select,.fdate input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:0 10px;font-size:.95rem}
 
@@ -107,20 +108,20 @@ a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .btn.btn--sm{min-height:40px;padding:0 16px;font-size:.95rem}
 .btn.btn--sm svg{width:18px;height:18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--brass);color:#1d1600;font-weight:600;font-size:1rem;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--brass);color:#211400;font-weight:600;font-size:1rem;text-decoration:none}
 .btn:hover{background:var(--brass-d)}
 .btn svg{width:20px;height:20px;flex:none}
 .btn--ghost{background:var(--card);border:2px solid var(--line);color:var(--ink)}
 .btn--ghost:hover{background:var(--soft)}
 .btn--call{background:#1f5fbf;color:#fff}.btn--call:hover{background:#174c9b}
 .btn--wa{background:#2c6a56;color:#fff}.btn--wa:hover{background:#225545}
-.btn--mail{background:#4a4f55;color:#fff}.btn--mail:hover{background:#3a3e43}
+.btn--mail{background:var(--plate);color:#fff}.btn--mail:hover{background:var(--top-btn-h)}
 
 /* table */
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line-2)}
 .tablebox{overflow:hidden}
 table{width:100%;border-collapse:collapse}
-thead th{position:sticky;top:0;background:#2b2d31;color:#fff;font-weight:600;text-align:start;font-size:.92rem;padding:0;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--thead);color:#fff;font-weight:600;text-align:start;font-size:.92rem;padding:0;white-space:nowrap}
 thead th button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:12px 14px;cursor:pointer}
 thead th button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 thead th span.plain{display:block;padding:12px 14px}
@@ -177,8 +178,8 @@ td.go svg{width:18px;height:18px;display:block}
 .panel .sub{margin:0 0 14px;color:var(--ink-3);font-size:.92rem}
 .months{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;gap:8px;height:240px;padding-top:6px;border-bottom:2px solid var(--line)}
 .months div{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.months i{display:block;width:100%;max-width:46px;min-height:2px;background:#e09a12;border-radius:5px 5px 0 0}
-.months div.now i{background:#b86a00}
+.months i{display:block;width:100%;max-width:46px;min-height:2px;background:var(--chart);border-radius:5px 5px 0 0}
+.months div.now i{background:var(--chart-now)}
 .months span{display:block;margin-bottom:4px;text-align:center;font-weight:600;font-size:.95rem;color:var(--ink)}
 .mlabels{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:8px;text-align:center;color:var(--ink-3);font-size:.85rem}
 .hbars{display:grid;gap:14px;margin:0;padding:0;list-style:none}
@@ -186,7 +187,7 @@ td.go svg{width:18px;height:18px;display:block}
 .hbars .lab{font-weight:600}
 .hbars .val{font-weight:600;color:var(--ink-2)}
 .hbars .track{grid-column:1/-1;height:14px;background:var(--line-2);border-radius:7px;overflow:hidden}
-.hbars .track i{display:block;height:100%;border-radius:7px;background:#e09a12}
+.hbars .track i{display:block;height:100%;border-radius:7px;background:var(--chart)}
 .hbars .track i.st-חדש{background:#e0a400}.hbars .track i.st-חזרתי{background:#3b6fd1}.hbars .track i.st-נקבע{background:#2e8b57}.hbars .track i.st-לא{background:#9a9a98}
 .foot{margin:44px 0 30px;color:var(--ink-3);font-size:.9rem;text-align:center}
 
@@ -230,12 +231,12 @@ textarea{min-height:130px;resize:vertical}
 .login .btn{width:100%;min-height:52px;font-size:1.2rem}
 
 .notif{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:18px 0 16px;border-inline-start:5px solid var(--brass)}
-.notif__ic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff3cd;color:#7a5200;display:grid;place-items:center}
+.notif__ic{flex:none;width:46px;height:46px;border-radius:50%;background:var(--tip-bg);color:var(--tip-ink);display:grid;place-items:center}
 .notif__ic svg{width:24px;height:24px}
 .notif__tx{flex:1;min-width:0}.notif__tx b{font-size:1.08rem}.notif__tx p{margin:2px 0 0;color:var(--muted)}
 .notif__act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .notif__x{background:none;border:0;color:var(--muted);font:inherit;font-weight:600;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.tbtn.is-on{border-color:var(--brass);color:#ffd36b}
+.tbtn.is-on{border-color:var(--brass);color:var(--brass)}
 @media (max-width:600px){.notif{flex-wrap:wrap;padding:14px 16px}.notif__act{width:100%}}
 .del{margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
 .del__ask svg{width:18px;height:18px}
@@ -249,8 +250,8 @@ textarea{min-height:130px;resize:vertical}
 .btn.btn--danger:hover{background:#9a1f18}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--plate);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50;box-shadow:0 10px 30px rgb(0 0 0/.3)}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.demo{background:#fff1c2;color:#6e4a00;text-align:center;padding:10px;font-weight:600}
-.loading{padding:60px 20px;text-align:center;color:var(--ink-2);font-size:1.15rem}
+.demo{background:var(--tip-bg);color:var(--tip-ink);text-align:center;padding:10px;font-weight:600}
+.loading{padding:22px 0;text-align:center;color:var(--ink-2);font-size:1.15rem}
 .dots{display:inline-flex;gap:4px;vertical-align:middle;margin-inline-start:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.25;animation:dot 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -311,15 +312,36 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 :root[data-fs=s]{font-size:14px}:root[data-fs=l]{font-size:21px}
 @media (max-width:980px){:root[data-fs=s]{font-size:13.5px}:root[data-fs=l]{font-size:20.5px}}
 /* themes: light (default), mid, dark */
-:root[data-th=mid]{color-scheme:light;--bg:#dfc7ad;--card:#ecdcc9;--ink:#2a1f14;--ink-2:#45372a;--ink-3:#5e4e3e;--line:#c4a688;--line-2:#d5bda3;--field:#f4eadf;--zebra:#e2cbb1;--hover:#f3dfb0;--soft:#e6d2bb;--link:#1d4c94;--danger-bg:#f4d6cd;--danger-line:#d29a8c;--err:#8f1d12;--sel-bg:#2f261d;--sel-ink:#fff;--muted:#45372a;--shadow:0 1px 3px rgb(80 50 20/.12),0 6px 18px rgb(80 50 20/.1)}
-:root[data-th=mid] tbody tr{background:#f3e8db}
+:root[data-th=mid]{color-scheme:light;--bg:#dcc8ac;--card:#ebddc9;--ink:#282013;--ink-2:#433829;--ink-3:#5c4f3d;--line:#c0a886;--line-2:#d2bea2;--field:#f3eadf;--row:#f2e8db;--zebra:#e0ccb0;--hover:#fadcb1;--soft:#e4d3ba;--sel-bg:#2e271c;--muted:#433829;--chart:#be8307;--chart-now:#8b600e;--link:#1d4c94;--danger-bg:#f4d6cd;--danger-line:#d29a8c;--err:#8f1d12;--sel-ink:#fff;--shadow:0 1px 3px rgb(0 0 0/.1),0 6px 18px rgb(0 0 0/.09)}
+:root[data-th=mid] tbody tr{background:var(--row)}
 :root[data-th=mid] tbody tr:nth-child(even){background:var(--zebra)}
 :root[data-th=mid] tbody tr:hover{background:var(--hover)}
-:root[data-th=mid] thead th{background:#2b2d31}
+
 :root[data-th=dark] ::placeholder{color:var(--ink-3);opacity:.85}
-:root[data-th=dark]{color-scheme:dark;--bg:#141517;--card:#1f2124;--ink:#f1efe9;--ink-2:#cbc7bf;--ink-3:#a29d94;--line:#383b40;--line-2:#2c2f33;--field:#1a1c1f;--zebra:#24262a;--hover:#2e2b21;--soft:#2b2e32;--link:#8fb8ff;--danger-bg:#3a1d1b;--danger-line:#6b2b26;--err:#ff8a80;--sel-bg:#f2efe8;--sel-ink:#1d1f22;--muted:#b8b3aa;--shadow:0 1px 2px rgb(0 0 0/.4),0 4px 14px rgb(0 0 0/.3)}
+:root[data-th=dark]{color-scheme:dark;--bg:#161513;--card:#23211e;--ink:#f2eee9;--ink-2:#ccc7bf;--ink-3:#a39d94;--line:#3e3a35;--line-2:#312e2a;--field:#1e1c19;--zebra:#282622;--hover:#302a21;--soft:#302d29;--sel-bg:#f3efe8;--sel-ink:#211f1c;--muted:#b9b3aa;--chart:#f7ab00;--chart-now:#fbd580;--tip-bg:#4d3919;--tip-ink:#fdcf8b;--link:#8fb8ff;--danger-bg:#3a1d1b;--danger-line:#6b2b26;--err:#ff8a80;--shadow:0 1px 2px rgb(0 0 0/.4),0 4px 14px rgb(0 0 0/.3)}
 :root[data-th=mid] tbody tr{border-top-color:var(--line)}
-:root[data-th=dark] .notif__ic{background:#4a3c14;color:#ffd36b}
+
+/* loading everywhere: button spinner + list skeleton (added) */
+.spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-top-color:transparent;opacity:.9;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn[aria-busy=true],.btn:disabled{opacity:.82;cursor:default}
+.skel{display:grid;gap:10px;max-width:900px;margin:0 auto}
+.skel span{display:block;height:54px;border-radius:12px;background:linear-gradient(90deg,var(--soft) 25%,var(--line) 37%,var(--soft) 63%);background-size:400% 100%;animation:shim 1.3s ease infinite}
+@keyframes shim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.bellbtn.is-busy{pointer-events:none;opacity:.85}
+.bellbtn.is-busy svg{display:none}
+.bellbtn.is-busy::before{content:"";width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-top-color:transparent;animation:spin .7s linear infinite}
+/* font-size + theme: one-tap cycle, the icon shows the state (added) */
+.cyc__ic{display:grid;place-items:center;width:22px;height:22px;flex:none}
+.cyc__ic--fs{font-weight:700;line-height:1;color:var(--ink);transition:font-size .12s}
+.cyc__ic--th{width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+@keyframes cycpop{0%{transform:scale(.82)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.cyc.is-bump .cyc__ic{animation:cycpop .22s ease}
+/* customers tab (added, shown only when installed with it) */
+.st-לקוח{background:var(--tip-bg);color:var(--tip-ink)}
+.hbars .track i.st-לקוח{background:var(--chart)}
+@media (prefers-reduced-motion:reduce){.spin,.bellbtn.is-busy::before{animation-duration:1.6s}.skel span{animation-duration:3s}.cyc.is-bump .cyc__ic{animation:none}}
+
 </style>
 </head>
 <body>
@@ -327,7 +349,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 
 <section class="login" id="login" hidden>
   <form id="loginForm">
-    <img src="/logo.svg" alt="הברזליה" width="93" height="70">
+    <img src="/dashboard/logo.svg" alt="הברזליה" width="93" height="70">
     <h1>הברזליה</h1>
     <p>כניסה עם הסיסמה שלך</p>
     <label for="pw" class="lbl" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">סיסמה</label>
@@ -340,7 +362,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 <div id="app">
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="/dashboard/"><img src="/logo.svg" alt="" width="61" height="46"><div><b>הברזליה</b><span>כל הפניות מהאתר</span></div></a>
+      <a class="brand" href="/dashboard/"><img src="/dashboard/logo.svg" alt="" width="61" height="46"><div><b>הברזליה</b><span>כל הפניות מהאתר</span></div></a>
       <button class="tbtn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="rdots" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span></span><span class="t">רענון</span></button>
       <a class="tbtn" id="sheetLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span class="t">גוגל שיטס</span></a>
       <button class="tbtn" id="logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="t">יציאה</span></button>
@@ -349,12 +371,18 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   <nav class="views" aria-label="עמודים"><div class="wrap">
     <a href="#" class="view" data-v="leads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>פניות</a>
     <a href="#stats" class="view" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>נתונים</a>
+    <a href="#customers" class="view" data-v="customers" id="custNav" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-8 0v1"/><circle cx="12" cy="8" r="3.2"/></svg>לקוחות</a>
   </div></nav>
 
   <main class="wrap">
     <div id="vLeads">
+    <div class="card notif" id="notif" hidden>
+      <div class="notif__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div>
+      <div class="notif__tx"><b>לקבל התראה לטלפון על כל פנייה חדשה?</b><p id="notifTx" hidden></p></div>
+      <div class="notif__act"><button class="btn btn--sm" id="notifOn" type="button">הפעלת התראות</button><a class="btn btn--sm" id="notifInstall" href="/dashboard/install/" hidden>איך מתקינים</a><button class="notif__x" id="notifX" type="button">לא עכשיו</button></div>
+    </div>
     <div class="head">
-      <div class="hello"><h1 id="hi">שלום אמנון</h1><p id="summary"></p></div>
+      <div class="hello"><h1 id="hi">שלום</h1><p id="summary"></p></div>
       <button class="bellbtn" id="bell" type="button" hidden><svg class="b-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><svg class="b-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg><span class="t" id="bellTx">התראות</span></button>
     </div>
     <div class="tools">
@@ -363,30 +391,10 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
           <button type="button" data-view="table" aria-pressed="false" title="תצוגת טבלה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg><span class="t">טבלה</span></button>
           <button type="button" data-view="cards" aria-pressed="false" title="תצוגת כרטיסיות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg><span class="t">כרטיסיות</span></button>
         </div>
-        <div class="pop">
-          <button type="button" class="ctl" id="fsBtn" aria-haspopup="true" aria-expanded="false" title="גודל כתב"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-13 5 13M4.8 14.5h6.4M15 19l3.2-8 3.2 8M16 16.5h4.4"/></svg><span class="t">גודל כתב</span></button>
-          <div class="menu" id="fsMenu" role="menu" hidden>
-            <button type="button" role="menuitemradio" data-fs="s" aria-checked="false"><span class="sw sw--fs" style="font-size:15px">א</span>קטן</button>
-            <button type="button" role="menuitemradio" data-fs="m" aria-checked="true"><span class="sw sw--fs" style="font-size:18px">א</span>בינוני</button>
-            <button type="button" role="menuitemradio" data-fs="l" aria-checked="false"><span class="sw sw--fs" style="font-size:22px">א</span>גדול</button>
-          </div>
-        </div>
-        <div class="pop">
-          <button type="button" class="ctl" id="thBtn" aria-haspopup="true" aria-expanded="false" title="צבע התצוגה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="t">צבע</span></button>
-          <div class="menu" id="thMenu" role="menu" hidden>
-            <button type="button" role="menuitemradio" data-th="light" aria-checked="true"><span class="sw" style="background:#f4f2ee"></span>בהיר</button>
-            <button type="button" role="menuitemradio" data-th="mid" aria-checked="false"><span class="sw" style="background:#dfc7ad"></span>ביניים</button>
-            <button type="button" role="menuitemradio" data-th="dark" aria-checked="false"><span class="sw" style="background:#141517"></span>כהה</button>
-          </div>
-        </div>
+        <button type="button" class="ctl cyc" id="fsBtn" title="גודל כתב"><span class="cyc__ic cyc__ic--fs" id="fsIc" aria-hidden="true">A</span><span class="t" id="fsTx">בינוני</span></button>
+        <button type="button" class="ctl cyc" id="thBtn" title="צבע התצוגה"><span class="cyc__ic cyc__ic--th" id="thSw" aria-hidden="true"></span><span class="t" id="thTx">בהיר</span></button>
         <button class="btn btn--sm" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>צור פנייה</button>
       </div>
-    </div>
-
-    <div class="card notif" id="notif" hidden>
-      <div class="notif__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div>
-      <div class="notif__tx"><b>לקבל התראה לטלפון על כל פנייה חדשה?</b><p id="notifTx">ההתראה קופצת מיד כשמישהו משאיר פרטים, גם כשהדשבורד סגור.</p></div>
-      <div class="notif__act"><button class="btn btn--sm" id="notifOn" type="button">הפעלת התראות</button><a class="btn btn--sm" id="notifInstall" href="/dashboard/install/" hidden>איך מתקינים</a><button class="notif__x" id="notifX" type="button">לא עכשיו</button></div>
     </div>
 
     <div class="card filters">
@@ -400,7 +408,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       <div class="search"><label for="q" class="sr">חיפוש</label><input id="q" type="search" placeholder="חיפוש לפי שם, טלפון או נושא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
     </div>
 
-    <div class="loading" id="loading">טוען את הפניות <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="loading" id="loading" role="status" aria-label="טוען את הפניות"><div class="skel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div><span class="sr">טוען את הפניות…</span></div>
     <div class="card tablebox" id="tablebox" hidden>
       <table>
         <thead><tr id="heads"><th data-k="date">תאריך</th><th data-k="name">שם</th><th data-k="phone">טלפון</th><th data-k="topic">נושא</th><th data-k="msg">הודעה</th><th data-k="status">מצב</th><th data-k="notes">מה ענית / הערות</th><th><span class="sr">פתיחה</span></th></tr></thead>
@@ -440,7 +448,11 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
         <div class="card panel"><h3>מחכות הכי הרבה זמן</h3><p class="sub">פניות במצב "חדש" שעוד לא חזרת אליהן</p><ul class="waitlist" id="waiting"></ul></div>
       </div>
     </section>
-    <p class="foot">הכל מסונכרן עם גוגל שיטס: מה שמשנים כאן נשמר שם, ומה שמשנים שם מופיע כאן.</p>
+
+    <section class="sec" id="customers" aria-labelledby="custH" hidden>
+      <div class="hello"><h1 id="custH">לקוחות</h1><p id="custCount"></p></div>
+      <div class="cards" id="custList" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+    </section>
   </main>
 </div>
 
@@ -494,7 +506,8 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
 
 <script>
 (() => {
-  const STATUS = ['חדש', 'חזרתי אליו', 'נקבע', 'לא רלוונטי'];
+  const CUSTOMERS = '0' === '1';
+  const STATUS = CUSTOMERS ? ['חדש', 'חזרתי אליו', 'נקבע', 'לא רלוונטי', 'לקוח'] : ['חדש', 'חזרתי אליו', 'נקבע', 'לא רלוונטי'];
   const cls = (s) => 'st-' + String(s || 'חדש').split(' ')[0];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -503,6 +516,9 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   const PAGES = { '/': 'דף הבית', '/workshops/': 'סדנאות', '/course/': 'קורס', '/lectures/': 'הרצאות', '/about/': 'אודות', '/gallery/': 'גלריה', '/articles/': 'מאמרים', 'הוזן ידנית': 'הוזן ידנית (טלפון)' };
   const pageName = (p) => PAGES[p] || (String(p).startsWith('/articles/') ? 'מאמרים' : p || 'לא ידוע');
 
+  // Greeting name: config USER_NAME, or the signed-in user's name if the API returns one (list -> {user}).
+  let USER_NAME = 'אמנון';
+  const greetName = () => (USER_NAME ? ', ' + USER_NAME : '');
   let leads = [], sheetUrl = '', filter = 'all', query = '', range = 'all', sortK = 'date', sortDir = -1, shown = 20, lastSync = 0, current = null;
 
   // ---------- data ----------
@@ -529,6 +545,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     try {
       const j = await api('list');
       sheetUrl = j.url || sheetUrl;
+      if (j.user) USER_NAME = String(j.user);
       leads = j.rows.map(parse).sort((a, b) => (b.d || 0) - (a.d || 0) || b.row - a.row);
       lastSync = Date.now();
       showApp();
@@ -540,6 +557,13 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   // Three moving dots next to "updated" whenever the list is loading.
   const DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
   function busy(on) { const r = $('refresh'); r.classList.toggle('is-busy', on); r.setAttribute('aria-busy', on ? 'true' : 'false'); }
+  // A spinner on any button while it works, and on the bell (added: loading everywhere).
+  function btnBusy(btn, on, txt) {
+    if (!btn) return;
+    if (on) { if (btn.dataset.html == null) btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.innerHTML = '<span class="spin" aria-hidden="true"></span>' + (txt ? '<span>' + txt + '</span>' : ''); }
+    else { btn.disabled = false; btn.removeAttribute('aria-busy'); if (btn.dataset.html != null) { btn.innerHTML = btn.dataset.html; delete btn.dataset.html; } }
+  }
+  function bellBusy(on) { const b = $('bell'); if (!b) return; b.disabled = on; b.classList.toggle('is-busy', on); b.setAttribute('aria-busy', on ? 'true' : 'false'); }
 
   // ---------- render ----------
   const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -597,7 +621,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('statusSel').innerHTML = [['all', 'כל המצבים', pool.length], ...STATUS.map((s) => [s, s, pool.filter((l) => l.status === s).length])].map(([k, t, n]) => `<option value="${esc(k)}"${filter === k ? ' selected' : ''}>${esc(t)} (${n})</option>`).join('');
     drawHeads();
     const h = new Date().getHours();
-    $('hi').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : 'ערב טוב') + ', אמנון';
+    $('hi').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : 'ערב טוב') + greetName();
     $('summary').innerHTML = counts['חדש'] ? `יש <strong>${counts['חדש'] === 1 ? 'פנייה חדשה אחת' : counts['חדש'] + ' פניות חדשות'}</strong> שמחכות לך.` : 'אין פניות חדשות שמחכות לך. הכל מטופל.';
 
     const list = visible(), page = list.slice(0, shown);
@@ -615,6 +639,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       || `<div class="card empty">${leads.length ? 'אין פניות שמתאימות לסינון.' : 'עדיין אין פניות.'}</div>`;
     $('moreBox').hidden = list.length <= shown;
     stats(counts);
+    if (CUSTOMERS) renderCustomers();
     tick();
   }
   function tick() {
@@ -796,25 +821,43 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   $('rows').addEventListener('click', (e) => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-row]'); if (tr) open(tr.dataset.row); });
   $('rows').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-row]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(tr.dataset.row); } });
   $('cards').addEventListener('click', (e) => { const c = e.target.closest('[data-row]'); if (c) open(c.dataset.row); });
+  if ($('custList')) $('custList').addEventListener('click', (e) => { const c = e.target.closest('[data-row]'); if (c) open(c.dataset.row); });
+  if (CUSTOMERS && $('custNav')) $('custNav').hidden = false;
   $('refresh').addEventListener('click', async () => { await load(); toast('הרשימה עודכנה'); });
   $('logout').addEventListener('click', async () => { try { await api('logout', {}); } catch {} showLogin(); });
 
   // ---------- login ----------
   function showLogin() { $('app').hidden = true; $('login').hidden = false; $('pw').focus(); }
   function route() {
-    const st = location.hash === '#stats';
-    $('vLeads').hidden = st;
-    $('stats').hidden = !st || !lastSync;
-    document.querySelectorAll('.view').forEach((a) => a.setAttribute('aria-current', a.dataset.v === (st ? 'stats' : 'leads') ? 'page' : 'false'));
-    document.title = (st ? 'נתונים · ' : '') + 'הברזליה';
+    const h = location.hash;
+    const page = h === '#stats' ? 'stats' : (CUSTOMERS && h === '#customers') ? 'customers' : 'leads';
+    $('vLeads').hidden = page !== 'leads';
+    $('stats').hidden = page !== 'stats' || !lastSync;
+    if ($('customers')) $('customers').hidden = page !== 'customers' || !lastSync;
+    if (page === 'customers') renderCustomers();
+    document.querySelectorAll('.view').forEach((a) => a.setAttribute('aria-current', a.dataset.v === page ? 'page' : 'false'));
+    document.title = (page === 'stats' ? 'נתונים · ' : page === 'customers' ? 'לקוחות · ' : '') + 'הברזליה';
+  }
+  function renderCustomers() {
+    if (!CUSTOMERS || !$('custList')) return;
+    const cs = leads.filter((l) => l.status === 'לקוח').sort((a, b) => (b.d || 0) - (a.d || 0) || b.row - a.row);
+    $('custCount').textContent = cs.length ? (cs.length === 1 ? 'לקוח אחד' : cs.length + ' לקוחות') : 'עדיין אין לקוחות';
+    $('custList').innerHTML = cs.map((l) => `<button type="button" class="card lead" data-row="${l.row}">
+      <span class="lead__top"><b>${esc(l.name || 'ללא שם')}</b>${l.phone ? `<span class="lead__meta" dir="ltr">${esc(l.phone)}</span>` : ''}</span>
+      <span class="lead__meta">${[l.topic, l.email].filter(Boolean).map(esc).join(' · ')}</span>
+      ${l.notes ? `<span class="lead__msg">${esc(l.notes)}</span>` : ''}</button>`).join('')
+      || `<div class="card empty">עדיין אין לקוחות. בכרטיס של פנייה סמנו מישהו כ"לקוח" והוא יופיע כאן.</div>`;
   }
   window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
   function showApp() { $('login').hidden = true; $('app').hidden = false; $('loading').hidden = true; $('tablebox').hidden = false; route(); }
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('loginErr').textContent = '';
+    const sb = e.submitter || $('loginForm').querySelector('button[type=submit]');
+    btnBusy(sb, true, 'נכנס');
     try { await api('login', { password: $('pw').value }); $('pw').value = ''; $('app').hidden = false; $('login').hidden = true; load(); }
     catch { $('loginErr').textContent = 'הסיסמה לא נכונה. נסה שוב.'; }
+    finally { btnBusy(sb, false); }
   });
 
   let tt;
@@ -878,13 +921,16 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     box.hidden = st === 'on' || st === 'none' || later;
     $('notifOn').hidden = st !== 'off';
     $('notifInstall').hidden = st !== 'install';
-    $('notifTx').textContent = st === 'install' ? 'באייפון ההתראות עובדות רק כשהדשבורד מותקן במסך הבית. אחרי ההתקנה, פותחים אותו משם ולוחצים כאן על "הפעלת התראות".'
+    const notifSub = st === 'install' ? 'באייפון ההתראות עובדות רק כשהדשבורד מותקן במסך הבית. אחרי ההתקנה, פותחים אותו משם ולוחצים כאן על "הפעלת התראות".'
       : st === 'denied' ? 'ההתראות חסומות בהגדרות של הטלפון. כדי לפתוח אותן: הגדרות ← התראות ← הברזליה, ולהפעיל.'
-      : 'ההתראה קופצת מיד כשמישהו משאיר פרטים, גם כשהדשבורד סגור.';
+      : '';
+    $('notifTx').textContent = notifSub; $('notifTx').hidden = !notifSub;
     return st;
   }
   async function enablePush() {
     if (DEMO) { toast('במצב תצוגה לא נשלחות התראות'); return; }
+    const on = $('notifOn');
+    btnBusy(on, true, 'מפעיל'); bellBusy(true);
     try {
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { await drawPush(); return; }
@@ -897,9 +943,11 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       toast('ההתראות הופעלו. שולח התראת בדיקה…');
       api('pushtest', {}).catch(() => {});
     } catch (e) { if (e.message !== 'login') toast('לא הצלחנו להפעיל התראות. נסו שוב.'); }
+    finally { btnBusy(on, false); bellBusy(false); }
   }
   async function disablePush() {
     if (DEMO) { toast('במצב תצוגה לא נשלחות התראות'); return; }
+    bellBusy(true);
     try {
       const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
       if (sub) { const endpoint = sub.endpoint; await sub.unsubscribe(); api('pushdel', { endpoint }).catch(() => {}); }
@@ -907,6 +955,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       await drawPush();
       toast('ההתראות כובו בטלפון הזה');
     } catch (e) { toast('לא הצלחנו לכבות את ההתראות. נסו שוב.'); }
+    finally { bellBusy(false); }
   }
   $('bell').addEventListener('click', async () => {
     const st = DEMO ? ($('bell').classList.contains('is-on') ? 'on' : 'off') : await pushState().catch(() => 'none');
@@ -921,34 +970,32 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   const small = matchMedia('(max-width:980px)');
   function drawView() {
     const pick = localStorage.getItem('hb-view');
-    if (pick) $('vLeads').dataset.view = pick; else delete $('vLeads').dataset.view;
-    const eff = pick || (small.matches ? 'cards' : 'table');
+    const eff = pick || 'table'; // default everywhere, phones included
+    $('vLeads').dataset.view = eff;
     document.querySelectorAll('.vsw button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === eff)));
   }
   document.querySelectorAll('.vsw button').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('hb-view', b.dataset.view); drawView(); }));
   small.addEventListener('change', drawView);
   drawView();
-  // ---------- text size + colour theme (remembered on this device) ----------
+  // ---------- text size + colour theme: one tap cycles, the icon shows the state (remembered on this device) ----------
   const root = document.documentElement;
+  const FS = ['s', 'm', 'l'], FS_TX = { s: 'קטן', m: 'בינוני', l: 'גדול' }, FS_IC = { s: '13px', m: '16px', l: '20px' };
+  const TH = ['light', 'mid', 'dark'], TH_TX = { light: 'בהיר', mid: 'ביניים', dark: 'כהה' }, TH_BG = { light: '#f4f2ee', mid: '#dcc8ac', dark: '#161513' };
   function drawPrefs() {
     const fs = root.dataset.fs || 'm', th = root.dataset.th || 'light';
-    document.querySelectorAll('#fsMenu [data-fs]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.fs === fs)));
-    document.querySelectorAll('#thMenu [data-th]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.th === th)));
-    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = th === 'light' ? (tc.dataset.light || (tc.dataset.light = tc.content)) : th === 'mid' ? '#212326' : '#0e0f10';
+    if ($('fsIc')) $('fsIc').style.fontSize = FS_IC[fs];
+    if ($('fsTx')) $('fsTx').textContent = FS_TX[fs];
+    $('fsBtn').setAttribute('aria-label', 'גודל כתב: ' + FS_TX[fs] + '. לחצו להחלפה'); $('fsBtn').title = $('fsBtn').getAttribute('aria-label');
+    if ($('thSw')) $('thSw').style.background = TH_BG[th];
+    if ($('thTx')) $('thTx').textContent = TH_TX[th];
+    $('thBtn').setAttribute('aria-label', 'צבע התצוגה: ' + TH_TX[th] + '. לחצו להחלפה'); $('thBtn').title = $('thBtn').getAttribute('aria-label');
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = th === 'light' ? (tc.dataset.light || (tc.dataset.light = tc.content)) : th === 'mid' ? '#212326' : '#100f0e';
   }
-  function closeMenus(except) { document.querySelectorAll('.pop').forEach((p) => { if (p === except) return; p.querySelector('.menu').hidden = true; p.querySelector('.ctl').setAttribute('aria-expanded', 'false'); }); }
-  document.querySelectorAll('.pop').forEach((pop) => {
-    const btn = pop.querySelector('.ctl'), menu = pop.querySelector('.menu');
-    btn.addEventListener('click', (e) => { e.stopPropagation(); const open = menu.hidden; closeMenus(pop); menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) (menu.querySelector('[aria-checked=true]') || menu.querySelector('button')).focus(); });
-    menu.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.fs) { if (b.dataset.fs === 'm') { delete root.dataset.fs; localStorage.removeItem('hb-fs'); } else { root.dataset.fs = b.dataset.fs; localStorage.setItem('hb-fs', b.dataset.fs); } }
-      if (b.dataset.th) { if (b.dataset.th === 'light') { delete root.dataset.th; localStorage.removeItem('hb-th'); } else { root.dataset.th = b.dataset.th; localStorage.setItem('hb-th', b.dataset.th); } }
-      drawPrefs(); closeMenus(); btn.focus();
-    });
-  });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.pop')) closeMenus(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
+  function setFs(fs) { if (fs === 'm') { delete root.dataset.fs; localStorage.removeItem('hb-fs'); } else { root.dataset.fs = fs; localStorage.setItem('hb-fs', fs); } }
+  function setTh(th) { if (th === 'light') { delete root.dataset.th; localStorage.removeItem('hb-th'); } else { root.dataset.th = th; localStorage.setItem('hb-th', th); } }
+  function bump(btn) { btn.classList.remove('is-bump'); void btn.offsetWidth; btn.classList.add('is-bump'); }
+  $('fsBtn').addEventListener('click', () => { setFs(FS[(FS.indexOf(root.dataset.fs || 'm') + 1) % 3]); drawPrefs(); bump($('fsBtn')); });
+  $('thBtn').addEventListener('click', () => { setTh(TH[(TH.indexOf(root.dataset.th || 'light') + 1) % 3]); drawPrefs(); bump($('thBtn')); });
   drawPrefs();
   $('notifX').addEventListener('click', () => { localStorage.setItem('hb-notif-later', String(Date.now() + 7 * 864e5)); $('notif').hidden = true; });
   if (DEMO) { $('notif').hidden = false; $('bell').hidden = false; $('bellTx').textContent = 'התראות כבויות'; } else drawPush();

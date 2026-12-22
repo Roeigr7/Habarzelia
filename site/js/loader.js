@@ -1,6 +1,6 @@
 // Loading screen of the home page: the hammer strikes (CSS) while the ring closes around it.
 // The ring follows what is really arriving: fonts, the banner photo, the page itself, the animation code and the film.
-const MIN = 1500; // one whole strike is always seen
+const MIN = 500; // from the first paint: one strike is seen; after that it ends the moment the site has loaded
 const MAX = 4500; // a slow network never holds the visitor longer than this
 
 export function runLoader({ film, video }) {
@@ -18,7 +18,7 @@ export function runLoader({ film, video }) {
     [15, import('./scroll.js')],
     ...(film ? [[20, film]] : []),
   ];
-  // a tap while the page loads already counts as permission for sound. Safari grants it only to a film that was
+  // a tap or a swipe (.loader has touch-action:none) while the page loads already counts as permission for sound. Safari grants it only to a film that was
   // told to play inside the tap itself, so it is asked to, and put back at once
   const TAPS = ['pointerup', 'touchend', 'click', 'keydown'];
   const allow = () => {
@@ -39,12 +39,13 @@ export function runLoader({ film, video }) {
 
   return new Promise((resolve) => {
     let shown = 0, last = performance.now();
-    const born = last;
+    const paint = performance.getEntriesByName && performance.getEntriesByName('first-contentful-paint')[0];
+    const born = paint ? paint.startTime : last;
     const end = () => {
       drop();
       html.classList.remove('is-loading');
       el.classList.add('is-done');
-      setTimeout(() => el.remove(), 600);
+      setTimeout(() => el.remove(), 400);
       resolve();
     };
     const tick = (now) => {
@@ -52,13 +53,13 @@ export function runLoader({ film, video }) {
       last = now;
       const age = now - born;
       const ready = got > 0.999 || age > MAX;
-      // never ahead of the shortest showing, and it keeps creeping a little while a part is still on its way
-      const goal = ready ? Math.min(1, age / (MIN - 250)) : Math.min(0.94, got + 0.1 * (1 - Math.exp(-age / 1500)), age / (MIN - 250));
-      shown = Math.max(shown, Math.min(1, shown + (goal - shown) * (1 - Math.exp(-dt * 9)) + (ready ? dt * 0.4 : 0)));
+      // follows the parts, creeping a little while one is still on its way; once all are here it closes in a fifth of a second
+      const goal = Math.min(0.94, got + 0.1 * (1 - Math.exp(-age / 1500)));
+      shown = ready ? Math.min(1, shown + dt * 5) : Math.max(shown, shown + (goal - shown) * (1 - Math.exp(-dt * 9)));
       ring.style.setProperty('--p', shown.toFixed(4));
       sparks(shown, dt);
       el.setAttribute('aria-valuenow', String(Math.round(shown * 100)));
-      if (shown >= 0.999 && age >= MIN) { setTimeout(end, 120); return; }
+      if (shown >= 0.999 && age >= MIN) { end(); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

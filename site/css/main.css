@@ -1593,8 +1593,10 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 /* if the script never comes, the screen lets go by itself */
 .is-loading .loader{animation:loader-bail .4s linear 9s forwards}
 @keyframes loader-bail{to{opacity:0;visibility:hidden}}
-.loader.is-done{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}
+.loader.is-done{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
 .is-loading body{overflow:hidden}
+/* nothing to scroll here, so a swipe ends as a plain touch and counts as permission for the film's sound */
+.loader{touch-action:none}
 .is-loading .hero:not(.page-hero) .hero__media img{animation:none}
 .loader__dial{position:relative;top:clamp(1.5rem,5svh,3rem);width:min(56vw,35svh,310px);aspect-ratio:1}
 .loader__ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#8a3b1e 0,#f5821f calc(var(--p,0)*45%),#ffb21e calc(var(--p,0)*80%),#fff1c9 calc(var(--p,0)*100%),rgb(236 231 219/.1) calc(var(--p,0)*100% + .15%));-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent)}

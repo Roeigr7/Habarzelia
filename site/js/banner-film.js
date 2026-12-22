@@ -1,5 +1,5 @@
 // Phones: an upright cut of the opening film (scripts/film-tall.py) fills the home banner behind the title, instead of a full-screen popup.
-// It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap turns the sound on.
+// It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
 // One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
 const ICON = {
   muted: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
@@ -31,7 +31,7 @@ export function bannerFilm() {
   let started = false, came = false, over = false, seen = true;
   const silent = () => { v.muted = true; return v.play().catch(() => {}); };
   // with sound if the browser agrees, otherwise the same film silent
-  const loud = () => { v.muted = false; return v.play().catch((e) => { if (e.name === 'NotAllowedError') return silent(); }); };
+  const loud = () => { v.muted = false; return v.play().catch((e) => { if (e.name === 'NotAllowedError') return silent(); }).then(() => !v.muted); };
   const show = () => { hero.classList.add('has-film'); hero.querySelector('.hero__inner').prepend(bar); label(); };
 
   // iPhones fetch nothing until play() is called: it runs silently under the loading screen and is rewound at the start
@@ -39,19 +39,26 @@ export function bannerFilm() {
   ready.then(() => { came = !v.error; if (!came) return; if (started) show(); else v.pause(); });
   silent();
 
-  // Where the browser held the sound back, the first tap on the page turns it on (a scroll is not a tap for the browser).
-  // Links are left out: they lead away from the film. The sound button has its own handler.
+  // Where the browser held the sound back, the first tap or swipe on the page turns it on.
+  // Links are left out for taps: they lead away from the film. The sound button has its own handler.
   const TAPS = ['pointerup', 'touchend', 'click', 'keydown'];
-  const stopTaps = () => TAPS.forEach((t) => removeEventListener(t, tap, true));
+  let busy = false;
+  const stopTaps = () => { TAPS.forEach((t) => removeEventListener(t, tap, true)); swipe.off(); };
   function tap(e) {
-    if (!started || !came || !seen || (e.target.closest && e.target.closest('a[href], .hero__film-ctl'))) return;
+    if (busy || !started || !came || !seen) return;
+    if (!swipe.moved() && e.target.closest && e.target.closest('a[href], .hero__film-ctl')) return;
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
-    stopTaps();
-    if (!v.muted) return;
-    // still near the beginning: start over, so the film is heard from its first word
-    if (v.currentTime < 12) v.currentTime = 0;
-    loud();
+    if (!v.muted) { stopTaps(); return; }
+    busy = true;
+    loud().then((ok) => {
+      busy = false;
+      if (!ok) return; // refused after all: keep listening
+      stopTaps();
+      // still near the beginning: start over, so the film is heard from its first word
+      if (v.currentTime < 12) v.currentTime = 0;
+    });
   }
+  const swipe = firstSwipe(() => started && came && seen && v.muted);
   TAPS.forEach((t) => addEventListener(t, tap, true));
 
   v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); bar.remove(); });
@@ -72,7 +79,63 @@ export function bannerFilm() {
       if (v.error) return;
       if (v.currentTime > 0) v.currentTime = 0;
       if (came) show();
-      if (seen) loud();
+      if (seen) loud().then((ok) => { if (ok) stopTaps(); });
     },
   };
+}
+
+// Browsers don't count a scroll as permission for sound, but they do count a swipe that the page handled by itself.
+// So the first swipe over the banner (that one only) is moved by this code: the page follows the finger and glides on
+// after it, and the touch ends as a plain one. Every later swipe is the browser's own scroll again.
+function firstSwipe(wanted) {
+  let on = false, moved = false, x0 = 0, y0 = 0, top0 = 0, last = [], raf = 0;
+  const to = (y) => window.scrollTo({ top: y, behavior: 'instant' });
+  const start = (e) => {
+    cancelAnimationFrame(raf);
+    moved = false;
+    on = e.touches.length === 1 && wanted() && !e.target.closest('.site-header, .hero__film-ctl');
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; top0 = scrollY;
+    last = [[e.timeStamp, y0]];
+  };
+  const move = (e) => {
+    if (!on) return;
+    const { clientX: x, clientY: y } = e.touches[0];
+    // a second finger (zoom) or a pull down at the top (refresh) stays with the browser
+    if (!moved && (e.touches.length > 1 || (top0 <= 0 && y - y0 > Math.abs(x - x0)))) { on = false; return; }
+    if (!e.cancelable) { on = false; return; }
+    e.preventDefault();
+    if (!moved && Math.hypot(x - x0, y - y0) < 8) return;
+    moved = true;
+    last.push([e.timeStamp, y]);
+    if (last.length > 6) last.shift();
+    to(top0 + y0 - y);
+  };
+  const end = (e) => {
+    if (!on || !moved) return;
+    on = false;
+    const [t1, y1] = last[0], [t2, y2] = last[last.length - 1];
+    let v = e.timeStamp - t2 > 80 || t2 === t1 ? 0 : (y1 - y2) / (t2 - t1); // px per ms
+    let pos = scrollY, was = performance.now();
+    off();
+    setTimeout(() => { moved = false; }, 0);
+    const glide = (now) => {
+      const dt = Math.min(40, now - was);
+      was = now;
+      pos += v * dt; v *= Math.exp(-dt / 325);
+      to(pos);
+      if (Math.abs(v) > 0.02) raf = requestAnimationFrame(glide);
+    };
+    if (v) raf = requestAnimationFrame(glide);
+    // the next touch takes over from the glide at once
+    addEventListener('touchstart', () => cancelAnimationFrame(raf), { once: true, passive: true });
+  };
+  const off = () => {
+    removeEventListener('touchstart', start);
+    removeEventListener('touchmove', move);
+    if (!on) removeEventListener('touchend', end);
+  };
+  addEventListener('touchstart', start, { passive: true });
+  addEventListener('touchmove', move, { passive: false });
+  addEventListener('touchend', end, { passive: true });
+  return { off, moved: () => moved };
 }

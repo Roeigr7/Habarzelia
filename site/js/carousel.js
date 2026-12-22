@@ -70,7 +70,7 @@ export function initCarousel(root, reduce) {
       const img = fig.querySelector('img');
       if (img) {
         img.style.transform = '';
-        img.style.filter = `brightness(${1 - a * 0.3})`;
+        img.style.filter = ''; img.style.setProperty('--dim', (1 - a * 0.3).toFixed(3));
       }
     }
   }

@@ -1648,3 +1648,8 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 @media (min-width:1000px){
   .page-hero:not(.page-hero--text) .hero__media::after{background:radial-gradient(58% 62% at 14% 100%,rgb(14 15 16/.82),rgb(14 15 16/.5) 50%,transparent),linear-gradient(to top,rgb(14 15 16/.86) 0%,rgb(14 15 16/.6) 14%,rgb(14 15 16/.22) 30%,transparent 46%)}
 }
+/* 12-23 Roei: phones and tablets, right-to-left header: the menu button opens the row on the right, the logo with its name closes it on the left.
+   The button's icon is pulled out to line up with the page's edge */
+@media (max-width:1060px){
+  .site-header .nav>nav{order:-1;margin-inline-start:-12px}
+}

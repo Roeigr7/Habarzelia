@@ -1652,4 +1652,6 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
    The button's icon is pulled out to line up with the page's edge */
 @media (max-width:1060px){
   .site-header .nav>nav{order:-1;margin-inline-start:-12px}
+  /* the orange mark sits at the outer left edge, the name to its right and lined up against it */
+  .site-header .brand{flex-direction:row-reverse;text-align:left}
 }

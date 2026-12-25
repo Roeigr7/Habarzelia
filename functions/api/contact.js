@@ -3,6 +3,12 @@
 import { WA, clip, esc, readBody, json, sheet } from '../_shared/lib.js';
 import { notify } from '../_shared/push.js';
 
+const MAX_BODY = 200_000;
+// Without hidden control and direction characters.
+const text = (s) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '');
+// One line that the sheet can't read as a formula: the script writes these cells as they are.
+const line = (s, n) => clip(text(s).replace(/\s+/g, ' ').replace(/^[\s=+\-@]+/, ''), n);
+
 export async function onRequest({ request, env, waitUntil }) {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
   const reply = (code, ok, extra = {}) => wantsJson
@@ -10,11 +16,12 @@ export async function onRequest({ request, env, waitUntil }) {
     : new Response(null, { status: 303, headers: { Location: ok ? '/thanks/' : '/#contact' } });
   if (request.method !== 'POST') return json(405, { ok: false }, { Allow: 'POST' });
 
+  if (Number(request.headers.get('content-length') || 0) > MAX_BODY) return reply(413, false, { error: 'too-large' });
   const b = await readBody(request);
   if (b.company) return reply(200, true); // honeypot: pretend success
-  const f = { name: clip(b.name, 120), phone: clip(b.phone, 40), email: clip(b.email, 160), topic: clip(b.topic, 80), message: clip(b.message, 4000) };
+  const f = { name: line(b.name, 120), phone: clip(text(b.phone), 40), email: line(b.email, 160), topic: line(b.topic, 80), message: clip(text(b.message), 4000) };
   if (!f.name || !/^[\d\s+()\-]{7,}$/.test(f.phone)) return reply(400, false, { error: 'invalid' });
-  f.page = clip(String(request.headers.get('referer') || '').replace(/^https?:\/\/[^/]+/, '') || '/', 200);
+  f.page = line(String(request.headers.get('referer') || '').replace(/^https?:\/\/[^/]+/, ''), 200) || '/';
 
   if (env.SHEET_WEBHOOK_URL) {
     const out = await sheet(env, f, 20000);

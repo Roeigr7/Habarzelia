@@ -461,7 +461,7 @@ var dashboard_config_default = defineConfig({
 	kpis: [
 		{
 			id: "total_leads",
-			label: "סך הלידים",
+			label: "כל הלידים",
 			entity: "leads",
 			metric: "count",
 			where: []
@@ -479,15 +479,11 @@ var dashboard_config_default = defineConfig({
 			tone: "green"
 		},
 		{
-			id: "week_leads",
-			label: "7 ימים אחרונים",
+			id: "open_leads",
+			label: "ממתינים לטיפול",
 			entity: "leads",
 			metric: "count",
-			where: [{
-				field: "created_at",
-				op: "onOrAfter",
-				value: "-6d"
-			}]
+			where: [{ stage: "open" }]
 		}
 	],
 	insights: {
@@ -600,6 +596,18 @@ async function dropCopy(store) {
 		console.error("copy not deleted", error);
 	}
 }
+// src/data/formula.ts
+/**
+* Text that a spreadsheet would run instead of showing: it starts with = + - or @, maybe after a space.
+* Phones and plain numbers are safe as they are. Code.gs guards what is written to the sheet's own columns.
+*/
+const RISKY = /^\s*[=@+\-]/;
+const NUMBER = /^\s*[+-]?[\d\s().,-]*$/;
+const isRisky = (text) => RISKY.test(text) && !NUMBER.test(text) || /^[\t\r]/.test(text);
+/** For tabs whose cells hold plain text, where a ' could show: an invisible direction mark comes first. */
+const MARK = "‎";
+const markText = (text) => isRisky(text) ? MARK + text : text;
+const unmarkText = (text) => text.startsWith(MARK) && isRisky(text.slice(1)) ? text.slice(1) : text;
 // server/env.ts
 const json = (status, body, headers = {}) => jsonText(status, JSON.stringify(body), headers);
 /** For a body that is JSON text already. */
@@ -609,6 +617,7 @@ const jsonText = (status, text, headers = {}) => new Response(text, {
 		"Content-Type": "application/json; charset=utf-8",
 		"Cache-Control": "no-store",
 		"X-Robots-Tag": "noindex, nofollow",
+		"X-Content-Type-Options": "nosniff",
 		...headers
 	}
 });
@@ -910,6 +919,16 @@ async function readSheet(env, config) {
 	const synced = await sheet(env, "syncSchema", { schema });
 	return synced.ok ? sheet(env, "bootstrap") : synced;
 }
+const eachText = (list, change) => Array.isArray(list) ? list.map((t) => ({
+	...t,
+	...t?.text !== void 0 && { text: change(String(t.text)) },
+	...t?.customer !== void 0 && { customer: change(String(t.customer)) }
+})) : list;
+const safeTasks = (ops) => eachText(ops, (text) => markText(text.trim()));
+const plainTasks = (reply) => ({
+	...reply,
+	...reply.tasks !== void 0 && { tasks: eachText(reply.tasks, unmarkText) }
+});
 let preparing = false;
 /** From the sign-in screen, before anyone signed in: gets the copy ready while the password is typed. Tells nothing about what is in it. */
 async function prepare(env, config) {
@@ -1008,10 +1027,15 @@ async function handleCrm(request, env, config, waitUntil) {
 		ok: false,
 		error: "unknown-action"
 	});
-	const reply = await sheet(env, action, {
+	const asked = {
 		...body,
 		actor: user || config.brand.userName
-	});
+	};
+	if (action === "tasks") return json(200, plainTasks(await sheet(env, action, {
+		...asked,
+		ops: safeTasks(body.ops)
+	})));
+	const reply = await sheet(env, action, asked);
 	if (action === "mutate" && Array.isArray(body.ops) && body.ops.some((op) => op?.type === "delete")) await dropCopy(env.CRM_COPY);
 	return json(200, reply);
 }

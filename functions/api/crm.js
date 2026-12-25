@@ -140,52 +140,6 @@ function defineConfig(config) {
 		}
 	};
 }
-// dashboard.config.ts
-/**
-* Habarzelia (הברזליה), served by the client's own site at /dashboard/. The build copies this folder over the project first:
-*   cp -r clients/habarzelia/. . && npm run build
-*/
-const TOPICS = [
-	{
-		value: "general",
-		label: "כללי"
-	},
-	{
-		value: "family",
-		label: "סדנה זוגית או משפחתית",
-		synonyms: [
-			"סדנה זוגית",
-			"סדנה משפחתית",
-			"זוגית",
-			"משפחתית"
-		]
-	},
-	{
-		value: "group",
-		label: "יום גיבוש או קבוצה",
-		synonyms: ["גיבוש", "יום גיבוש"]
-	},
-	{
-		value: "course",
-		label: "קורס נפחות בסיסי",
-		synonyms: ["קורס", "קורס נפחות"]
-	},
-	{
-		value: "lecture",
-		label: "הרצאה והדגמה לקבוצה",
-		synonyms: ["הרצאה", "הדגמה"]
-	},
-	{
-		value: "custom",
-		label: "עבודה בהזמנה אישית",
-		synonyms: ["הזמנה אישית", "עבודה בהזמנה"]
-	},
-	{
-		value: "other",
-		label: "משהו אחר",
-		synonyms: ["אחר"]
-	}
-];
 var dashboard_config_default = defineConfig({
 	brand: {
 		name: "הברזליה",
@@ -393,7 +347,47 @@ var dashboard_config_default = defineConfig({
 				width: 200,
 				section: "request",
 				synonyms: ["סדנה"],
-				options: TOPICS
+				options: [
+					{
+						value: "general",
+						label: "כללי"
+					},
+					{
+						value: "family",
+						label: "סדנה זוגית או משפחתית",
+						synonyms: [
+							"סדנה זוגית",
+							"סדנה משפחתית",
+							"זוגית",
+							"משפחתית"
+						]
+					},
+					{
+						value: "group",
+						label: "יום גיבוש או קבוצה",
+						synonyms: ["גיבוש", "יום גיבוש"]
+					},
+					{
+						value: "course",
+						label: "קורס נפחות בסיסי",
+						synonyms: ["קורס", "קורס נפחות"]
+					},
+					{
+						value: "lecture",
+						label: "הרצאה והדגמה לקבוצה",
+						synonyms: ["הרצאה", "הדגמה"]
+					},
+					{
+						value: "custom",
+						label: "עבודה בהזמנה אישית",
+						synonyms: ["הזמנה אישית", "עבודה בהזמנה"]
+					},
+					{
+						value: "other",
+						label: "משהו אחר",
+						synonyms: ["אחר"]
+					}
+				]
 			},
 			{
 				key: "message",
@@ -464,152 +458,7 @@ var dashboard_config_default = defineConfig({
 			}
 		]
 	},
-	customers: {
-		sheetTab: "לקוחות",
-		labels: {
-			one: "לקוח",
-			many: "לקוחות",
-			add: "לקוח חדש"
-		},
-		fields: [
-			{
-				key: "name",
-				label: "שם",
-				type: "text",
-				required: true,
-				onCard: true,
-				width: 180,
-				section: "contact"
-			},
-			{
-				key: "status",
-				label: "סטטוס",
-				type: "select",
-				required: true,
-				default: "booked",
-				onCard: true,
-				width: 120,
-				options: [
-					{
-						value: "booked",
-						label: "נקבע",
-						tone: "blue",
-						stage: "open",
-						synonyms: ["פעיל", "פעילים"]
-					},
-					{
-						value: "done",
-						label: "התקיים",
-						tone: "green",
-						stage: "won",
-						synonyms: ["הסתיים"]
-					},
-					{
-						value: "cancelled",
-						label: "בוטל",
-						tone: "gray",
-						stage: "lost",
-						synonyms: ["ביטל"]
-					}
-				]
-			},
-			{
-				key: "phone",
-				label: "טלפון",
-				type: "phone",
-				onCard: true,
-				width: 175,
-				section: "contact",
-				synonyms: [
-					"נייד",
-					"מספר",
-					"פלאפון"
-				]
-			},
-			{
-				key: "topic",
-				label: "סדנה או שירות",
-				type: "select",
-				onCard: true,
-				width: 200,
-				synonyms: [
-					"סדנה",
-					"שירות",
-					"נושא"
-				],
-				options: TOPICS
-			},
-			{
-				key: "event_date",
-				label: "תאריך הסדנה",
-				type: "date",
-				onCard: true,
-				width: 130,
-				synonyms: ["מתי", "מועד"]
-			},
-			{
-				key: "participants",
-				label: "משתתפים",
-				type: "number",
-				width: 110,
-				synonyms: ["כמה אנשים"]
-			},
-			{
-				key: "email",
-				label: "אימייל",
-				type: "email",
-				inTable: false,
-				width: 220,
-				section: "contact",
-				synonyms: ["מייל", "דוא\"ל"]
-			},
-			{
-				key: "notes",
-				label: "הערות",
-				type: "textarea",
-				width: 280
-			}
-		],
-		defaultSort: {
-			field: "created_at",
-			dir: "desc"
-		},
-		presets: [{
-			id: "upcoming",
-			label: "סדנאות קרובות",
-			where: [{
-				field: "event_date",
-				op: "onOrAfter",
-				value: "today"
-			}, {
-				field: "status",
-				op: "is",
-				value: "booked"
-			}]
-		}, {
-			id: "no_date",
-			label: "בלי תאריך",
-			where: [{
-				field: "event_date",
-				op: "empty"
-			}, {
-				field: "status",
-				op: "is",
-				value: "booked"
-			}]
-		}]
-	},
-	conversion: {
-		leadStatus: "scheduled",
-		customerStatus: "booked",
-		copy: {
-			name: "name",
-			phone: "phone",
-			email: "email",
-			topic: "topic",
-			notes: "notes"
-		}
-	},
+	customers: null,
 	kpis: [
 		{
 			id: "total_leads",
@@ -653,11 +502,6 @@ var dashboard_config_default = defineConfig({
 		label: "תגובה ראשונה",
 		entity: "leads",
 		text: "היי {name}, כאן אמנון מ{brand}. קיבלתי את הפנייה שלך ואשמח לעזור. מתי נוח לדבר?"
-	}, {
-		id: "reminder",
-		label: "תזכורת לסדנה",
-		entity: "customers",
-		text: "היי {name}, תזכורת: נפגשים ב{brand} בתאריך {event_date}. מחכה לכם, אמנון"
 	}],
 	sync: {
 		endpoint: "/api/crm",

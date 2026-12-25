@@ -38,6 +38,8 @@ function configErrors(c) {
 			seen.add(f.key);
 			const options = f.options ?? [];
 			if (f.type === "select" && !options.length) errors.push(`${at}: a select needs options`);
+			if (f.closed && (f.type !== "multiselect" || !options.length)) errors.push(`${at}: closed is for a multiselect with options`);
+			if (f.closed && options.some((o) => /[,\n]/.test(o.label))) errors.push(`${at}: a comma separates the choices, so a label can't have one`);
 			if (f.type === "order") {
 				if (!options.length) errors.push(`${at}: an order needs its products as options`);
 				if (options.some((o) => /[,\n]/.test(o.label))) errors.push(`${at}: a product's label can't have a comma`);
@@ -64,7 +66,10 @@ function configErrors(c) {
 		checkConditions(k.entity, [...k.where, ...k.of ?? []], `kpi "${k.id}"`);
 		if (k.metric === "sum" && !["number", "currency"].includes(field(k.entity, k.field ?? "")?.type ?? "")) errors.push(`kpi "${k.id}": sum needs a number or currency field`);
 	}
-	for (const key of c.insights.breakdowns) if (field("leads", key)?.type !== "select") errors.push(`insights: "${key}" is not a select field of leads`);
+	for (const key of c.insights.breakdowns) {
+		const f = field("leads", key);
+		if (f?.type !== "select" && !(f?.type === "multiselect" && f.closed)) errors.push(`insights: "${key}" is not a select field, or a closed multiselect, of leads`);
+	}
 	if (c.insights.quotes) checkConditions("leads", [{
 		field: "status",
 		op: "is",

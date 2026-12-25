@@ -23,12 +23,17 @@
       p { margin: 0.5rem 0 0; max-width: 20rem; color: var(--muted-foreground); text-wrap: balance; }
       section { width: min(20rem, 100%); margin: 2rem 0 1rem; }
       section p { color: var(--foreground); font-weight: 600; }
-      button { width: 100%; min-height: 3.25rem; border: 0; border-radius: 0.5rem; background: var(--primary); color: var(--primary-foreground); font: inherit; font-weight: 700; cursor: pointer; }
+      button { width: 100%; min-height: 3.25rem; border: 0; border-radius: 0.5rem; background: var(--primary); color: var(--primary-foreground); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 0.15), 0 6px 16px rgb(0 0 0 / 0.12); transition: opacity 0.15s, scale 0.15s; }
+      button:hover { opacity: 0.92; }
       ol { margin: 0; padding: 0; list-style: none; counter-reset: step; text-align: start; border-bottom: 1px solid var(--border); }
       li { counter-increment: step; display: grid; grid-template-columns: 1.75rem 1fr; padding: 0.75rem 0; border-top: 1px solid var(--border); }
       li::before { content: counter(step); font-weight: 700; color: var(--primary); }
       svg { width: 1.25rem; height: 1.25rem; vertical-align: -0.25rem; }
       a { padding: 0.75rem; color: var(--foreground); text-underline-offset: 0.25em; }
+      a { transition: opacity 0.15s; }
+      a:hover { opacity: 0.8; }
+      @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+      @media (prefers-reduced-motion: no-preference) { section > * { animation: arrive 0.18s ease-out; } button:active { scale: 0.98; } }
       :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
     </style>
   </head>

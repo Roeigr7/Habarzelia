@@ -15,7 +15,12 @@ function doPost(e) {
   const now = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm');
   const v = (x) => String(x || '').slice(0, 4000);
   // a leading ' keeps phone numbers (0...) and formulas as plain text
-  s.appendRow([now, v(d.name), "'" + v(d.phone), v(d.email), v(d.topic), "'" + v(d.message), v(d.page), 'חדש', '']);
+  const text = (x) => (/^[\s=+\-@]/.test(v(x)) ? "'" + v(x) : v(x));
+  const lock = LockService.getScriptLock(), held = lock.tryLock(8000); // so a save or the sync can't write over the new row; a lead is never refused for it
+  try {
+    s.appendRow([now, text(d.name), "'" + v(d.phone), text(d.email), text(d.topic), "'" + v(d.message), text(d.page), 'חדש', '']);
+    SpreadsheetApp.flush();
+  } finally { if (held) lock.releaseLock(); }
   const wa = 'https://wa.me/' + v(d.phone).replace(/\D/g, '').replace(/^0/, '972');
   const rows = [['שם', d.name], ['טלפון', d.phone], ['אימייל', d.email || '-'], ['נושא', d.topic || '-'], ['הודעה', d.message || '-'], ['עמוד', d.page || '-']]
     .map(([k, x]) => '<tr><td style="padding:6px 12px;color:#777;vertical-align:top">' + k + '</td><td style="padding:6px 12px;white-space:pre-wrap">' + esc(x) + '</td></tr>').join('');

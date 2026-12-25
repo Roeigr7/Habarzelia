@@ -38,6 +38,7 @@ function configErrors(c) {
 			seen.add(f.key);
 			const options = f.options ?? [];
 			if (f.type === "select" && !options.length) errors.push(`${at}: a select needs options`);
+			if (f.navigate && f.type !== "text") errors.push(`${at}: navigate is for a text field`);
 			if (f.closed && (f.type !== "multiselect" || !options.length)) errors.push(`${at}: closed is for a multiselect with options`);
 			if (f.closed && options.some((o) => /[,\n]/.test(o.label))) errors.push(`${at}: a comma separates the choices, so a label can't have one`);
 			if (f.type === "order") {

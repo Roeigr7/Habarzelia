@@ -300,7 +300,7 @@ var dashboard_config_default = defineConfig({
 					{
 						value: "new",
 						label: "חדש",
-						tone: "amber",
+						tone: "green",
 						stage: "open",
 						synonyms: [
 							"חדשים",
@@ -313,14 +313,14 @@ var dashboard_config_default = defineConfig({
 					{
 						value: "contacted",
 						label: "חזרתי אליו",
-						tone: "blue",
+						tone: "amber",
 						stage: "open",
 						synonyms: ["יצרנו קשר", "דיברנו"]
 					},
 					{
 						value: "scheduled",
 						label: "נקבע",
-						tone: "green",
+						tone: "blue",
 						stage: "won",
 						synonyms: ["נסגר", "סגרנו"]
 					},
@@ -435,35 +435,27 @@ var dashboard_config_default = defineConfig({
 			field: "created_at",
 			dir: "desc"
 		},
-		presets: [
-			{
-				id: "unanswered",
-				label: "מחכים לתשובה",
-				where: [{
-					field: "status",
-					op: "is",
-					value: "new"
-				}]
-			},
-			{
-				id: "this_week",
-				label: "מהשבוע האחרון",
-				where: [{
-					field: "created_at",
-					op: "onOrAfter",
-					value: "-6d"
-				}]
-			},
-			{
-				id: "scheduled",
-				label: "נקבעו",
-				where: [{
-					field: "status",
-					op: "is",
-					value: "scheduled"
-				}]
-			}
-		]
+		presets: [{
+			id: "late",
+			label: "מחכים מעל יומיים",
+			where: [{
+				field: "status",
+				op: "is",
+				value: "new"
+			}, {
+				field: "created_at",
+				op: "onOrBefore",
+				value: "-3d"
+			}]
+		}, {
+			id: "scheduled",
+			label: "נקבעו",
+			where: [{
+				field: "status",
+				op: "is",
+				value: "scheduled"
+			}]
+		}]
 	},
 	customers: null,
 	kpis: [
@@ -475,25 +467,26 @@ var dashboard_config_default = defineConfig({
 			where: []
 		},
 		{
-			id: "unanswered",
-			label: "מחכים לתשובה",
+			id: "new_leads",
+			label: "לידים חדשים",
 			entity: "leads",
 			metric: "count",
 			where: [{
 				field: "status",
 				op: "is",
 				value: "new"
-			}]
+			}],
+			tone: "green"
 		},
 		{
-			id: "scheduled",
-			label: "נקבעו",
+			id: "week_leads",
+			label: "7 ימים אחרונים",
 			entity: "leads",
 			metric: "count",
 			where: [{
-				field: "status",
-				op: "is",
-				value: "scheduled"
+				field: "created_at",
+				op: "onOrAfter",
+				value: "-6d"
 			}]
 		}
 	],
@@ -560,8 +553,57 @@ function toSheetSchema(config) {
 		entities
 	};
 }
+// server/copy.ts
+const KEY = "list";
+const DAY_MS = 864e5;
+const KEEP_SECONDS = 2592e3;
+/** Changes whenever a row is added, edited or deleted. */
+function markOf(state) {
+	return [state.leads, state.customers].map((list) => list ?? []).map((list) => `${list.length}:${list.reduce((last, r) => r.updated_at > last ? r.updated_at : last, "")}`).join("|");
+}
+/** The kept list as JSON text, or null when there is none for these columns. */
+async function readCopy(store, schema) {
+	try {
+		const { value, metadata } = await store?.getWithMetadata(KEY, "text") ?? {
+			value: null,
+			metadata: null
+		};
+		return metadata?.schema === schema ? value : null;
+	} catch {
+		return null;
+	}
+}
+/** Writes only what is new: the free plan has 1,000 writes a day for all sites together. */
+async function keepCopy(store, state, text) {
+	if (!store || !state.ok) return;
+	try {
+		const info = {
+			schema: String(state.schemaHash),
+			mark: markOf(state),
+			at: Date.now()
+		};
+		const { metadata } = await store.getWithMetadata(KEY, "text");
+		if (metadata?.schema === info.schema && metadata.mark === info.mark && info.at - metadata.at < DAY_MS) return;
+		await store.put(KEY, text, {
+			expirationTtl: KEEP_SECONDS,
+			metadata: info
+		});
+	} catch (error) {
+		console.error("copy not kept", error);
+	}
+}
+/** After a deletion: a deleted person must not stay in the copy. The next full reading writes a new one. */
+async function dropCopy(store) {
+	try {
+		await store?.delete(KEY);
+	} catch (error) {
+		console.error("copy not deleted", error);
+	}
+}
 // server/env.ts
-const json = (status, body, headers = {}) => new Response(JSON.stringify(body), {
+const json = (status, body, headers = {}) => jsonText(status, JSON.stringify(body), headers);
+/** For a body that is JSON text already. */
+const jsonText = (status, text, headers = {}) => new Response(text, {
 	status,
 	headers: {
 		"Content-Type": "application/json; charset=utf-8",
@@ -860,7 +902,29 @@ const FORWARDED = [
 	"pushUnsubscribe"
 ];
 const MAX_BODY = 5e6;
-async function handleCrm(request, env, config) {
+/** Reads the whole list. Prepares the tabs of a new sheet, or after the config's columns changed. */
+async function readSheet(env, config) {
+	const schema = toSheetSchema(config);
+	const state = await sheet(env, "bootstrap");
+	if (!(state.ok && state.schemaHash !== schema.hash) && state.error !== "schema-missing" && state.error !== "schema-mismatch") return state;
+	const synced = await sheet(env, "syncSchema", { schema });
+	return synced.ok ? sheet(env, "bootstrap") : synced;
+}
+let preparing = false;
+/** From the sign-in screen, before anyone signed in: gets the copy ready while the password is typed. Tells nothing about what is in it. */
+async function prepare(env, config) {
+	if (!env.CRM_COPY || preparing) return;
+	preparing = true;
+	try {
+		if (await readCopy(env.CRM_COPY, toSheetSchema(config).hash) !== null) return;
+		const state = await readSheet(env, config);
+		await keepCopy(env.CRM_COPY, state, JSON.stringify(state));
+	} finally {
+		preparing = false;
+	}
+}
+/** `waitUntil` lets work go on after the reply was sent. */
+async function handleCrm(request, env, config, waitUntil) {
 	if (request.method !== "POST") return json(405, {
 		ok: false,
 		error: "method"
@@ -899,25 +963,34 @@ async function handleCrm(request, env, config) {
 			error: "wrong-password"
 		});
 	}
+	if (action === "prepare") {
+		waitUntil(prepare(env, config));
+		return json(200, { ok: true });
+	}
 	if (action === "logout") return json(200, { ok: true }, { "Set-Cookie": await sessionCookie(env, slug, null) });
 	const user = await signedInUser(request, env, slug);
 	if (user === null) return json(401, {
 		ok: false,
 		error: "login"
 	});
+	/** The list with what this user's dashboard needs to know. Joined as text, because the list can be long. */
+	const withUser = (list) => jsonText(200, `${JSON.stringify({
+		user,
+		pushKey: env.VAPID_PUBLIC_KEY ?? "",
+		traffic: hasTraffic(env)
+	}).slice(0, -1)},${list.slice(1)}`);
+	if (action === "copy") {
+		const copy = await readCopy(env.CRM_COPY, toSheetSchema(config).hash);
+		return copy === null ? json(200, {
+			ok: false,
+			error: "no-copy"
+		}) : withUser(copy);
+	}
 	if (action === "bootstrap") {
-		const schema = toSheetSchema(config);
-		let state = await sheet(env, "bootstrap");
-		if (state.ok && state.schemaHash !== schema.hash || state.error === "schema-missing" || state.error === "schema-mismatch") {
-			const synced = await sheet(env, "syncSchema", { schema });
-			state = synced.ok ? await sheet(env, "bootstrap") : synced;
-		}
-		return json(200, {
-			...state,
-			user,
-			pushKey: env.VAPID_PUBLIC_KEY ?? "",
-			traffic: hasTraffic(env)
-		});
+		const state = await readSheet(env, config);
+		const text = JSON.stringify(state);
+		waitUntil(keepCopy(env.CRM_COPY, state, text));
+		return withUser(text);
 	}
 	if (action === "traffic") return handleTraffic(env, body);
 	if (action === "pushTest") {
@@ -935,19 +1008,21 @@ async function handleCrm(request, env, config) {
 		ok: false,
 		error: "unknown-action"
 	});
-	return json(200, await sheet(env, action, {
+	const reply = await sheet(env, action, {
 		...body,
 		actor: user || config.brand.userName
-	}));
+	});
+	if (action === "mutate" && Array.isArray(body.ops) && body.ops.some((op) => op?.type === "delete")) await dropCopy(env.CRM_COPY);
+	return json(200, reply);
 }
 // clients/habarzelia/site-function.ts
 /**
 * /api/crm on Habarzelia's existing site: the same settings that its first dashboard uses. CRM_SHEET_URL is the address of the
 * CRM's script deployment, a secret in Cloudflare because the site's repo is public; SHEET_WEBHOOK_URL stays the form's.
 */
-const onRequest = ({ request, env }) => handleCrm(request, {
+const onRequest = ({ request, env, waitUntil }) => handleCrm(request, {
 	...env,
 	SHEET_TOKEN: env.SHEET_WEBHOOK_TOKEN,
 	SHEET_URL: env.CRM_SHEET_URL
-}, dashboard_config_default);
+}, dashboard_config_default, waitUntil);
 export { onRequest };

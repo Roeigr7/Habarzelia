@@ -8,3 +8,12 @@ compatibility_date = "2026-12-01"
 # Public key only (safe to commit); the matching VAPID_PRIVATE_KEY is a dashboard secret.
 [vars]
 VAPID_PUBLIC_KEY = "BOgLCOIhGBBXBnFtRceew_Teethrfmko34Pwrpu6iDlrnN-_fylZUKm5kNlENoDdiizAFNnDp6tTnOXrlA29NgE"
+
+# Production has its own list, because it also holds the dashboard's last list of leads (functions/api/crm.js, only after sign-in).
+# Previews don't get it.
+[env.production.vars]
+VAPID_PUBLIC_KEY = "BOgLCOIhGBBXBnFtRceew_Teethrfmko34Pwrpu6iDlrnN-_fylZUKm5kNlENoDdiizAFNnDp6tTnOXrlA29NgE"
+
+[[env.production.kv_namespaces]]
+binding = "CRM_COPY"
+id = "0211d139c28f47b6a93174df0a1ffbe6"

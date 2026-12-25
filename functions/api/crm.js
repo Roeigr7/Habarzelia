@@ -485,11 +485,15 @@ var dashboard_config_default = defineConfig({
 			tone: "green"
 		},
 		{
-			id: "open_leads",
-			label: "ממתינים לטיפול",
+			id: "scheduled_leads",
+			label: "נקבעו",
 			entity: "leads",
 			metric: "count",
-			where: [{ stage: "open" }]
+			where: [{
+				field: "status",
+				op: "is",
+				value: "scheduled"
+			}]
 		}
 	],
 	insights: {

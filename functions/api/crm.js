@@ -134,7 +134,9 @@ function defineConfig(config) {
 			customerStatus: "",
 			copy: {}
 		},
+		tasks: config.tasks ?? false,
 		demo: {
+			...config.demo,
 			leads: config.demo.leads,
 			customers: config.customers ? config.demo.customers ?? [] : []
 		}
@@ -924,7 +926,7 @@ async function handleCrm(request, env, config) {
 			sent
 		});
 	}
-	if (!FORWARDED.includes(action)) return json(400, {
+	if (!FORWARDED.includes(action) && !(action === "tasks" && config.tasks)) return json(400, {
 		ok: false,
 		error: "unknown-action"
 	});

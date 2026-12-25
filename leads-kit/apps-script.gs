@@ -267,7 +267,7 @@ function syncOld(dry) {
     if (addNew.length) {
       const at = s.getLastRow() + 1;
       s.getRange(at, 3, addNew.length, 1).setNumberFormat('@');
-      s.getRange(at, 1, addNew.length, HEAD.length).setValues(addNew.map((r) => r.map((c, j) => (j === 2 ? c : safe(c)))));
+      s.getRange(at, 1, addNew.length, HEAD.length).setValues(addNew.map((r) => r.map((c) => safe(c))));
     }
     oDirty.forEach((si) => { const o = od[si]; o.sh.getRange(1, OS, 1, 2).setValues([['סטטוס', 'מה ענה / הערות']]); o.sh.getRange(2, OS, o.v.length, 2).setValues(o.v.map((r) => [r[OS - 1], safe(str(r[ON - 1]))])); });
     if (addOld.length) { const sh = oldSheets[0], at = sh.getLastRow() + 1; sh.getRange(1, OS, 1, 2).setValues([['סטטוס', 'מה ענה / הערות']]); sh.getRange(at, 1, addOld.length, ON).setValues(addOld.map((r) => r.map((c) => safe(c)))); }

@@ -1,93 +1,74 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#212326">
-<title>התקנת האפליקציה · הברזליה</title>
-<link rel="icon" href="/favicon.ico">
-<link rel="manifest" href="/dashboard/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/dashboard/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="הברזליה">
-<style>
-@font-face{font-family:"Assistant";font-weight:400;font-display:swap;src:url(/dashboard/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Assistant";font-weight:600;font-display:swap;src:url(/dashboard/fonts/assistant-hebrew-600-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-*{box-sizing:border-box}
-body{margin:0;min-height:100dvh;background:#212326;color:#211f1c;font:400 17px/1.55 "Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:20px}
-.box{width:min(480px,100%);background:#fff;border-radius:18px;padding:30px 26px;box-shadow:0 30px 80px rgb(0 0 0/.4);text-align:center}
-.icon{width:88px;height:88px;border-radius:20px;display:block;margin:0 auto 14px;box-shadow:0 6px 18px rgb(0 0 0/.25)}
-h1{margin:0 0 6px;font-size:1.5rem;font-weight:600}
-.lead{margin:0 0 22px;color:#524e47}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:12px;background:#f7ab00;color:#211400;font:600 1.1rem/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.btn:hover{background:#d99500}
-.btn svg{width:22px;height:22px}
-.link{display:inline-block;margin-top:18px;color:#524e47;font-size:.95rem}
-ol{margin:0;padding:0;list-style:none;text-align:start;display:grid;gap:12px;counter-reset:s}
-ol li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;background:#f7f5f2;border-radius:12px;padding:12px 14px}
-ol li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:#212326;color:#fff;font-weight:600;display:grid;place-items:center}
-ol b{font-weight:600}
-.ico{display:inline-block;vertical-align:-4px;width:20px;height:20px;color:#1f5fbf}
-.done{color:#145230;font-weight:600;margin:0 0 18px}
-[hidden]{display:none!important}
-:focus-visible{outline:3px solid #1f5fbf;outline-offset:2px}
-.boot{min-height:100dvh;display:grid;place-items:center}
-.boot i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.boot i{animation-duration:1.8s}}
-</style>
-</head>
-<body>
-<div class="boot" id="boot"><i></i></div>
-<main class="box" id="box" hidden>
-  <img class="icon" src="/dashboard/icon-192.png" alt="" width="88" height="88">
-  <h1>"הברזליה" בטלפון שלך</h1>
-  <p class="lead">התקנה של דקה, ואחר כך הפניות נפתחות בלחיצה אחת ממסך הבית, כמו כל אפליקציה.</p>
-
-  <div id="ready" hidden>
-    <button class="btn" id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>התקנה למסך הבית</button>
-  </div>
-
-  <div id="installed" hidden>
-    <p class="done">✓ האפליקציה מותקנת. אפשר לפתוח אותה ממסך הבית.</p>
-  </div>
-
-  <div id="ios" hidden>
-    <ol>
-      <li><span>פותחים את הדף הזה בדפדפן <b>Safari</b>.</span></li>
-      <li><span>לוחצים על כפתור השיתוף <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> בתחתית המסך.</span></li>
-      <li><span>גוללים ובוחרים <b>"הוספה למסך הבית"</b>.</span></li>
-      <li><span>לוחצים <b>"הוסף"</b> למעלה. זהו.</span></li>
-    </ol>
-  </div>
-
-  <div id="manual" hidden>
-    <ol>
-      <li><span>לוחצים על שלוש הנקודות <b>⋮</b> בפינת הדפדפן.</span></li>
-      <li><span>בוחרים <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b>.</span></li>
-      <li><span>מאשרים. האייקון יופיע במסך הבית.</span></li>
-    </ol>
-  </div>
-
-  <a class="link" href="/dashboard/">לפתוח את הפניות בלי להתקין</a>
-</main>
-<script>
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const show = (id) => ['ready', 'installed', 'ios', 'manual'].forEach((x) => ($(x).hidden = x !== id));
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/dashboard/sw.js', { scope: '/dashboard/' }).catch(() => {});
-  if (standalone) { location.replace('/dashboard/'); return; } // keep the loader; no flash of the install box
-  let ev = null, decided = false;
-  function decide(id) { if (decided) return; decided = true; show(id); $('boot').hidden = true; $('box').hidden = false; }
-  // Give the browser a short moment to offer the native install prompt, so the page doesn't show the manual steps and then jump to the button.
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; decide('ready'); });
-  setTimeout(() => decide(ios ? 'ios' : 'manual'), ios ? 0 : 800);
-  $('installBtn').addEventListener('click', async () => { if (!ev) return; ev.prompt(); const r = await ev.userChoice; ev = null; if (r.outcome === 'accepted') show('installed'); else show('manual'); });
-  addEventListener('appinstalled', () => show('installed'));
-})();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#212326" />
+    <title>התקנת האפליקציה: הברזליה</title>
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="הברזליה" />
+    <link rel="stylesheet" href="../brand/font.css" />
+    <style>
+      [data-opening]{color-scheme:dark;--background:#212326;--foreground:#ffffff;--card:color-mix(in oklab,#ffffff 8%,#212326);--muted-foreground:color-mix(in oklab,#ffffff 74%,#212326);--primary:#f7ab00;--primary-foreground:#1c1e21;--input:color-mix(in oklab,#ffffff 50%,#212326);--border:color-mix(in oklab,#ffffff 20%,#212326);--ring:#f7ab00;background:linear-gradient(#212326 62%,color-mix(in oklab,#f7ab00 24%,#212326)) #212326;color:#ffffff;font-family:'Assistant',system-ui,sans-serif}
+.opening-logo{display:block;height:10rem;max-width:15rem;object-fit:contain}
+.opening-name{margin:.75rem 0 0;font-size:2rem;line-height:1.2;font-weight:700;text-wrap:balance}
+@media (max-height:30rem){.opening-logo{height:4.5rem}.opening-name{margin-top:.5rem;font-size:1.5rem}}
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; font-size: 1.0625rem; line-height: 1.6; }
+      main { min-height: 100dvh; padding: 2.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      p { margin: 0.5rem 0 0; max-width: 20rem; color: var(--muted-foreground); text-wrap: balance; }
+      section { width: min(20rem, 100%); margin: 2rem 0 1rem; }
+      section p { color: var(--foreground); font-weight: 600; }
+      button { width: 100%; min-height: 3.25rem; border: 0; border-radius: 0.5rem; background: var(--primary); color: var(--primary-foreground); font: inherit; font-weight: 700; cursor: pointer; }
+      ol { margin: 0; padding: 0; list-style: none; counter-reset: step; text-align: start; border-bottom: 1px solid var(--border); }
+      li { counter-increment: step; display: grid; grid-template-columns: 1.75rem 1fr; padding: 0.75rem 0; border-top: 1px solid var(--border); }
+      li::before { content: counter(step); font-weight: 700; color: var(--primary); }
+      svg { width: 1.25rem; height: 1.25rem; vertical-align: -0.25rem; }
+      a { padding: 0.75rem; color: var(--foreground); text-underline-offset: 0.25em; }
+      :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <main data-opening>
+      <img class="opening-logo" src="../brand/logo.svg" alt="" />
+      <h1 class="opening-name">הברזליה</h1>
+      <p>אחרי ההתקנה הדשבורד נפתח ממסך הבית בלחיצה אחת.</p>
+      <section aria-live="polite">
+        <button id="ready" type="button" hidden>התקנה</button>
+        <p id="installed" hidden>האפליקציה מותקנת. פותחים אותה ממסך הבית.</p>
+        <ol id="apple" hidden>
+          <li><span>פותחים את הדף הזה ב-<b>Safari</b>.</span></li>
+          <li><span>לוחצים על כפתור השיתוף <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" /><path d="M8 11H6v10h12V11h-2" /></svg>.</span></li>
+          <li><span>בוחרים <b>הוספה למסך הבית</b>, ואז <b>הוספה</b>.</span></li>
+        </ol>
+        <ol id="manual" hidden>
+          <li><span>פותחים את תפריט הדפדפן, <b>⋮</b>.</span></li>
+          <li><span>בוחרים <b>הוספה למסך הבית</b> או <b>התקנת האפליקציה</b>, ומאשרים.</span></li>
+          <li><span>לא מופיע? אולי היא כבר מותקנת. כדאי לחפש אותה במסך הבית.</span></li>
+        </ol>
+      </section>
+      <a href="../">לפתוח בלי להתקין</a>
+    </main>
+    <script>
+      (() => {
+        const apple = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const show = (id) => { for (const el of document.querySelector('section').children) el.hidden = el.id !== id; };
+        if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return location.replace('../');
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+        let prompt = null;
+        // Browsers take a moment to offer the installation. Without an offer, the steps by hand are shown.
+        const wait = setTimeout(() => show(apple ? 'apple' : 'manual'), apple ? 0 : 1500);
+        addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); clearTimeout(wait); prompt = e; show('ready'); });
+        addEventListener('appinstalled', () => { clearTimeout(wait); show('installed'); });
+        document.getElementById('ready').addEventListener('click', async () => {
+          await prompt.prompt();
+          show((await prompt.userChoice).outcome === 'accepted' ? 'installed' : 'manual');
+        });
+      })();
+    </script>
+  </body>
 </html>

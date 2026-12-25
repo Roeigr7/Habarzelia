@@ -1,34 +1,47 @@
-// Leads dashboard app shell. Data always comes live from /api/dash/ (never cached).
-const CACHE = 'hb-dash-v5';
-const SHELL = ['/dashboard/', '/dashboard/icon-192.png', '/dashboard/logo.svg'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+/* The dashboard's service worker: opens the app without a network, and shows notifications.
+   build/pwa.ts fills in VERSION and FILES. Data is never kept here: it always comes live from /api. */
+const CACHE = 'crm-76c35771a998';
+const FILES = ["assets/index-CKgndvlF.js","assets/browser-bfi3VeIH.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/index-DjnI4qjl.css","brand/font.css","brand/logo-dark.svg","brand/logo.svg","brand/fonts/assistant-hebrew-400-normal.woff2","brand/fonts/assistant-hebrew-600-normal.woff2","brand/fonts/assistant-hebrew-700-normal.woff2","brand/fonts/assistant-latin-400-normal.woff2","brand/fonts/assistant-latin-600-normal.woff2","brand/fonts/assistant-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
+const isOld = (name) => /-dash-v\d+$/.test(name);
+
+// Everything the page may need is stored at once, so a page that is open during an update keeps working.
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...FILES])).then(async () => {
+  // Takes over at once from the worker of the first dashboard, which had this same address. Later updates wait for the open pages to close.
+  if ((await caches.keys()).some(isOld)) return self.skipWaiting();
+})));
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((names) => Promise.all(names.filter((n) => (n.startsWith('crm-') && n !== CACHE) || isOld(n)).map((n) => caches.delete(n)))).then(() => self.clients.claim()),
+));
+
 self.addEventListener('fetch', (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
-  // Network first, so updates show at once; the cached copy only opens the app when offline.
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok && u.pathname.startsWith('/dashboard/')) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request)));
+  const { request } = e;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  const path = request.url.slice(self.registration.scope.length).split(/[?#]/)[0];
+  if (request.mode === 'navigate' && path === '') {
+    // Newest first, so an update shows on the next opening.
+    e.respondWith(fetch(request).catch(async () => (await caches.match('./', { cacheName: CACHE })) ?? Response.error()));
+  } else if (FILES.includes(path)) {
+    e.respondWith(caches.match(path, { cacheName: CACHE }).then((hit) => hit ?? fetch(request)));
+  }
 });
 
-// Phone notification for a new lead (sent by /api/contact and the old-sheet sync).
 self.addEventListener('push', (e) => {
-  let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'פנייה חדשה', {
-    body: d.body || 'נכנסה פנייה חדשה לדשבורד',
-    icon: '/dashboard/icon-192.png',
-    badge: '/dashboard/badge-96.png',
-    dir: 'rtl', lang: 'he',
-    tag: d.tag || 'lead', renotify: true,
-    data: { url: d.url || '/dashboard/' },
+  let message = {};
+  try { message = e.data.json(); } catch { /* show the general text */ }
+  e.waitUntil(self.registration.showNotification(message.title || 'ליד חדש', {
+    body: message.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', dir: 'auto',
+    tag: message.tag || 'crm', renotify: true, data: { lead: message.lead },
   }));
 });
+
+/** A tap opens the dashboard on that lead, in the window that is already open if there is one. */
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || '/dashboard/', self.location.origin).href;
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ws) => {
-    const w = ws.find((c) => c.url.startsWith(self.location.origin + '/dashboard/'));
-    if (w) { w.navigate(url).catch(() => {}); return w.focus(); }
-    return self.clients.openWindow(url);
+  const { lead } = e.notification.data ?? {};
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async (windows) => {
+    const open = windows.find((w) => w.url.startsWith(self.registration.scope));
+    if (!open) return self.clients.openWindow(self.registration.scope + (lead ? `#lead=${encodeURIComponent(lead)}` : ''));
+    open.postMessage({ openLead: lead });
+    return open.focus();
   }));
 });

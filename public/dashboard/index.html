@@ -1,6 +1,23 @@
 <!doctype html>
 <html lang="he" dir="rtl">
   <head>
+    <script>(function (key) {
+  var again = false;
+  function retry() {
+    var tries = +sessionStorage.getItem(key) || 0;
+    if (again || tries > 2) return;
+    again = true;
+    sessionStorage.setItem(key, tries + 1);
+    document.documentElement.style.visibility = 'hidden';
+    setTimeout(function () { location.reload(); }, 1500);
+  }
+  addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') retry(); }, true);
+  addEventListener('load', function () {
+    var link = document.querySelector('link[href*="assets/"]');
+    if (!link.sheet || !link.sheet.cssRules.length) retry(); // a page in place of the styles loads as an empty sheet
+    else if (!again) sessionStorage.removeItem(key);
+  });
+})('crm-retry')</script>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="הברזליה">

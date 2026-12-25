@@ -1,11 +1,20 @@
 /* The dashboard's service worker: opens the app without a network, and shows notifications.
    build/pwa.ts fills in VERSION and FILES. Data is never kept here: it always comes live from /api. */
-const CACHE = 'crm-22364d6be08f';
+const CACHE = 'crm-e37af9636c11';
 const FILES = ["assets/index-zY6v88-r.js","assets/browser-bfi3VeIH.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/index-CPRMfTLZ.css","brand/font.css","brand/logo-dark.svg","brand/logo.svg","brand/fonts/assistant-hebrew-400-normal.woff2","brand/fonts/assistant-hebrew-600-normal.woff2","brand/fonts/assistant-hebrew-700-normal.woff2","brand/fonts/assistant-latin-400-normal.woff2","brand/fonts/assistant-latin-600-normal.woff2","brand/fonts/assistant-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
 const isOld = (name) => /-dash-v\d+$/.test(name);
 
+/** Right after an update a file may not have reached the nearest server yet, and some hosts answer with a page instead of "not found".
+    Then nothing is stored: the older worker stays, and the browser tries again on the next opening. */
+async function store(cache, path) {
+  const response = await fetch(path, { cache: 'no-cache' });
+  const isPage = (response.headers.get('content-type') ?? '').includes('text/html');
+  if (!response.ok || (isPage && path !== './')) throw new Error(`not ready: ${path}`);
+  await cache.put(path, response);
+}
+
 // Everything the page may need is stored at once, so a page that is open during an update keeps working.
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...FILES])).then(async () => {
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.all(['./', ...FILES].map((path) => store(c, path)))).then(async () => {
   // Takes over at once from the worker of the first dashboard, which had this same address. Later updates wait for the open pages to close.
   if ((await caches.keys()).some(isOld)) return self.skipWaiting();
 })));

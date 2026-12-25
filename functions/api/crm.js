@@ -76,6 +76,11 @@ function configErrors(c) {
 		value: c.insights.quotes.status
 	}], "insights.quotes");
 	if (c.insights.valueField && !["number", "currency"].includes(field("leads", c.insights.valueField)?.type ?? "")) errors.push("insights.valueField must be a number or currency field of leads");
+	if (c.contactedStatus !== void 0) checkConditions("leads", [{
+		field: "status",
+		op: "is",
+		value: c.contactedStatus
+	}], "contactedStatus");
 	if (c.customers && !c.conversion) errors.push("conversion is missing");
 	if (c.customers && c.conversion) {
 		for (const [to, from] of Object.entries(c.conversion.copy)) {
@@ -458,6 +463,7 @@ var dashboard_config_default = defineConfig({
 		}]
 	},
 	customers: null,
+	contactedStatus: "contacted",
 	kpis: [
 		{
 			id: "total_leads",

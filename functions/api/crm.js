@@ -579,6 +579,7 @@ async function keepCopy(store, state, text) {
 			at: Date.now()
 		};
 		const { metadata } = await store.getWithMetadata(KEY, "text");
+		if (metadata?.dropped && !(Date.parse(String(state.serverTime)) > metadata.dropped)) return;
 		if (metadata?.schema === info.schema && metadata.mark === info.mark && info.at - metadata.at < DAY_MS) return;
 		await store.put(KEY, text, {
 			expirationTtl: KEEP_SECONDS,
@@ -590,8 +591,17 @@ async function keepCopy(store, state, text) {
 }
 /** After a deletion: a deleted person must not stay in the copy. The next full reading writes a new one. */
 async function dropCopy(store) {
+	const at = Date.now();
 	try {
-		await store?.delete(KEY);
+		await store?.put(KEY, "", {
+			expirationTtl: KEEP_SECONDS,
+			metadata: {
+				schema: "",
+				mark: "",
+				at,
+				dropped: at
+			}
+		});
 	} catch (error) {
 		console.error("copy not deleted", error);
 	}
@@ -646,13 +656,111 @@ async function sheet(env, action, body = {}, timeoutMs = 6e4) {
 		};
 	}
 }
+// server/session.ts
+const DAYS = 365;
+const encoder$1 = new TextEncoder();
+const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function users(env) {
+	if (env.DASHBOARD_USERS) try {
+		return JSON.parse(env.DASHBOARD_USERS);
+	} catch {
+		return {};
+	}
+	return env.DASHBOARD_PASSWORD ? { "": env.DASHBOARD_PASSWORD } : {};
+}
+const hmac = async (key, text) => crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", key, {
+	name: "HMAC",
+	hash: "SHA-256"
+}, false, ["sign"]), encoder$1.encode(text));
+async function sign(env, text) {
+	const secret = await crypto.subtle.digest("SHA-256", encoder$1.encode(JSON.stringify([users(env), env.SHEET_TOKEN ?? ""])));
+	return base64url(await hmac(secret, text));
+}
+/** Compares without revealing, through timing, how much of the text was right. */
+async function same(a, b) {
+	const key = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(32));
+	const [x, y] = await Promise.all([hmac(key, a), hmac(key, b)]);
+	const [u, v] = [new Uint8Array(x), new Uint8Array(y)];
+	return u.reduce((diff, byte, i) => diff | byte ^ v[i], 0) === 0;
+}
+/** The name that goes with a password, or null when it is wrong. */
+async function checkPassword(env, password) {
+	let found = null;
+	for (const [name, expected] of Object.entries(users(env))) if (expected && await same(password, expected)) found = name;
+	return found;
+}
+const cookieName = (slug) => `${slug}_crm`;
+async function sessionCookie(env, slug, user) {
+	const flags = "Path=/api/crm; HttpOnly; Secure; SameSite=Strict";
+	if (user === null) return `${cookieName(slug)}=; ${flags}; Max-Age=0`;
+	const body = `${Date.now() + DAYS * 864e5}.${base64url(encoder$1.encode(user))}`;
+	return `${cookieName(slug)}=${body}.${await sign(env, body)}; ${flags}; Max-Age=${DAYS * 86400}`;
+}
+/** Name of the signed-in user ('' with a shared password), or null. */
+async function signedInUser(request, env, slug) {
+	const [expires, name, signature] = ((request.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(cookieName(slug) + "="))?.slice(slug.length + 5) ?? "").split(".");
+	if (!expires || name === void 0 || !signature || !(Number(expires) > Date.now())) return null;
+	if (!await same(signature, await sign(env, `${expires}.${name}`))) return null;
+	return new TextDecoder().decode(Uint8Array.from(atob(name.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+}
+// server/limit.ts
+const MOST = 10;
+const WINDOW_MS = 9e5;
+const tries = /* @__PURE__ */ new Map();
+/** The address, unreadable. One home or phone gets a whole /64 of IPv6 addresses, so those count as one. */
+async function keyOf(request, env) {
+	const ip = request.headers.get("cf-connecting-ip") ?? "";
+	return `tries:${await sign(env, `tries:${ip.includes(":") ? groups(ip).slice(0, 4).join(":") : ip}`)}`;
+}
+function groups(ip) {
+	const [start = "", end] = ip.split("::");
+	const first = start.split(":").filter(Boolean);
+	const last = (end ?? "").split(":").filter(Boolean);
+	return [
+		...first,
+		...Array(Math.max(0, 8 - first.length - last.length)).fill("0"),
+		...last
+	];
+}
+/** Counts a try before the password is checked, so that many at once are counted too. */
+async function startTry(request, env) {
+	const key = await keyOf(request, env);
+	const now = Date.now();
+	for (const [k, t] of tries) if (t.until <= now) tries.delete(k);
+	const mine = tries.get(key) ?? {
+		count: 0,
+		until: now + WINDOW_MS
+	};
+	tries.set(key, mine);
+	mine.count += 1;
+	let refused = mine.count > MOST;
+	if (!refused) try {
+		refused = !!(await env.CRM_COPY?.getWithMetadata(key, "text"))?.value;
+	} catch {}
+	return {
+		refused,
+		right: () => {
+			tries.delete(key);
+		},
+		wrong: async () => {
+			if (mine.count < MOST || mine.kept) return;
+			mine.kept = true;
+			mine.until = Date.now() + WINDOW_MS;
+			try {
+				await env.CRM_COPY?.put(key, "1", { expirationTtl: WINDOW_MS / 1e3 });
+			} catch (error) {
+				console.error("refusal not kept", error);
+			}
+		}
+	};
+}
 // server/push.ts
 /**
 * Phone notifications with Web Crypto only: VAPID (RFC 8292) and aes128gcm encryption (RFC 8291).
 * Subscriptions are kept by the Apps Script.
 */
-const encoder$1 = new TextEncoder();
-const text = (s) => encoder$1.encode(s);
+const encoder = new TextEncoder();
+const text = (s) => encoder.encode(s);
 const encode$1 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const decode = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 const join = (...parts) => {
@@ -853,53 +961,6 @@ async function handleTraffic(env, body) {
 		});
 	}
 }
-// server/session.ts
-const DAYS = 365;
-const encoder = new TextEncoder();
-const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-function users(env) {
-	if (env.DASHBOARD_USERS) try {
-		return JSON.parse(env.DASHBOARD_USERS);
-	} catch {
-		return {};
-	}
-	return env.DASHBOARD_PASSWORD ? { "": env.DASHBOARD_PASSWORD } : {};
-}
-const hmac = async (key, text) => crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", key, {
-	name: "HMAC",
-	hash: "SHA-256"
-}, false, ["sign"]), encoder.encode(text));
-async function sign(env, text) {
-	const secret = await crypto.subtle.digest("SHA-256", encoder.encode(JSON.stringify([users(env), env.SHEET_TOKEN ?? ""])));
-	return base64url(await hmac(secret, text));
-}
-/** Compares without revealing, through timing, how much of the text was right. */
-async function same(a, b) {
-	const key = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(32));
-	const [x, y] = await Promise.all([hmac(key, a), hmac(key, b)]);
-	const [u, v] = [new Uint8Array(x), new Uint8Array(y)];
-	return u.reduce((diff, byte, i) => diff | byte ^ v[i], 0) === 0;
-}
-/** The name that goes with a password, or null when it is wrong. */
-async function checkPassword(env, password) {
-	let found = null;
-	for (const [name, expected] of Object.entries(users(env))) if (expected && await same(password, expected)) found = name;
-	return found;
-}
-const cookieName = (slug) => `${slug}_crm`;
-async function sessionCookie(env, slug, user) {
-	const flags = "Path=/api/crm; HttpOnly; Secure; SameSite=Strict";
-	if (user === null) return `${cookieName(slug)}=; ${flags}; Max-Age=0`;
-	const body = `${Date.now() + DAYS * 864e5}.${base64url(encoder.encode(user))}`;
-	return `${cookieName(slug)}=${body}.${await sign(env, body)}; ${flags}; Max-Age=${DAYS * 86400}`;
-}
-/** Name of the signed-in user ('' with a shared password), or null. */
-async function signedInUser(request, env, slug) {
-	const [expires, name, signature] = ((request.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(cookieName(slug) + "="))?.slice(slug.length + 5) ?? "").split(".");
-	if (!expires || name === void 0 || !signature || !(Number(expires) > Date.now())) return null;
-	if (!await same(signature, await sign(env, `${expires}.${name}`))) return null;
-	return new TextDecoder().decode(Uint8Array.from(atob(name.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
-}
 // server/crm.ts
 /** What the dashboard may ask of the sheet. `submitLead` and `syncSchema` are not on the list on purpose. */
 const FORWARDED = [
@@ -936,8 +997,9 @@ async function prepare(env, config) {
 	preparing = true;
 	try {
 		if (await readCopy(env.CRM_COPY, toSheetSchema(config).hash) !== null) return;
-		const state = await readSheet(env, config);
-		await keepCopy(env.CRM_COPY, state, JSON.stringify(state));
+		const state = await sheet(env, "bootstrap");
+		const ready = state.error === "schema-missing" || state.ok && !state.schemaHash ? await readSheet(env, config) : state;
+		if (ready.schemaHash === toSheetSchema(config).hash) await keepCopy(env.CRM_COPY, ready, JSON.stringify(ready));
 	} finally {
 		preparing = false;
 	}
@@ -974,8 +1036,17 @@ async function handleCrm(request, env, config, waitUntil) {
 	const { slug, siteUrl, name } = config.brand;
 	const action = String(body.action ?? "");
 	if (action === "login") {
+		const attempt = await startTry(request, env);
+		if (attempt.refused) return json(429, {
+			ok: false,
+			error: "too-many-tries"
+		});
 		const user = await checkPassword(env, String(body.password ?? "").slice(0, 200));
-		if (user !== null) return json(200, { ok: true }, { "Set-Cookie": await sessionCookie(env, slug, user) });
+		if (user !== null) {
+			attempt.right();
+			return json(200, { ok: true }, { "Set-Cookie": await sessionCookie(env, slug, user) });
+		}
+		await attempt.wrong();
 		await new Promise((done) => setTimeout(done, 1500));
 		return json(401, {
 			ok: false,

@@ -6,9 +6,9 @@ export const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export async function readBody(request) {
   const type = request.headers.get('content-type') || '';
   const raw = await request.text().catch(() => '');
-  if (type.includes('application/json')) { try { return JSON.parse(raw || '{}'); } catch { return {}; } }
+  if (type.includes('application/json')) { try { return JSON.parse(raw || '{}') || {}; } catch { return {}; } }
   if (type.includes('application/x-www-form-urlencoded')) return Object.fromEntries(new URLSearchParams(raw));
-  try { return JSON.parse(raw || '{}'); } catch { return Object.fromEntries(new URLSearchParams(raw)); }
+  try { return JSON.parse(raw || '{}') || {}; } catch { return Object.fromEntries(new URLSearchParams(raw)); }
 }
 
 export const json = (code, body, headers = {}) =>

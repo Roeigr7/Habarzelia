@@ -1065,6 +1065,10 @@ async function handleCrm(request, env, config, waitUntil) {
 		ok: false,
 		error: "not-configured"
 	});
+	if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return json(413, {
+		ok: false,
+		error: "too-large"
+	});
 	const raw = await request.text();
 	if (raw.length > MAX_BODY) return json(413, {
 		ok: false,
@@ -1072,7 +1076,7 @@ async function handleCrm(request, env, config, waitUntil) {
 	});
 	let body;
 	try {
-		body = JSON.parse(raw);
+		body = JSON.parse(raw) ?? {};
 	} catch {
 		return json(400, {
 			ok: false,

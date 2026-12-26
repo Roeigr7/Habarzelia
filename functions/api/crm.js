@@ -438,27 +438,66 @@ var dashboard_config_default = defineConfig({
 			field: "created_at",
 			dir: "desc"
 		},
-		presets: [{
-			id: "late",
-			label: "מחכים מעל יומיים",
-			where: [{
-				field: "status",
-				op: "is",
-				value: "new"
-			}, {
-				field: "created_at",
-				op: "onOrBefore",
-				value: "-3d"
-			}]
-		}, {
-			id: "scheduled",
-			label: "נקבעו",
-			where: [{
-				field: "status",
-				op: "is",
-				value: "scheduled"
-			}]
-		}]
+		presets: [
+			{
+				id: "late",
+				label: "מחכים מעל יומיים",
+				where: [{
+					field: "status",
+					op: "is",
+					value: "new"
+				}, {
+					field: "created_at",
+					op: "onOrBefore",
+					value: "-3d"
+				}]
+			},
+			{
+				id: "today",
+				label: "היום",
+				where: [{
+					field: "created_at",
+					op: "onOrAfter",
+					value: "today"
+				}]
+			},
+			{
+				id: "this_week",
+				label: "השבוע",
+				where: [{
+					field: "created_at",
+					op: "onOrAfter",
+					value: "-6d"
+				}]
+			},
+			{
+				id: "contacted",
+				label: "חזרתי אליהם",
+				where: [{
+					field: "status",
+					op: "is",
+					value: "contacted"
+				}]
+			},
+			{
+				id: "scheduled",
+				label: "נקבעו",
+				where: [{
+					field: "status",
+					op: "is",
+					value: "scheduled"
+				}]
+			},
+			{
+				id: "lost",
+				label: "לא רלוונטי",
+				where: [{
+					field: "status",
+					op: "is",
+					value: "lost"
+				}]
+			}
+		]
 	},
 	customers: null,
 	contactedStatus: "contacted",

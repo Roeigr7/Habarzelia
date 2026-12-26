@@ -784,13 +784,17 @@ async function signedInUser(request, env, slug) {
 	return new TextDecoder().decode(Uint8Array.from(atob(name.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
 }
 // server/limit.ts
-const MOST = 10;
-const WINDOW_MS = 9e5;
-const tries = /* @__PURE__ */ new Map();
+/** After 10 wrong passwords from one address, sign-in from it is refused for 15 minutes, also with the right one. Whoever is signed in is not affected. */
+const SIGN_IN = {
+	name: "tries",
+	most: 10,
+	windowMs: 9e5
+};
+const counts = /* @__PURE__ */ new Map();
 /** The address, unreadable. One home or phone gets a whole /64 of IPv6 addresses, so those count as one. */
-async function keyOf(request, env) {
-	const ip = request.headers.get("cf-connecting-ip") ?? "";
-	return `tries:${await sign(env, `tries:${ip.includes(":") ? groups(ip).slice(0, 4).join(":") : ip}`)}`;
+async function keyOf(limit, address, env) {
+	const home = address.includes(":") ? groups(address).slice(0, 4).join(":") : address;
+	return `${limit.name}:${await sign(env, `${limit.name}:${home}`)}`;
 }
 function groups(ip) {
 	const [start = "", end] = ip.split("::");
@@ -802,35 +806,47 @@ function groups(ip) {
 		...last
 	];
 }
-/** Counts a try before the password is checked, so that many at once are counted too. */
-async function startTry(request, env) {
-	const key = await keyOf(request, env);
+/** Counts first and answers after, so that many at once are counted too. */
+async function count(limit, address, env) {
+	const key = await keyOf(limit, address, env);
 	const now = Date.now();
-	for (const [k, t] of tries) if (t.until <= now) tries.delete(k);
-	const mine = tries.get(key) ?? {
+	for (const [k, c] of counts) if (c.until <= now) counts.delete(k);
+	const mine = counts.get(key) ?? {
 		count: 0,
-		until: now + WINDOW_MS
+		until: now + limit.windowMs
 	};
-	tries.set(key, mine);
+	counts.set(key, mine);
 	mine.count += 1;
-	let refused = mine.count > MOST;
+	let refused = mine.count > limit.most;
 	if (!refused) try {
 		refused = !!(await env.CRM_COPY?.getWithMetadata(key, "text"))?.value;
 	} catch {}
 	return {
+		key,
+		mine,
+		refused
+	};
+}
+/** From now on every instance refuses, for one more window. Written once. */
+async function refuseEverywhere(limit, key, mine, env) {
+	if (mine.kept) return;
+	mine.kept = true;
+	mine.until = Date.now() + limit.windowMs;
+	try {
+		await env.CRM_COPY?.put(key, "1", { expirationTtl: limit.windowMs / 1e3 });
+	} catch (error) {
+		console.error("refusal not kept", error);
+	}
+}
+async function startTry(request, env) {
+	const { key, mine, refused } = await count(SIGN_IN, request.headers.get("cf-connecting-ip") ?? "", env);
+	return {
 		refused,
 		right: () => {
-			tries.delete(key);
+			counts.delete(key);
 		},
 		wrong: async () => {
-			if (mine.count < MOST || mine.kept) return;
-			mine.kept = true;
-			mine.until = Date.now() + WINDOW_MS;
-			try {
-				await env.CRM_COPY?.put(key, "1", { expirationTtl: WINDOW_MS / 1e3 });
-			} catch (error) {
-				console.error("refusal not kept", error);
-			}
+			if (mine.count >= SIGN_IN.most) await refuseEverywhere(SIGN_IN, key, mine, env);
 		}
 	};
 }

@@ -153,6 +153,60 @@ function defineConfig(config) {
 		}
 	};
 }
+// src/config/lead-presets.ts
+const status = (value) => ({
+	field: "status",
+	op: "is",
+	value
+});
+/** `booked` is the status of a lead that something was set with. The other three statuses have the same values everywhere. */
+const leadPresets = (booked = {
+	status: "scheduled",
+	label: "נקבעו"
+}) => [
+	{
+		id: "late",
+		label: "מחכים מעל יומיים",
+		where: [status("new"), {
+			field: "created_at",
+			op: "onOrBefore",
+			value: "-3d"
+		}]
+	},
+	{
+		id: "today",
+		label: "נכנסו היום",
+		where: [{
+			field: "created_at",
+			op: "onOrAfter",
+			value: "today"
+		}]
+	},
+	{
+		id: "this_week",
+		label: "נכנסו השבוע",
+		where: [{
+			field: "created_at",
+			op: "onOrAfter",
+			value: "-6d"
+		}]
+	},
+	{
+		id: "contacted",
+		label: "חזרתי אליהם",
+		where: [status("contacted")]
+	},
+	{
+		id: "booked",
+		label: booked.label,
+		where: [status(booked.status)]
+	},
+	{
+		id: "lost",
+		label: "לא רלוונטי",
+		where: [status("lost")]
+	}
+];
 var dashboard_config_default = defineConfig({
 	brand: {
 		name: "הברזליה",
@@ -438,66 +492,7 @@ var dashboard_config_default = defineConfig({
 			field: "created_at",
 			dir: "desc"
 		},
-		presets: [
-			{
-				id: "late",
-				label: "מחכים מעל יומיים",
-				where: [{
-					field: "status",
-					op: "is",
-					value: "new"
-				}, {
-					field: "created_at",
-					op: "onOrBefore",
-					value: "-3d"
-				}]
-			},
-			{
-				id: "today",
-				label: "היום",
-				where: [{
-					field: "created_at",
-					op: "onOrAfter",
-					value: "today"
-				}]
-			},
-			{
-				id: "this_week",
-				label: "השבוע",
-				where: [{
-					field: "created_at",
-					op: "onOrAfter",
-					value: "-6d"
-				}]
-			},
-			{
-				id: "contacted",
-				label: "חזרתי אליהם",
-				where: [{
-					field: "status",
-					op: "is",
-					value: "contacted"
-				}]
-			},
-			{
-				id: "scheduled",
-				label: "נקבעו",
-				where: [{
-					field: "status",
-					op: "is",
-					value: "scheduled"
-				}]
-			},
-			{
-				id: "lost",
-				label: "לא רלוונטי",
-				where: [{
-					field: "status",
-					op: "is",
-					value: "lost"
-				}]
-			}
-		]
+		presets: leadPresets()
 	},
 	customers: null,
 	contactedStatus: "contacted",

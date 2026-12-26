@@ -667,6 +667,44 @@ async function sheet(env, action, body = {}, timeoutMs = 6e4) {
 		};
 	}
 }
+// server/health.ts
+/**
+* { action: 'health' }, for the guard (guard/Guard.gs): do the form's and the dashboard's connections to the sheet answer?
+* Anyone may ask, so the reply is only yes or no, and the sheet is asked at most once a minute by each server instance.
+*/
+const KEEP_MS = 6e4;
+/** The connection answered, only the question didn't fit: columns that the next sign-in prepares, or a form's script that is older than the CRM. */
+const ANSWERED = [
+	"schema-missing",
+	"schema-mismatch",
+	"bad-action"
+];
+const works = (reply) => reply.ok || ANSWERED.includes(String(reply.error));
+const kept = /* @__PURE__ */ new Map();
+async function ask(env) {
+	const question = (to) => sheet(to, "changes", { since: (/* @__PURE__ */ new Date()).toISOString() }, 25e3).then(works);
+	const own = env.SHEET_WEBHOOK_URL && env.SHEET_WEBHOOK_URL !== env.SHEET_URL ? env.SHEET_WEBHOOK_URL : null;
+	const crm = question(env);
+	const [ofSheet, ofForm] = await Promise.all([crm, own ? question({
+		...env,
+		SHEET_URL: own
+	}) : crm]);
+	return {
+		sheet: ofSheet,
+		form: ofForm
+	};
+}
+function health(env) {
+	const key = `${env.SHEET_URL} ${env.SHEET_WEBHOOK_URL}`;
+	const last = kept.get(key);
+	if (last && last.until > Date.now()) return last.health;
+	const now = {
+		until: Date.now() + KEEP_MS,
+		health: ask(env)
+	};
+	kept.set(key, now);
+	return now.health;
+}
 // server/session.ts
 const DAYS = 365;
 const encoder$1 = new TextEncoder();
@@ -1068,6 +1106,10 @@ async function handleCrm(request, env, config, waitUntil) {
 		waitUntil(prepare(env, config));
 		return json(200, { ok: true });
 	}
+	if (action === "health") return json(200, {
+		ok: true,
+		...await health(env)
+	});
 	if (action === "logout") return json(200, { ok: true }, { "Set-Cookie": await sessionCookie(env, slug, null) });
 	const user = await signedInUser(request, env, slug);
 	if (user === null) return json(401, {

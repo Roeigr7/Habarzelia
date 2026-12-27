@@ -20,7 +20,7 @@ export function runLoader({ film, video }) {
   ];
   // a tap or a swipe (.loader has touch-action:none) while the page loads already counts as permission for sound. Safari grants it only to a film that was
   // told to play inside the tap itself, so it is asked to, and put back at once
-  const TAPS = ['pointerup', 'touchend', 'click', 'keydown'];
+  const TAPS = ['pointerup', 'touchend', 'click'];
   const allow = () => {
     if (!video || (navigator.userActivation && !navigator.userActivation.isActive)) return;
     drop();

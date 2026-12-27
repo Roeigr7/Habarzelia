@@ -32,9 +32,23 @@
           </select></div>
       </div>
       <div class="field"><label for="f-msg">ספרו לי עוד</label><textarea id="f-msg" name="message" placeholder="כמה משתתפים, מה חוגגים, תאריכים שנוחים לכם"></textarea></div>
+      <button class="privacy-line" type="button" data-privacy aria-haspopup="dialog">הפרטים לחזרה אליכם בלבד</button>
       <button class="btn" type="submit" data-spark>שליחה</button>
       <p class="form__status" role="status" aria-live="polite" hidden></p>
-      <small>אחזור אליכם בהקדם. הפרטים משמשים רק לתיאום ולא יועברו לאחרים. <a href="/privacy/">מדיניות פרטיות</a></small>
     </form>
   </div>
+  <dialog class="privacy-pop" id="privacy-pop" aria-labelledby="privacy-pop-t">
+    <div class="privacy-pop__box">
+      <button type="button" class="sent-pop__x" aria-label="סגירה" data-close><span aria-hidden="true">✕</span></button>
+      <h2 id="privacy-pop-t">מה קורה עם הפרטים שלכם</h2>
+      <ul>
+        <li><strong>מי מחזיק בהם:</strong> הברזליה, הנפחייה של אמנון גרינשפן בקיבוץ רוחמה.</li>
+        <li><strong>למה הם משמשים:</strong> רק כדי לחזור אליכם ולתאם. לא נשלח דיוור שיווקי.</li>
+        <li><strong>חובה למסור?</strong> אין חובה חוקית. בלי שם וטלפון לא אוכל לחזור אליכם.</li>
+        <li><strong>מי עוד מקבל אותם:</strong> רק ספקי השירות שמפעילים את האתר, הטופס והמייל.</li>
+        <li><strong>הזכויות שלכם:</strong> אפשר לבקש לעיין בפרטים ולתקן אותם, בטלפון <a href="tel:+972542420588" dir="ltr">054-242-0588</a> או במייל <a href="mailto:amnon.grinshpan@gmail.com" dir="ltr">amnon.grinshpan@gmail.com</a>.</li>
+      </ul>
+      <p><a href="/privacy/">למדיניות הפרטיות המלאה</a></p>
+    </div>
+  </dialog>
 </section>

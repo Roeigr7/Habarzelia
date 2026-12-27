@@ -1,6 +1,29 @@
 // The opening film fills the home banner behind the title: an upright cut on upright screens (scripts/film-tall.py), a wide one elsewhere (scripts/film-wide.py).
 // It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
 // One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
+import { motionOff, onMotion } from './motion-switch.js';
+
+// the words spoken in the film, from the captions of the original (media/promo-1080.mp4): [from this second, text]
+const SAID = [
+  [1.4, 'בא לכם לשבור קצת את השגרה'],
+  [4, 'ללכלך קצת את הידיים'],
+  [4.95, 'ולעשות משהו שהוא ייחודי והוא רק שלכם?'],
+  [7.95, 'אם כן, סדנאות הנפחות והקורסים שלנו הם בדיוק בשבילכם'],
+  [11.95, ''],
+  [13.4, 'בנפחיית הברזליה אנחנו לומדים איך לחשל בברזל בעודו חם'],
+  [16.95, 'ולהפוך את הברזל לחפץ אומנותי או חפץ שימושי'],
+  [20.4, 'שתוכלו לקחת אותו לביתכם כמזכרת מעצימה'],
+  [23.95, 'למרות שאני חי את עולם הנפחות יותר מ-25 שנה'],
+  [27.4, 'אני מתרגש כל פעם מחדש'],
+  [29.45, 'לחשוף אנשים'],
+  [30.4, 'למלאכה עתיקה ומרתקת זו'],
+  [32.95, ''],
+  [38.95, 'אז למה אתם מחכים?'],
+  [40.4, 'היכנסו לאתר'],
+  [41.45, 'הירשמו'],
+  [42.95, 'ובואו לחוויה בלתי נשכחת'],
+];
+
 // a visitor who muted the film keeps it muted for the rest of the visit
 const MUTED = 'hb-film-muted';
 const keepMuted = (on) => { try { if (on) sessionStorage.setItem(MUTED, '1'); else sessionStorage.removeItem(MUTED); } catch (e) { /* ignore */ } };
@@ -32,10 +55,21 @@ export function bannerFilm() {
   v.src = matchMedia('(max-aspect-ratio:4/5)').matches ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
   hero.querySelector('.hero__media').append(v);
 
-  const bar = document.createElement('div');
-  bar.className = 'hero__film-ctl';
-  bar.innerHTML = `<button type="button">${ICON}</button>`;
-  const btn = bar.firstChild;
+  // the bar with the pause button is already there (motion-switch.js); the sound button and the captions join it while the film runs
+  const bar = hero.querySelector('.hero__film-ctl');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.innerHTML = ICON;
+  const cap = document.createElement('p');
+  cap.className = 'hero__cap';
+  cap.setAttribute('aria-hidden', 'true'); // the same words are heard in the film
+  const words = document.createElement('span');
+  cap.append(words);
+  v.addEventListener('timeupdate', () => {
+    let now = '';
+    for (const [t, s] of SAID) if (v.currentTime >= t) now = s;
+    if (words.textContent !== now) words.textContent = now;
+  });
   const label = () => {
     bar.classList.toggle('is-silent', v.muted);
     btn.setAttribute('aria-label', v.muted ? 'הפעלת סאונד' : 'השתקת הסרטון');
@@ -44,7 +78,7 @@ export function bannerFilm() {
   let started = false, came = false, over = false, seen = true;
   const silent = () => { v.muted = true; return v.play().catch(() => {}); };
   const loud = () => playLoud(v);
-  const show = () => { hero.classList.add('has-film'); hero.querySelector('.hero__inner').prepend(bar); label(); };
+  const show = () => { hero.classList.add('has-film'); bar.prepend(btn); bar.append(cap); label(); };
 
   // iPhones fetch nothing until play() is called: it runs silently under the loading screen and is rewound at the start
   const ready = new Promise((r) => { v.addEventListener('playing', r, { once: true }); v.addEventListener('error', r, { once: true }); });
@@ -53,12 +87,14 @@ export function bannerFilm() {
 
   // Where the browser held the sound back, the first tap or swipe on the page turns it on.
   // Links are left out for taps: they lead away from the film. The sound button has its own handler.
-  const TAPS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  // Keys are left out: whoever moves with the keyboard or a screen reader would get the film's voice over the reading. The button is there for them.
+  const TAPS = ['pointerdown', 'pointerup', 'touchend', 'click'];
   let busy = false;
   const stopTaps = () => { TAPS.forEach((t) => removeEventListener(t, tap, true)); swipe.off(); };
   function tap(e) {
     if (busy || !started || !seen || v.error) return;
     if (!swipe.moved() && e.target.closest && e.target.closest('a[href], .hero__film-ctl')) return;
+    if (motionOff()) return;
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
     if (!v.muted) { stopTaps(); return; }
     busy = true;
@@ -70,30 +106,36 @@ export function bannerFilm() {
       if (v.currentTime < 12) v.currentTime = 0;
     });
   }
-  const swipe = firstSwipe(() => started && came && seen && v.muted);
+  const swipe = firstSwipe(() => started && came && seen && v.muted && !motionOff());
   TAPS.forEach((t) => addEventListener(t, tap, true));
 
-  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); bar.remove(); });
+  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); btn.remove(); cap.remove(); });
   v.addEventListener('volumechange', label);
   btn.addEventListener('click', () => { stopTaps(); if (v.muted) loud(); else v.muted = true; keepMuted(v.muted); });
   // rests while the banner is off the screen
   new IntersectionObserver(([en]) => {
     seen = en.isIntersecting;
-    if (!started || over) return;
+    if (!started || over || motionOff()) return;
     if (seen) v.play().catch((e) => { if (e.name === 'NotAllowedError') silent(); }); else v.pause();
   }, { threshold: 0.15 }).observe(hero);
 
-  return {
-    video: v,
-    ready,
-    start() {
-      started = true;
-      if (v.error) return;
-      if (v.currentTime > 0) v.currentTime = 0;
-      if (came) show();
-      if (isKeptMuted()) { stopTaps(); if (seen) silent(); } else if (seen) loud().then((ok) => { if (ok) stopTaps(); });
-    },
+  const start = () => {
+    // stopped by the visitor on an earlier visit: the photo stays, and the film starts if they press play
+    if (motionOff()) return;
+    started = true;
+    if (v.error) return;
+    if (v.currentTime > 0) v.currentTime = 0;
+    if (came) show();
+    if (isKeptMuted()) { stopTaps(); if (seen) silent(); } else if (seen) loud().then((ok) => { if (ok) stopTaps(); });
   };
+  onMotion((off) => {
+    if (over) return;
+    if (off) v.pause();
+    else if (!started) start();
+    else if (seen) v.play().catch(() => silent());
+  });
+
+  return { video: v, ready, start };
 }
 
 // Browsers don't count a scroll as permission for sound, but they do count a swipe that the page handled by itself.

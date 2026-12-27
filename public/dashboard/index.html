@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MMlMcVIGApoQzlN0WmWCKyK+ViOntEQlL/WO/RXmOWA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MMlMcVIGApoQzlN0WmWCKyK+ViOntEQlL/WO/RXmOWA=' 'sha256-d8tuvaSTktkol+AF/G84CPfiV4N8Oe1rLBA8NEz8Co4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
     <script>(function (key) {
   var again = false, first;
   function retry() {
@@ -29,6 +29,10 @@
     else if (!again) sessionStorage.removeItem(key);
   });
 })('crm-retry')</script>
+    <script>if (!/Android/.test(navigator.userAgent)) document.addEventListener('DOMContentLoaded', function () {
+  var link = document.querySelector('link[rel=manifest]');
+  link.href = link.href.replace('manifest.webmanifest', 'computer.webmanifest');
+})</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#212326" />

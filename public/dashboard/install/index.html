@@ -7,6 +7,10 @@
     <meta name="theme-color" content="#212326" />
     <title>התקנת האפליקציה: הברזליה</title>
     <link rel="manifest" href="../manifest.webmanifest" />
+    <script>if (!/Android/.test(navigator.userAgent)) document.addEventListener('DOMContentLoaded', function () {
+  var link = document.querySelector('link[rel=manifest]');
+  link.href = link.href.replace('manifest.webmanifest', 'computer.webmanifest');
+})</script>
     <link rel="icon" href="../icons/icon-192.png" />
     <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="הברזליה" />
@@ -40,9 +44,8 @@
       li { counter-increment: step; display: grid; grid-template-columns: 1.75rem 1fr; padding: 0.75rem 0; border-top: 1px solid var(--border); }
       li::before { content: counter(step); font-weight: 700; color: var(--primary); }
       svg { width: 1.25rem; height: 1.25rem; vertical-align: -0.25rem; }
-      a { padding: 0.75rem; color: var(--foreground); text-underline-offset: 0.25em; }
-      a { transition: opacity 0.15s; }
-      a:hover { opacity: 0.8; }
+      a { padding: 0.75rem; color: var(--muted-foreground); font-size: 0.875rem; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+      a:hover { color: var(--foreground); }
       @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
       @media (prefers-reduced-motion: no-preference) { section > * { animation: arrive 0.18s ease-out; } button:active { scale: 0.98; } }
       :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -54,7 +57,7 @@
       <h1 class="opening-name">הברזליה</h1>
       <p>אחרי ההתקנה הדשבורד נפתח ממסך הבית בלחיצה אחת.</p>
       <section aria-live="polite">
-        <button id="ready" type="button" hidden>התקנה</button>
+        <button id="ready" type="button">הוספה למסך הבית</button>
         <p id="installed" hidden>האפליקציה מותקנת. פותחים אותה ממסך הבית.</p>
         <ol id="apple" hidden>
           <li><span>פותחים את הדף הזה ב-<b>Safari</b>.</span></li>
@@ -67,7 +70,7 @@
           <li><span>לא מופיע? אולי היא כבר מותקנת. כדאי לחפש אותה במסך הבית.</span></li>
         </ol>
       </section>
-      <a href="../">לפתוח בלי להתקין</a>
+      <a href="../">המשך באתר</a>
     </main>
     <script>
       (() => {
@@ -76,13 +79,15 @@
         if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return location.replace('../');
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
         let prompt = null;
-        // Browsers take a moment to offer the installation. Without an offer, the steps by hand are shown.
-        const wait = setTimeout(() => show(apple ? 'apple' : 'manual'), apple ? 0 : 1500);
-        addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); clearTimeout(wait); prompt = e; show('ready'); });
-        addEventListener('appinstalled', () => { clearTimeout(wait); show('installed'); });
+        addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; });
+        addEventListener('appinstalled', () => show('installed'));
+        // The browser's own window when it offers one, and otherwise the steps by hand. An offer works once.
         document.getElementById('ready').addEventListener('click', async () => {
-          await prompt.prompt();
-          show((await prompt.userChoice).outcome === 'accepted' ? 'installed' : 'manual');
+          if (!prompt) return show(apple ? 'apple' : 'manual');
+          const offer = prompt;
+          prompt = null;
+          await offer.prompt();
+          if ((await offer.userChoice).outcome === 'accepted') show('installed');
         });
       })();
     </script>

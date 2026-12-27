@@ -17,7 +17,7 @@ export function initCarousel(root, reduce, lightRow) {
     const c = s.cloneNode(true);
     c.setAttribute('aria-hidden', 'true');
     c.querySelectorAll('img').forEach((i) => { i.alt = ''; });
-    c.querySelectorAll('a,button').forEach((a) => { a.tabIndex = -1; });
+    c.querySelectorAll('a,button,[tabindex]').forEach((a) => { a.tabIndex = -1; });
     return c;
   });
   track.prepend(...copy());
@@ -35,7 +35,8 @@ export function initCarousel(root, reduce, lightRow) {
   // keep the view inside the middle copy; the copies are identical, so the jump is invisible
   let dragging = false;
   function fold() {
-    if (dragging) return;
+    // with the keyboard on a photo the row stays put: a jump would leave the focused photo off the screen
+    if (dragging || (document.activeElement !== track && track.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return;
     const set = N * step(), p = pos();
     if (p < set * 0.5) jump(p + set);
     else if (p >= set * 1.5) jump(p - set);
@@ -88,6 +89,14 @@ export function initCarousel(root, reduce, lightRow) {
   });
   track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
   track.addEventListener('dragstart', (e) => e.preventDefault());
+
+  // the photo in focus is brought wholly onto the screen
+  track.addEventListener('focusin', (e) => {
+    const s = e.target.closest('.slide');
+    if (!s || !e.target.matches(':focus-visible')) return;
+    jump(slides.indexOf(s) * step());
+  });
+  track.addEventListener('focusout', () => { clearTimeout(endT); endT = setTimeout(fold, 140); });
 
   jump(N * step());
   render();

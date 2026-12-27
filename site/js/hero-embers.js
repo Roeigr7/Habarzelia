@@ -7,6 +7,8 @@ const heat = (t) => {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 };
 
+import { motionOff, onMotion } from './motion-switch.js';
+
 export function startHeroEmbers(hero) {
   const box = document.createElement('div');
   box.className = 'hero__fire';
@@ -155,6 +157,7 @@ export function startHeroEmbers(hero) {
     ctx.globalCompositeOperation = 'source-over';
   };
   const run = (v) => {
+    v = v && !motionOff();
     if (v === on || (v && dead)) return;
     on = v;
     if (v) { last = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
@@ -164,5 +167,6 @@ export function startHeroEmbers(hero) {
   let seen = true;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen && !document.hidden); }).observe(hero);
   document.addEventListener('visibilitychange', () => run(seen && !document.hidden));
+  onMotion(() => run(seen && !document.hidden));
   run(true);
 }

@@ -1,7 +1,9 @@
 import { createSparks } from './sparks.js';
 import { buildBar } from './forge-bars.js';
+import { initMotionSwitch, motionOff, onMotion } from './motion-switch.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+initMotionSwitch();
 
 /* ---------- forged bars above the headings (static geometry; scroll.js heats them) ---------- */
 const pause = () => new Promise((r) => (window.scheduler?.yield ? scheduler.yield().then(r) : setTimeout(r, 0)));
@@ -57,7 +59,9 @@ if (menuBtn && navList) {
     navList.classList.toggle('is-open', open);
   });
   navList.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { close(); menuBtn.focus(); } });
+  // tabbing past the last link closes the menu, so the focus never moves on behind it
+  menuBtn.closest('nav').addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); });
 }
 const here = location.pathname.replace(/index\.html$/, '');
 document.querySelectorAll('.nav-list a').forEach((a) => {
@@ -125,10 +129,10 @@ function startReelVideo() {
     if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
   }, { rootMargin: '60% 0px' });
   introOver.then(() => near.observe(v));
-  new IntersectionObserver(([en]) => {
-    if (!en.isIntersecting) return v.pause();
-    v.play().catch(() => {});
-  }, { rootMargin: '80px 0px' }).observe(v);
+  let shown = false;
+  const go = () => { if (shown && !motionOff()) v.play().catch(() => {}); else v.pause(); };
+  new IntersectionObserver(([en]) => { shown = en.isIntersecting; go(); }, { rootMargin: '80px 0px' }).observe(v);
+  onMotion(go);
 }
 
 /* ---------- FAQ: answer opens downward in step with the icon turn ---------- */
@@ -204,7 +208,7 @@ document.querySelectorAll('main picture img').forEach((img) => {
   pic.classList.add('zoomable');
   // the button role sits on the img: <picture> may not carry a role
   img.setAttribute('role', 'button'); img.tabIndex = 0;
-  img.setAttribute('aria-label', `הגדלה: ${cap}`);
+  img.setAttribute('aria-label', `הגדלה: ${img.alt || cap}`);
   pic.dataset.caption = cap;
   img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
 });
@@ -240,7 +244,7 @@ const groupOf = (btn) => {
 };
 const metaOf = (el) => {
   const ti = el.querySelector('img');
-  return { src: fullOf(el), thumb: ti?.currentSrc || '', ratio: ti && ti.naturalWidth ? ti.naturalWidth / ti.naturalHeight : 0.8, cap: el.getAttribute('data-caption') || '' };
+  return { src: fullOf(el), thumb: ti?.currentSrc || '', ratio: ti && ti.naturalWidth ? ti.naturalWidth / ti.naturalHeight : 0.8, cap: el.getAttribute('data-caption') || '', alt: ti?.alt || el.getAttribute('data-caption') || '' };
 };
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest(ZOOM);
@@ -251,8 +255,9 @@ document.addEventListener('click', async (e) => {
   await Promise.race([warm(btn), new Promise((r) => setTimeout(r, 350))]);
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
+  dlg.setAttribute('aria-label', 'תמונה מוגדלת');
   const many = list.length > 1;
-  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>${many ? `<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button><button class="lightbox__nav lightbox__nav--next" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<img alt=""><p></p>${many ? '<span class="lightbox__count" aria-live="polite"></span>' : ''}`;
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>${many ? `<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button><button class="lightbox__nav lightbox__nav--next" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<img alt=""><p aria-live="polite"></p>${many ? '<span class="lightbox__count" aria-live="polite"></span>' : ''}`;
   const img = dlg.querySelector('img');
   const cap = dlg.querySelector('p');
   const count = dlg.querySelector('.lightbox__count');
@@ -264,7 +269,7 @@ document.addEventListener('click', async (e) => {
     const ready = big.complete && big.naturalWidth;
     img.style.setProperty('--r', m.ratio.toFixed(4));
     img.src = ready ? m.src : (m.thumb || m.src);
-    img.alt = m.cap; cap.textContent = m.cap;
+    img.alt = m.alt; cap.textContent = m.cap;
     if (count) count.textContent = `${at + 1} מתוך ${list.length}`;
     if (!ready) warm(el).then(() => { if (list[at] === el) img.src = m.src; });
     // have the neighbours ready before they are asked for
@@ -298,6 +303,9 @@ document.addEventListener('click', async (e) => {
 /* ---------- gallery filter ---------- */
 const tabs = document.querySelector('[data-tabs]');
 if (tabs) {
+  const said = document.createElement('p'); // tells screen readers what the filter did
+  said.className = 'sr-only'; said.setAttribute('role', 'status');
+  tabs.after(said);
   tabs.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -305,6 +313,7 @@ if (tabs) {
     const f = b.dataset.filter;
     document.querySelectorAll('[data-cat]').forEach((fig) => { fig.hidden = f !== 'all' && fig.dataset.cat !== f; });
     galleryLayout();
+    said.textContent = `מוצגות ${document.querySelectorAll('[data-cat]:not([hidden])').length} תמונות`;
   });
 }
 
@@ -456,14 +465,20 @@ function jumpTop(el) {
   // phones: the sword tip of the seam bar sits 1px under the header
   if (el.id === 'contact') {
     const seam = el.querySelector('.is-seam');
-    const hb = (document.querySelector('.site-header') || {}).getBoundingClientRect?.().bottom ?? 77;
-    if (seam) return Math.max(0, seam.getBoundingClientRect().top + scrollY + seam.getBoundingClientRect().height * 0.275 - hb - 1);
+    const hb = (document.querySelector('.site-header') || {}).getBoundingClientRect?.().bottom ?? 77; // negative on very low screens, where the header scrolls away
+    if (seam) return Math.max(0, seam.getBoundingClientRect().top + scrollY + seam.getBoundingClientRect().height * 0.275 - Math.max(0, hb) - 1);
   }
   return Math.max(0, y - 76);
 }
+// the keyboard and the screen reader go where the page went
+function focusOn(el) {
+  const h = el.querySelector('h2') || el;
+  if (!h.hasAttribute('tabindex')) h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+}
 if (location.hash === '#contact') addEventListener('load', () => setTimeout(() => {
   const el = document.getElementById('contact');
-  if (el) { document.documentElement.classList.remove('steps-snap'); window.scrollTo({ top: jumpTop(el), behavior: 'auto' }); }
+  if (el) { document.documentElement.classList.remove('steps-snap'); window.scrollTo({ top: jumpTop(el), behavior: 'auto' }); focusOn(el); }
 }, 350));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"], a[href^="/#"]');
@@ -482,6 +497,7 @@ document.addEventListener('click', (e) => {
   let t = 0;
   const done = () => { clearTimeout(t); window.__hbJumping = false; };
   window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+  focusOn(el);
   t = setTimeout(done, 2000);
   history.replaceState(null, '', '#' + id);
 }, true);
@@ -517,8 +533,15 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true"><img src="/img/hammer-hot.webp" width="245" height="240" alt="" decoding="async"><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i></span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p><button type="button" class="btn sent-pop__done">מעולה, תודה</button></div>';
     document.body.append(back);
     const box = back.firstChild;
-    const close = () => { clearTimeout(t); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); };
-    const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+    const close = () => { clearTimeout(t); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); say('ok', '<strong>✓ הפנייה נשלחה.</strong> אחזור אליכם בהקדם.'); };
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') { close(); return; }
+      clearTimeout(t); // whoever works with the keyboard closes it in their own time
+      if (ev.key !== 'Tab') return;
+      const all = [...box.querySelectorAll('button')], first = all[0], end = all[all.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); end.focus(); }
+      else if (!ev.shiftKey && document.activeElement === end) { ev.preventDefault(); first.focus(); }
+    };
     const t = setTimeout(close, 5000);
     back.addEventListener('click', (ev) => { if (ev.target === back) close(); });
     box.querySelector('.sent-pop__x').addEventListener('click', close); box.querySelector('.sent-pop__done').addEventListener('click', close);
@@ -526,6 +549,10 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     requestAnimationFrame(() => { back.classList.add('is-on'); box.querySelector('.sent-pop__done').focus({ preventScroll: true }); });
   };
   const waLink = (data) => 'https://wa.me/972542420588?text=' + encodeURIComponent(`היי אמנון, אני ${data.name || ''}. ${data.topic || ''}${data.message ? '\n' + data.message : ''}\nטלפון: ${data.phone || ''}`);
+  // the line above the send button opens the whole privacy notice
+  const pop = document.getElementById('privacy-pop');
+  form.querySelector('[data-privacy]')?.addEventListener('click', () => pop.showModal());
+  pop?.addEventListener('click', (e) => { if (e.target === pop || e.target.closest('[data-close]')) pop.close(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (btn.disabled) return;
@@ -588,6 +615,8 @@ if (svList && svUi) {
   addEventListener('resize', paint);
   paint();
   lightRow(svList, [...svList.children]);
+  // a card reached with the keyboard comes wholly onto the screen
+  svList.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) e.target.closest('.board__row')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); });
 }
 
 // photo press: keep the pressed look on for at least 450ms so the zoom/light eases in fully instead of flashing
@@ -683,7 +712,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       };
       draw = (ms) => {
         raf = 0;
-        if (!visible || document.hidden) { last = 0; return; }
+        if (!visible || document.hidden || motionOff()) { last = 0; return; }
         if (!last) last = ms - 33;
         if (ms - last > 24) { frame(Math.min(0.05, (ms - last) * 0.001)); last = ms; }
         raf = requestAnimationFrame(draw);
@@ -703,7 +732,9 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     if (visible && !started) start();
     if (visible && draw && !raf) raf = requestAnimationFrame(draw);
   }, { rootMargin: '40px 0px' }).observe(box);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && draw && !raf) raf = requestAnimationFrame(draw); });
+  const again = () => { if (!document.hidden && visible && draw && !raf) raf = requestAnimationFrame(draw); };
+  document.addEventListener('visibilitychange', again);
+  onMotion(again);
 })();
 
 /* ---------- footer flower: the footer text always keeps at least 8px from it (the columns make room on the left) ---------- */

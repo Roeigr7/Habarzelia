@@ -1655,3 +1655,80 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
   /* the orange mark stays at the left edge; the name stands in the exact middle of the header, centred */
   .site-header .brand span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
 }
+
+/* ===== 12-27 accessibility (WCAG 2.1 AA) =====
+   Every endless animation on the site must stop under .motion-off (js/motion-switch.js): CSS ones join the rule below, scripts listen to 'hb:motion' */
+.motion-off .hero__glow,.motion-off .scroll-cue svg,.motion-off .hero__film-ctl *{animation-play-state:paused!important}
+/* the pause button beside the speaker, and its quiet twin in the footer */
+.hero__film-ctl{display:flex;flex-direction:row;align-items:center;direction:ltr;min-height:48px;width:100%}
+.hero__film-ctl [data-motion]{width:48px}
+.hero__film-ctl [data-motion] svg{width:26px;height:26px}
+.ico-go,.motion-off .ico-pause{display:none}.motion-off .ico-go{display:block}
+/* the film's words, on a dark plate, growing upwards when they need a second line */
+.hero__cap{position:relative;flex:1;align-self:stretch;margin:0 0 0 .4rem;max-width:none;direction:rtl}
+.hero__cap span{position:absolute;right:0;bottom:.35rem;padding:.2rem .6rem;background:rgb(10 10 11/.78);color:#fff;font:400 1rem/1.4 var(--body);text-wrap:balance}
+.hero__cap span:empty{display:none}
+@media (min-width:1000px){
+  .hero__film-ctl{width:min(30rem,42vw)}
+  .hero__cap span{right:auto;left:0}
+}
+.motion-btn{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.motion-btn[hidden]{display:none}
+.legal-links .motion-btn{border-inline-start:1px solid #4a4e55;padding-inline-start:.85rem}
+.motion-btn:hover{color:var(--chalk)}
+.footer-bottom .legal-links:not(#x){flex-wrap:wrap;row-gap:.5rem;color:#aba69c}
+.footer-bottom a,.site-footer .footer-bottom a.credit{color:#aba69c}
+
+/* focus: one strong ring everywhere, light inside dark, so it shows on photos, on steel and on coloured plates */
+:focus-visible:not(#x):not(#y){outline:3px solid #ffe2a2;outline-offset:2px;box-shadow:0 0 0 2px #0d0e0f,0 0 0 7px #0d0e0f}
+/* plates with a hammered edge cut everything outside them: the ring sits inside */
+.btn:focus-visible:not(#x):not(#y){outline:3px solid #16120a;outline-offset:-9px;box-shadow:none}
+.btn--wa:focus-visible:not(#x):not(#y),.btn--ghost:focus-visible:not(#x):not(#y){outline-color:#fff}
+.btn--wa:focus-visible::before{background:#1c5f45}
+:is(.lightbox__close,.vdialog__close,.lightbox__nav,.sent-pop__x):focus-visible:not(#x):not(#y){outline:3px solid #ffe2a2;outline-offset:-7px;box-shadow:none}
+/* photos inside frames that clip: the ring lies on the photo */
+main picture img[role="button"]:focus-visible:not(#x):not(#y){outline:3px solid #ffe2a2;outline-offset:-7px;box-shadow:none}
+:is(.masonry button,.slide__img,#services .board a):focus-visible:not(#x):not(#y){outline:none;box-shadow:none}
+.masonry button,.slide__img{position:relative}
+:is(.masonry button,.slide__img,#services .board a):focus-visible:not(#x)::after{content:"";position:absolute;inset:4px;z-index:5;width:auto;height:auto;opacity:1;transform:none;background:none;border:3px solid #ffe2a2;outline:3px solid #0d0e0f;box-shadow:inset 0 0 0 3px #0d0e0f;pointer-events:none}
+.faq summary:focus-visible:not(#x):not(#y),.carousel__track:focus-visible:not(#x):not(#y),.reviews__list:focus-visible:not(#x):not(#y){outline-offset:-3px;box-shadow:none}
+/* places the page moves the focus to are not controls */
+main:focus:not(#x):not(#y),h2[tabindex="-1"]:focus:not(#x):not(#y),.sent-pop__box:focus:not(#x):not(#y){outline:none;box-shadow:none}
+/* what the keyboard reaches never stops under the header or the sign-up bar */
+html{scroll-padding-bottom:6.5rem}
+.cta-bar:not(.is-on){visibility:hidden;transition:transform .4s var(--ease),visibility 0s .4s}
+
+/* text over photos on phones: the name under the logo, and the captions in the gallery */
+@media (max-width:1060px){
+  .site-header:not(.is-solid){background:linear-gradient(rgb(10 10 11/.78),rgb(10 10 11/.7) 70%,rgb(10 10 11/0)) border-box no-repeat;background-origin:border-box}
+  .site-header .brand small{color:var(--chalk)}
+}
+.masonry figcaption{padding-top:1.9rem;background:linear-gradient(to top,rgb(14 12 11/.92),rgb(14 12 11/.74) calc(100% - 1.9rem),transparent)}
+
+/* wide text spacing and very narrow screens: text wraps, nothing is cut */
+.split>*{min-width:0}
+.stamps{grid-template-columns:repeat(3,minmax(0,auto))}.stamps dt{white-space:normal}
+.cta-bar p{white-space:normal;overflow:visible;flex-wrap:wrap;row-gap:0}
+
+/* low windows (a phone on its side, strong zoom): the fixed bars must not eat the page */
+@media (max-height:480px){
+  .site-header{position:absolute}
+  .cta-bar,.scroll-cue{display:none}
+  body.cta-on .wa-float{transform:none}
+  .wa-float{width:48px;height:48px;bottom:.5rem;left:.5rem}
+}
+
+@media (max-height:300px){.wa-float{display:none}} /* WhatsApp is in the menu and the contact section too */
+
+/* contact form: the privacy line and its popup */
+.privacy-line{justify-self:center;min-height:44px;padding:0 .5rem;border:0;background:none;color:var(--ash);font:400 var(--s-1)/1.4 var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.privacy-line:hover{color:var(--flame)}
+.privacy-pop{width:min(34rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:0;border:1px solid var(--seam);background:var(--plate);color:var(--ash);overflow-y:auto}
+.privacy-pop::backdrop{background:rgb(8 8 9/.78)}
+.privacy-pop__box{position:relative;padding:clamp(1.3rem,4vw,2rem)}
+.privacy-pop h2{font-size:var(--s2);line-height:1;margin:0 0 1rem;padding-inline-end:3rem}
+.privacy-pop ul{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.7rem;font-size:var(--s-1);line-height:1.6}
+.privacy-pop strong{color:var(--chalk)}
+.privacy-pop p{margin:0}
+.privacy-pop a{color:var(--flame)}
+.privacy-pop .sent-pop__x:not(#x){position:absolute;width:44px;height:44px}

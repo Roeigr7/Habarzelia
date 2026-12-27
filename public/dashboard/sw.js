@@ -1,6 +1,6 @@
 /* The dashboard's service worker: opens the app without a network, and shows notifications.
    build/pwa.ts fills in VERSION and FILES. Data is never kept here: it always comes live from /api. */
-const CACHE = 'crm-4f255725d010';
+const CACHE = 'crm-a0b1df5e10e5';
 const FILES = ["assets/index-ChG0HZVK.js","assets/browser-bfi3VeIH.js","assets/cards-view-Cn7PJCHh.js","assets/insights-view-LX_CG0Qb.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-C3n6cNjW.js","assets/index-BYezRuup.css","brand/font.css","brand/logo-dark.svg","brand/logo.svg","brand/fonts/assistant-hebrew-400-normal.woff2","brand/fonts/assistant-hebrew-600-normal.woff2","brand/fonts/assistant-hebrew-700-normal.woff2","brand/fonts/assistant-latin-400-normal.woff2","brand/fonts/assistant-latin-600-normal.woff2","brand/fonts/assistant-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
 const isOld = (name) => /-dash-v\d+$/.test(name);
 

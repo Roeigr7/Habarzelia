@@ -61,7 +61,10 @@ function configErrors(c) {
 		}], `${e}.defaultSort`);
 		for (const p of schema.presets) checkConditions(e, p.where, `${e} preset "${p.id}"`);
 	}
-	if (!c.kpis.length || c.kpis.length > 4) errors.push("kpis: between one and four");
+	for (const e of entities) {
+		const count = c.kpis.filter((k) => k.entity === e).length;
+		if (!count || count > 4) errors.push(`kpis: between one and four for ${e}`);
+	}
 	for (const k of c.kpis) {
 		if (!c[k.entity]) errors.push(`kpi "${k.id}": there are no ${k.entity}`);
 		checkConditions(k.entity, [...k.where, ...k.of ?? []], `kpi "${k.id}"`);

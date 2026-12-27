@@ -79,7 +79,7 @@
         if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return location.replace('../');
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
         let prompt = null;
-        addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; });
+        addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; show('ready'); }); // it may come after the steps by hand were shown
         addEventListener('appinstalled', () => show('installed'));
         // The browser's own window when it offers one, and otherwise the steps by hand. An offer works once.
         document.getElementById('ready').addEventListener('click', async () => {

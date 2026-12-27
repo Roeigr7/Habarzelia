@@ -853,6 +853,9 @@ async function startTry(request, env) {
 		}
 	};
 }
+// src/data/types.ts
+/** The id of the lead of a trial notification. The server names it in the notification, and a tap brings it to the list. */
+const TEST_ID = "test-lead";
 // server/push.ts
 /**
 * Phone notifications with Web Crypto only: VAPID (RFC 8292) and aes128gcm encryption (RFC 8291).
@@ -1192,7 +1195,12 @@ async function handleCrm(request, env, config, waitUntil) {
 	if (action === "traffic") return handleTraffic(env, body);
 	if (action === "pushTest") {
 		const { subscriptions } = await sheet(env, "pushList");
-		const sent = await notify(env, siteUrl, (subscriptions ?? []).filter((s) => s.endpoint === body.endpoint), {
+		const sent = await notify(env, siteUrl, (subscriptions ?? []).filter((s) => s.endpoint === body.endpoint), body.asLead === true ? {
+			title: "פנייה חדשה",
+			body: "בדיקה",
+			tag: TEST_ID,
+			lead: TEST_ID
+		} : {
 			title: name,
 			body: "ככה תיראה התראה על ליד חדש"
 		});

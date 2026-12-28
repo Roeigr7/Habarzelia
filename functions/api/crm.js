@@ -19,6 +19,7 @@ function configErrors(c) {
 			if ("stage" in cond) continue;
 			const f = field(e, cond.field);
 			if (!f && cond.field !== "created_at" && cond.field !== "updated_at") errors.push(`${where}: unknown field "${cond.field}" in ${e}`);
+			else if (cond.op === "paid" && !f?.paidTo) errors.push(`${where}: "paid" needs a field with paidTo`);
 			else if (f?.type === "select" && cond.value !== void 0) {
 				for (const v of [cond.value].flat()) if (!f.options?.some((o) => o.value === v)) errors.push(`${where}: "${v}" is not an option of ${e}.${f.key}`);
 			}
@@ -38,6 +39,8 @@ function configErrors(c) {
 			seen.add(f.key);
 			const options = f.options ?? [];
 			if (f.type === "select" && !options.length) errors.push(`${at}: a select needs options`);
+			const kept = f.paidTo === void 0 ? void 0 : field(e, f.paidTo);
+			if (f.paidTo !== void 0 && (f.type !== "currency" || kept?.type !== "text" || !kept.readOnly)) errors.push(`${at}: paidTo is for a currency field, and must be a readOnly text field`);
 			if (f.navigate && f.type !== "text") errors.push(`${at}: navigate is for a text field`);
 			if (f.closed && (f.type !== "multiselect" || !options.length)) errors.push(`${at}: closed is for a multiselect with options`);
 			if (f.closed && options.some((o) => /[,\n]/.test(o.label))) errors.push(`${at}: a comma separates the choices, so a label can't have one`);
@@ -574,6 +577,7 @@ const entity = (e) => ({
 		type: f.type,
 		...(f.type === "select" || f.type === "order") && { options: f.options.map((o) => [o.value, o.label]) },
 		...f.totalField && { totalField: f.totalField },
+		...f.paidTo && { paidTo: f.paidTo },
 		...f.required && { required: true },
 		...f.default !== void 0 && { default: f.default }
 	}))

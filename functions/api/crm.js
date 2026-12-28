@@ -8,6 +8,12 @@ const OWES = [{
 	op: "gt",
 	value: 0
 }];
+/** The customers who owe something, in their own table. The figures and a quick filter show them there; only "חובות" opens the debts. */
+const OWING = {
+	id: "debt_owing",
+	label: "עם חוב",
+	where: OWES
+};
 /** The filters of the tables of debts. They stand there instead of those of the customers. */
 const DEBT_PRESETS = [
 	{
@@ -21,7 +27,10 @@ const DEBT_PRESETS = [
 	{
 		id: "debt_open",
 		label: "לא שולמו",
-		where: OWES
+		where: [{
+			field: DEBT,
+			op: "owed"
+		}]
 	},
 	{
 		id: "debt_late",
@@ -82,7 +91,11 @@ function withDebts(config) {
 		customers: {
 			...customers,
 			fields: customers.fields.toSpliced(at, 0, ...fields),
-			presets: [...DEBT_PRESETS, ...customers.presets]
+			presets: [
+				...DEBT_PRESETS,
+				OWING,
+				...customers.presets
+			]
 		},
 		kpis: [
 			...config.kpis,
@@ -129,7 +142,7 @@ function configErrors(c) {
 			if ("stage" in cond) continue;
 			const f = field(e, cond.field);
 			if (!f && cond.field !== "created_at" && cond.field !== "updated_at") errors.push(`${where}: unknown field "${cond.field}" in ${e}`);
-			else if ((cond.op === "paid" || cond.op === "logged" || cond.op === "late") && !f?.paidTo) errors.push(`${where}: "${cond.op}" is only for debts`);
+			else if ((cond.op === "paid" || cond.op === "logged" || cond.op === "owed" || cond.op === "late") && !f?.paidTo) errors.push(`${where}: "${cond.op}" is only for debts`);
 			else if (f?.type === "select" && cond.value !== void 0) {
 				for (const v of [cond.value].flat()) if (!f.options?.some((o) => o.value === v)) errors.push(`${where}: "${v}" is not an option of ${e}.${f.key}`);
 			}

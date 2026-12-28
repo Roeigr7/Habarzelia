@@ -1,5 +1,97 @@
 // Made by v2/clients/habarzelia/publish.sh in mydashboard-template. Do not edit.
+// src/config/debts.ts
+const DEBT = "debt";
+/** Every change of the debt, the latest first. See src/data/debt.ts. */
+const DEBT_LOG = "paid_debts";
+const OWES = [{
+	field: DEBT,
+	op: "gt",
+	value: 0
+}];
+const DEBT_PRESETS = [
+	{
+		id: "in_debt",
+		label: "עם חוב",
+		where: OWES
+	},
+	{
+		id: "debt_paid",
+		label: "חוב שולם",
+		where: [{
+			field: DEBT,
+			op: "paid"
+		}]
+	},
+	{
+		id: "debt_log",
+		label: "היסטוריית חובות",
+		where: [{
+			field: DEBT,
+			op: "logged"
+		}]
+	}
+];
+function withDebts(config) {
+	const { debts, customers } = config;
+	if (!debts || !customers || debts.after && !customers.fields.some((f) => f.key === debts.after)) return config;
+	const fields = [{
+		key: DEBT,
+		label: debts.label,
+		type: "currency",
+		onCard: true,
+		width: 120,
+		section: "debts",
+		synonyms: [
+			"חוב",
+			"חייב",
+			"יתרה"
+		],
+		paidTo: DEBT_LOG
+	}, {
+		key: DEBT_LOG,
+		label: "היסטוריית חובות",
+		type: "text",
+		readOnly: true,
+		inTable: false,
+		filterable: false,
+		width: 220,
+		section: "debts"
+	}];
+	const at = customers.fields.findIndex((f) => f.key === debts.after) + 1 || customers.fields.length;
+	return {
+		...config,
+		debts: void 0,
+		customers: {
+			...customers,
+			fields: customers.fields.toSpliced(at, 0, ...fields),
+			presets: [...DEBT_PRESETS, ...customers.presets]
+		},
+		kpis: [
+			...config.kpis,
+			{
+				id: "in_debt",
+				label: "לקוחות עם חוב",
+				entity: "customers",
+				metric: "count",
+				where: OWES
+			},
+			{
+				id: "total_debt",
+				label: "סך החובות",
+				entity: "customers",
+				metric: "sum",
+				field: DEBT,
+				where: OWES
+			}
+		]
+	};
+}
 // src/config/schema.ts
+/**
+* Types for dashboard.config.ts, plus `defineConfig`, which checks a config and fails the build
+* with a clear message instead of letting a broken dashboard reach a client.
+* Nothing in this file is specific to one client.
+*/
 /** Columns the system adds to every tab. A client field may not reuse these names. */
 const RESERVED_KEYS = [
 	"id",
@@ -19,12 +111,14 @@ function configErrors(c) {
 			if ("stage" in cond) continue;
 			const f = field(e, cond.field);
 			if (!f && cond.field !== "created_at" && cond.field !== "updated_at") errors.push(`${where}: unknown field "${cond.field}" in ${e}`);
-			else if (cond.op === "paid" && !f?.paidTo) errors.push(`${where}: "paid" needs a field with paidTo`);
+			else if ((cond.op === "paid" || cond.op === "logged") && !f?.paidTo) errors.push(`${where}: "${cond.op}" is only for debts`);
 			else if (f?.type === "select" && cond.value !== void 0) {
 				for (const v of [cond.value].flat()) if (!f.options?.some((o) => o.value === v)) errors.push(`${where}: "${v}" is not an option of ${e}.${f.key}`);
 			}
 		}
 	};
+	if (c.debts && !c.customers) errors.push("debts: there are no customers");
+	if (c.debts?.after && !field("customers", c.debts.after)) errors.push(`debts.after: unknown field "${c.debts.after}"`);
 	if (!/^[a-z0-9]+$/.test(c.brand.slug)) errors.push("brand.slug may contain only a-z and 0-9");
 	if (!/^#[0-9a-f]{6}$/i.test(c.brand.iconBackground)) errors.push("brand.iconBackground must be a colour like #0b6a8a");
 	if (c.leads.sheetTab === c.customers?.sheetTab) errors.push("leads and customers need different sheetTab names");
@@ -139,7 +233,8 @@ const NO_CUSTOMERS = {
 		}]
 	}]
 };
-function defineConfig(config) {
+function defineConfig(input) {
+	const config = withDebts(input);
 	const errors = configErrors(config);
 	if (errors.length) throw new Error("dashboard.config.ts:\n- " + errors.join("\n- "));
 	return {

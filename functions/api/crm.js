@@ -1,33 +1,51 @@
 // Made by v2/clients/habarzelia/publish.sh in mydashboard-template. Do not edit.
 // src/config/debts.ts
 const DEBT = "debt";
-/** Every change of the debt, the latest first. See src/data/debt.ts. */
+/** Every debt, open or paid. See src/data/debt.ts. */
 const DEBT_LOG = "paid_debts";
 const OWES = [{
 	field: DEBT,
 	op: "gt",
 	value: 0
 }];
+/** The filters of the tables of debts. They stand there instead of those of the customers. */
 const DEBT_PRESETS = [
 	{
-		id: "in_debt",
-		label: "עם חוב",
+		id: "debt_all",
+		label: "הכול",
+		where: [{
+			field: DEBT,
+			op: "logged"
+		}]
+	},
+	{
+		id: "debt_open",
+		label: "לא שולמו",
 		where: OWES
 	},
 	{
+		id: "debt_late",
+		label: "מעל חודש",
+		where: [{
+			field: DEBT,
+			op: "late"
+		}]
+	},
+	{
 		id: "debt_paid",
-		label: "חוב שולם",
+		label: "שולמו",
 		where: [{
 			field: DEBT,
 			op: "paid"
 		}]
 	},
 	{
-		id: "debt_log",
-		label: "היסטוריית חובות",
+		id: "debt_paid_month",
+		label: "שולמו החודש",
 		where: [{
 			field: DEBT,
-			op: "logged"
+			op: "paid",
+			value: "month"
 		}]
 	}
 ];
@@ -111,7 +129,7 @@ function configErrors(c) {
 			if ("stage" in cond) continue;
 			const f = field(e, cond.field);
 			if (!f && cond.field !== "created_at" && cond.field !== "updated_at") errors.push(`${where}: unknown field "${cond.field}" in ${e}`);
-			else if ((cond.op === "paid" || cond.op === "logged") && !f?.paidTo) errors.push(`${where}: "${cond.op}" is only for debts`);
+			else if ((cond.op === "paid" || cond.op === "logged" || cond.op === "late") && !f?.paidTo) errors.push(`${where}: "${cond.op}" is only for debts`);
 			else if (f?.type === "select" && cond.value !== void 0) {
 				for (const v of [cond.value].flat()) if (!f.options?.some((o) => o.value === v)) errors.push(`${where}: "${v}" is not an option of ${e}.${f.key}`);
 			}

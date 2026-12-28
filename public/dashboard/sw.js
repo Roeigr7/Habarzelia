@@ -1,7 +1,7 @@
 /* The dashboard's service worker: opens the app without a network, and shows notifications.
    build/pwa.ts fills in VERSION and FILES. Data is never kept here: it always comes live from /api. */
-const CACHE = 'crm-5000c8eb0807';
-const FILES = ["assets/index-C8_Qbnq-.js","assets/browser-bfi3VeIH.js","assets/cards-view-BHgT1LJQ.js","assets/insights-view-C4K7kgTJ.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-CuoNNaDs.js","assets/index-Wh2Np3Bq.css","brand/font.css","brand/logo-dark.svg","brand/logo.svg","brand/fonts/assistant-hebrew-400-normal.woff2","brand/fonts/assistant-hebrew-600-normal.woff2","brand/fonts/assistant-hebrew-700-normal.woff2","brand/fonts/assistant-latin-400-normal.woff2","brand/fonts/assistant-latin-600-normal.woff2","brand/fonts/assistant-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
+const CACHE = 'crm-43355bf8d0f5';
+const FILES = ["assets/index-DZKRLFvz.js","assets/browser-bfi3VeIH.js","assets/cards-view-CnBngDrX.js","assets/insights-view-DUSq0-AJ.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-CTFjaR7g.js","assets/index-Wh2Np3Bq.css","brand/font.css","brand/logo-dark.svg","brand/logo.svg","brand/fonts/assistant-hebrew-400-normal.woff2","brand/fonts/assistant-hebrew-600-normal.woff2","brand/fonts/assistant-hebrew-700-normal.woff2","brand/fonts/assistant-latin-400-normal.woff2","brand/fonts/assistant-latin-600-normal.woff2","brand/fonts/assistant-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
 const isOld = (name) => /-dash-v\d+$/.test(name);
 
 /** Right after an update a file may not have reached the nearest server yet, and some hosts answer with a page instead of "not found".

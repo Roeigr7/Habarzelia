@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MMlMcVIGApoQzlN0WmWCKyK+ViOntEQlL/WO/RXmOWA=' 'sha256-d8tuvaSTktkol+AF/G84CPfiV4N8Oe1rLBA8NEz8Co4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MMlMcVIGApoQzlN0WmWCKyK+ViOntEQlL/WO/RXmOWA=' 'sha256-d8tuvaSTktkol+AF/G84CPfiV4N8Oe1rLBA8NEz8Co4=' 'sha256-E0VYfwhBi7PgN8tHcr+2MleQ5o1yuT85TH1nahK816o='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
     <script>(function (key) {
   var again = false, first;
   function retry() {
@@ -37,7 +37,7 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#212326" />
     <title>הברזליה</title>
-    <script type="module" crossorigin src="./assets/index-C8_Qbnq-.js"></script>
+    <script type="module" crossorigin src="./assets/index-DZKRLFvz.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Wh2Np3Bq.css">
     <link rel="preload" as="font" type="font/woff2" crossorigin="" href="./brand/fonts/assistant-hebrew-400-normal.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin="" href="./brand/fonts/assistant-hebrew-600-normal.woff2">
@@ -54,12 +54,13 @@
     <style>body{margin:0}[data-opening]{color-scheme:dark;--background:#212326;--foreground:#ffffff;--card:color-mix(in oklab,#ffffff 8%,#212326);--muted-foreground:color-mix(in oklab,#ffffff 74%,#212326);--primary:#f7ab00;--primary-foreground:#1c1e21;--input:color-mix(in oklab,#ffffff 50%,#212326);--border:color-mix(in oklab,#ffffff 20%,#212326);--ring:#f7ab00;--destructive:#ff8a80;background:linear-gradient(#212326 70%,color-mix(in oklab,#f7ab00 24%,#212326)) #212326;color:#ffffff;font-family:'Assistant',system-ui,sans-serif}
 .opening-logo{display:block;width:184.3px;height:184.3px;object-fit:contain}
 .opening-name{margin:12px 0 0;font-size:32px;line-height:1.2;font-weight:700;text-wrap:balance}
-@media (max-height:520px){.opening-logo{width:108px;height:72px}.opening-name{margin-top:8px;font-size:24px}}</style>
+@media (max-height:520px){[data-opening]:not([data-tall]) .opening-logo{width:108px;height:72px}[data-opening]:not([data-tall]) .opening-name{margin-top:8px;font-size:24px}}</style>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="הברזליה">
   </head>
   <body>
-    <div id="root"><main data-opening style="position:fixed;inset:0;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;box-sizing:border-box;padding:1.5rem;text-align:center"><i></i><img class="opening-logo" src="./brand/logo.svg" alt="" fetchpriority="high" decoding="sync" /><h1 class="opening-name">הברזליה</h1></main></div>
+    <div id="root"><main data-opening style="position:fixed;inset:0;overflow:hidden"><div style="height:var(--opening-height,100%);display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;box-sizing:border-box;padding:1.5rem;text-align:center"><i></i><img class="opening-logo" src="./brand/logo.svg" alt="" fetchpriority="high" decoding="sync" /><h1 class="opening-name">הברזליה</h1></div></main></div>
+    <script>document.documentElement.style.setProperty('--opening-height', innerHeight + 'px')</script>
   </body>
 </html>

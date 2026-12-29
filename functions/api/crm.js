@@ -725,9 +725,9 @@ function toSheetSchema(config) {
 	};
 }
 // server/copy.ts
-const KEY = "list";
+const KEY$1 = "list";
 const DAY_MS = 864e5;
-const KEEP_SECONDS = 2592e3;
+const KEEP_SECONDS$1 = 2592e3;
 /** Changes whenever a row is added, edited or deleted. */
 function markOf(state) {
 	return [state.leads, state.customers].map((list) => list ?? []).map((list) => `${list.length}:${list.reduce((last, r) => r.updated_at > last ? r.updated_at : last, "")}`).join("|");
@@ -735,7 +735,7 @@ function markOf(state) {
 /** The kept list as JSON text, or null when there is none for these columns. */
 async function readCopy(store, schema) {
 	try {
-		const { value, metadata } = await store?.getWithMetadata(KEY, "text") ?? {
+		const { value, metadata } = await store?.getWithMetadata(KEY$1, "text") ?? {
 			value: null,
 			metadata: null
 		};
@@ -753,11 +753,11 @@ async function keepCopy(store, state, text) {
 			mark: markOf(state),
 			at: Date.now()
 		};
-		const { metadata } = await store.getWithMetadata(KEY, "text");
+		const { metadata } = await store.getWithMetadata(KEY$1, "text");
 		if (metadata?.dropped && !(Date.parse(String(state.serverTime)) > metadata.dropped)) return;
 		if (metadata?.schema === info.schema && metadata.mark === info.mark && info.at - metadata.at < DAY_MS) return;
-		await store.put(KEY, text, {
-			expirationTtl: KEEP_SECONDS,
+		await store.put(KEY$1, text, {
+			expirationTtl: KEEP_SECONDS$1,
 			metadata: info
 		});
 	} catch (error) {
@@ -768,8 +768,8 @@ async function keepCopy(store, state, text) {
 async function dropCopy(store) {
 	const at = Date.now();
 	try {
-		await store?.put(KEY, "", {
-			expirationTtl: KEEP_SECONDS,
+		await store?.put(KEY$1, "", {
+			expirationTtl: KEEP_SECONDS$1,
 			metadata: {
 				schema: "",
 				mark: "",
@@ -1029,6 +1029,10 @@ async function startTry(request, env) {
 // src/data/types.ts
 /** The id of the lead of a trial notification. The server names it in the notification, and a tap brings it to the list. */
 const TEST_ID = "test-lead";
+/** Stands where a lead's id does in the daily reminder: a tap on it opens the weekly tasks. */
+const TASKS_ID = "weekly-tasks";
+/** The tag of the notification that shows that turning them on worked. */
+const TURNED_ON = "turned-on";
 // server/push.ts
 /**
 * Phone notifications with Web Crypto only: VAPID (RFC 8292) and aes128gcm encryption (RFC 8291).
@@ -1111,9 +1115,10 @@ async function encrypt(subscription, message) {
 /** Sends to every device and forgets the ones that no longer exist. Only a device of today's password gets the text (devices.ts). Never throws. Returns how many were reached. */
 async function notify(env, siteUrl, list, message) {
 	if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return 0;
-	const full = JSON.stringify(message);
+	const { nameless: general = "ליד חדש", ...whole } = message;
+	const full = JSON.stringify(whole);
 	const nameless = JSON.stringify({
-		title: "ליד חדש",
+		title: general,
 		body: "",
 		tag: message.tag,
 		lead: message.lead,
@@ -1138,6 +1143,83 @@ async function notify(env, siteUrl, list, message) {
 			return false;
 		}
 	}))).filter(Boolean).length;
+}
+// server/remind.ts
+const KEY = "reminder";
+const KEEP_SECONDS = 3456e4;
+const LATE_MINUTES = 60;
+const TRY_EVERY = 3;
+const minutes = (at) => Number(at.slice(0, 2)) * 60 + Number(at.slice(3));
+function clockIn(timeZone, now = /* @__PURE__ */ new Date()) {
+	const [day, time] = new Intl.DateTimeFormat("sv-SE", {
+		timeZone,
+		dateStyle: "short",
+		timeStyle: "short"
+	}).format(now).split(" ");
+	return {
+		day,
+		time
+	};
+}
+const canRemind = (env, config) => !!(config.tasks && env.CRM_COPY && env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
+async function readReminder(env) {
+	const { value } = await env.CRM_COPY.getWithMetadata(KEY, "text");
+	return value ? JSON.parse(value) : {
+		at: "",
+		last: ""
+	};
+}
+const write = (env, reminder) => env.CRM_COPY.put(KEY, JSON.stringify(reminder), { expirationTtl: KEEP_SECONDS });
+/** False when it is not an hour. One that has passed today starts tomorrow. */
+async function setReminder(env, config, at) {
+	if (typeof at !== "string" || !/^(([01]\d|2[0-3]):[0-5]\d)?$/.test(at)) return false;
+	const { day, time } = clockIn(config.locale.timeZone);
+	await write(env, {
+		at,
+		last: at && at <= time ? day : ""
+	});
+	return true;
+}
+const SHOWN = 4;
+const clip = (text) => text.length > 90 ? `${text.slice(0, 89)}…` : text;
+/** What the notification says, or null on a day with nothing left to do. */
+function reminderText(tasks, day) {
+	const left = tasks.filter((t) => t.due === day && !t.done);
+	if (!left.length) return null;
+	const lines = left.slice(0, left.length > SHOWN ? 3 : SHOWN).map((t) => clip(`${t.customer && t.customer !== "הכל" ? `${t.customer}: ` : ""}${t.text}`.replace(/\s+/g, " ")));
+	if (left.length > SHOWN) lines.push(`ועוד ${left.length - SHOWN + 1}`);
+	return {
+		title: left.length === 1 ? "משימה אחת להיום" : `${left.length} משימות להיום`,
+		body: lines.join("\n")
+	};
+}
+let running = false;
+async function remind(env, config, readTasks, now = /* @__PURE__ */ new Date()) {
+	if (running || !canRemind(env, config)) return;
+	running = true;
+	try {
+		const reminder = await readReminder(env);
+		const { day, time } = clockIn(config.locale.timeZone, now);
+		if (!reminder.at || reminder.last === day) return;
+		const late = minutes(time) - minutes(reminder.at);
+		if (late < 0 || late > LATE_MINUTES || late % TRY_EVERY) return;
+		await write(env, {
+			...reminder,
+			last: day
+		});
+		const tasks = await readTasks();
+		const list = tasks && await sheet(env, "pushList");
+		if (!list?.ok) return void await write(env, reminder);
+		const text = reminderText(tasks, day);
+		if (text) await notify(env, config.brand.siteUrl, list.subscriptions ?? [], {
+			...text,
+			tag: TASKS_ID,
+			lead: TASKS_ID,
+			nameless: "יש משימות להיום"
+		});
+	} finally {
+		running = false;
+	}
 }
 // server/traffic.ts
 const DAY = /^\d{4}-\d\d-\d\d$/;
@@ -1341,6 +1423,16 @@ async function handleCrm(request, env, config, waitUntil) {
 		waitUntil(prepare(env, config));
 		return json(200, { ok: true });
 	}
+	if (action === "remind") {
+		await remind(env, config, async () => {
+			const reply = await sheet(env, "tasks", {
+				ops: [],
+				actor: ""
+			});
+			return reply.ok ? plainTasks(reply).tasks ?? [] : null;
+		});
+		return json(200, { ok: true });
+	}
 	if (action === "health") return json(200, {
 		ok: true,
 		...await health(env)
@@ -1372,6 +1464,26 @@ async function handleCrm(request, env, config, waitUntil) {
 		return withUser(text);
 	}
 	if (action === "traffic") return handleTraffic(env, body);
+	if (action === "reminder") {
+		if (!canRemind(env, config)) return json(200, {
+			ok: true,
+			can: false,
+			at: ""
+		});
+		if (body.at === void 0) return json(200, {
+			ok: true,
+			can: true,
+			at: (await readReminder(env)).at
+		});
+		return await setReminder(env, config, body.at) ? json(200, {
+			ok: true,
+			can: true,
+			at: body.at
+		}) : json(400, {
+			ok: false,
+			error: "invalid"
+		});
+	}
 	if (action === "pushTest") {
 		const { subscriptions } = await sheet(env, "pushList");
 		const sent = await notify(env, siteUrl, (subscriptions ?? []).filter((s) => bare(s.endpoint) === body.endpoint), body.asLead === true ? {
@@ -1381,7 +1493,8 @@ async function handleCrm(request, env, config, waitUntil) {
 			lead: TEST_ID
 		} : {
 			title: name,
-			body: "ככה תיראה התראה על ליד חדש"
+			body: "ככה תיראה התראה על ליד חדש",
+			tag: TURNED_ON
 		});
 		return json(200, {
 			ok: true,

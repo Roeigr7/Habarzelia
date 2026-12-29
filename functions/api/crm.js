@@ -1303,6 +1303,7 @@ async function handleCrm(request, env, config, waitUntil) {
 		ok: false,
 		error: "login"
 	});
+	if (action === "me") return json(200, { ok: true });
 	/** The list with what this user's dashboard needs to know. Joined as text, because the list can be long. */
 	const withUser = (list) => jsonText(200, `${JSON.stringify({
 		user,

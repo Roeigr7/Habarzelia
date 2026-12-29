@@ -2,7 +2,7 @@
 // Env: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN. Fallback via Resend: RESEND_API_KEY, CONTACT_TO, CONTACT_FROM.
 import { WA, clip, esc, readBody, json, sheet } from '../_shared/lib.js';
 import { notify } from '../_shared/push.js';
-import { tooManyForms } from '../_shared/limit.js';
+import { refuseForm } from '../_shared/limit.js';
 
 const MAX_BODY = 200_000;
 // Without hidden control and direction characters.
@@ -23,7 +23,8 @@ export async function onRequest({ request, env, waitUntil }) {
   const f = { name: line(b.name, 120), phone: clip(text(b.phone), 40), email: line(b.email, 160), topic: line(b.topic, 80), message: clip(text(b.message), 4000) };
   if (!f.name || !/^[\d\s+()\-]{7,}$/.test(f.phone)) return reply(400, false, { error: 'invalid' });
   // A flood from one address stops before the sheet and the emails.
-  if (await tooManyForms(request.headers.get('cf-connecting-ip'), env)) return reply(429, false, { error: 'too-many', wa: WA });
+  const refused = await refuseForm(request, env, { address: request.headers.get('cf-connecting-ip'), phone: f.phone, stamp: b.stamp });
+  if (refused) return reply(refused, false, { error: refused === 403 ? 'forbidden' : 'too-many', wa: WA });
   f.page = line(String(request.headers.get('referer') || '').replace(/^https?:\/\/[^/]+/, ''), 200) || '/';
 
   if (env.SHEET_WEBHOOK_URL) {

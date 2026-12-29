@@ -781,18 +781,6 @@ async function dropCopy(store) {
 		console.error("copy not deleted", error);
 	}
 }
-// src/data/formula.ts
-/**
-* Text that a spreadsheet would run instead of showing: it starts with = + - or @, maybe after a space.
-* Phones and plain numbers are safe as they are. Code.gs guards what is written to the sheet's own columns.
-*/
-const RISKY = /^\s*[=@+\-]/;
-const NUMBER = /^\s*[+-]?[\d\s().,-]*$/;
-const isRisky = (text) => RISKY.test(text) && !NUMBER.test(text) || /^[\t\r]/.test(text);
-/** For tabs whose cells hold plain text, where a ' could show: an invisible direction mark comes first. */
-const MARK = "‎";
-const markText = (text) => isRisky(text) ? MARK + text : text;
-const unmarkText = (text) => text.startsWith(MARK) && isRisky(text.slice(1)) ? text.slice(1) : text;
 // server/env.ts
 const json = (status, body, headers = {}) => jsonText(status, JSON.stringify(body), headers);
 /** For a body that is JSON text already. */
@@ -830,44 +818,6 @@ async function sheet(env, action, body = {}, timeoutMs = 6e4) {
 			retryable: true
 		};
 	}
-}
-// server/health.ts
-/**
-* { action: 'health' }, for the guard (guard/Guard.gs): do the form's and the dashboard's connections to the sheet answer?
-* Anyone may ask, so the reply is only yes or no, and the sheet is asked at most once a minute by each server instance.
-*/
-const KEEP_MS = 6e4;
-/** The connection answered, only the question didn't fit: columns that the next sign-in prepares, or a form's script that is older than the CRM. */
-const ANSWERED = [
-	"schema-missing",
-	"schema-mismatch",
-	"bad-action"
-];
-const works = (reply) => reply.ok || ANSWERED.includes(String(reply.error));
-const kept = /* @__PURE__ */ new Map();
-async function ask(env) {
-	const question = (to) => sheet(to, "changes", { since: (/* @__PURE__ */ new Date()).toISOString() }, 25e3).then(works);
-	const own = env.SHEET_WEBHOOK_URL && env.SHEET_WEBHOOK_URL !== env.SHEET_URL ? env.SHEET_WEBHOOK_URL : null;
-	const crm = question(env);
-	const [ofSheet, ofForm] = await Promise.all([crm, own ? question({
-		...env,
-		SHEET_URL: own
-	}) : crm]);
-	return {
-		sheet: ofSheet,
-		form: ofForm
-	};
-}
-function health(env) {
-	const key = `${env.SHEET_URL} ${env.SHEET_WEBHOOK_URL}`;
-	const last = kept.get(key);
-	if (last && last.until > Date.now()) return last.health;
-	const now = {
-		until: Date.now() + KEEP_MS,
-		health: ask(env)
-	};
-	kept.set(key, now);
-	return now.health;
 }
 // server/session.ts
 const DAYS = 365;
@@ -915,6 +865,99 @@ async function signedInUser(request, env, slug) {
 	if (!expires || name === void 0 || !signature || !(Number(expires) > Date.now())) return null;
 	if (!await same(signature, await sign(env, `${expires}.${name}`))) return null;
 	return new TextDecoder().decode(Uint8Array.from(atob(name.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+}
+// server/devices.ts
+/**
+* Which devices may read a lead's name. An address is kept in the sheet with a mark after it, signed with the dashboard's password:
+* after the password changes, the marks from before it are wrong, and those devices get a notification without any name.
+* A device that is signed in answers it by registering again (build/sw.js); one that isn't stops by itself.
+*/
+const MARK$1 = "#crm=";
+/** The address itself, as the browser knows it. */
+const bare = (endpoint) => endpoint.split("#")[0];
+/** The browsers' own notification services. Any other address could be a listener that someone set up. */
+const SERVICES = /(^|\.)(fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+function isDevice(endpoint) {
+	const url = typeof endpoint === "string" ? URL.parse(endpoint) : null;
+	return url?.protocol === "https:" && !url.port && SERVICES.test(url.hostname);
+}
+/** The sites' own forms call the token by its older name. */
+const marked = async (env, endpoint) => `${bare(endpoint)}${MARK$1}${(await sign({
+	...env,
+	SHEET_TOKEN: env.SHEET_TOKEN ?? env.SHEET_WEBHOOK_TOKEN
+}, `device:${bare(endpoint)}`)).slice(0, 27)}`;
+/** Every device once, and whether it registered with today's password. */
+async function devices(env, list) {
+	const found = /* @__PURE__ */ new Map();
+	for (const s of Array.isArray(list) ? list : []) {
+		if (!s?.endpoint || !s.keys) continue;
+		const trusted = s.endpoint === await marked(env, s.endpoint);
+		if (trusted || !found.has(bare(s.endpoint))) found.set(bare(s.endpoint), {
+			...s,
+			trusted
+		});
+	}
+	return [...found.values()];
+}
+/** Forgets a device under every mark it had, except `but`. */
+async function forget(env, endpoint, but = "") {
+	const { subscriptions } = await sheet(env, "pushList");
+	const same = (subscriptions ?? []).filter((s) => bare(s.endpoint) === bare(endpoint) && s.endpoint !== but);
+	await Promise.all(same.map((s) => sheet(env, "pushUnsubscribe", { endpoint: s.endpoint })));
+}
+const withMark = async (env, s) => ({
+	...s,
+	endpoint: await marked(env, s.endpoint)
+});
+// src/data/formula.ts
+/**
+* Text that a spreadsheet would run instead of showing: it starts with = + - or @, maybe after a space.
+* Phones and plain numbers are safe as they are. Code.gs guards what is written to the sheet's own columns.
+*/
+const RISKY = /^\s*[=@+\-]/;
+const NUMBER = /^\s*[+-]?[\d\s().,-]*$/;
+const isRisky = (text) => RISKY.test(text) && !NUMBER.test(text) || /^[\t\r]/.test(text);
+/** For tabs whose cells hold plain text, where a ' could show: an invisible direction mark comes first. */
+const MARK = "‎";
+const markText = (text) => isRisky(text) ? MARK + text : text;
+const unmarkText = (text) => text.startsWith(MARK) && isRisky(text.slice(1)) ? text.slice(1) : text;
+// server/health.ts
+/**
+* { action: 'health' }, for the guard (guard/Guard.gs): do the form's and the dashboard's connections to the sheet answer?
+* Anyone may ask, so the reply is only yes or no, and the sheet is asked at most once a minute by each server instance.
+*/
+const KEEP_MS = 6e4;
+/** The connection answered, only the question didn't fit: columns that the next sign-in prepares, or a form's script that is older than the CRM. */
+const ANSWERED = [
+	"schema-missing",
+	"schema-mismatch",
+	"bad-action"
+];
+const works = (reply) => reply.ok || ANSWERED.includes(String(reply.error));
+const kept = /* @__PURE__ */ new Map();
+async function ask(env) {
+	const question = (to) => sheet(to, "changes", { since: (/* @__PURE__ */ new Date()).toISOString() }, 25e3).then(works);
+	const own = env.SHEET_WEBHOOK_URL && env.SHEET_WEBHOOK_URL !== env.SHEET_URL ? env.SHEET_WEBHOOK_URL : null;
+	const crm = question(env);
+	const [ofSheet, ofForm] = await Promise.all([crm, own ? question({
+		...env,
+		SHEET_URL: own
+	}) : crm]);
+	return {
+		sheet: ofSheet,
+		form: ofForm
+	};
+}
+function health(env) {
+	const key = `${env.SHEET_URL} ${env.SHEET_WEBHOOK_URL}`;
+	const last = kept.get(key);
+	if (last && last.until > Date.now()) return last.health;
+	const now = {
+		until: Date.now() + KEEP_MS,
+		health: ask(env)
+	};
+	kept.set(key, now);
+	return now.health;
 }
 // server/limit.ts
 /** After 10 wrong passwords from one address, sign-in from it is refused for 15 minutes, also with the right one. Whoever is signed in is not affected. */
@@ -1065,13 +1108,20 @@ async function encrypt(subscription, message) {
 	header[20] = ourKey.length;
 	return join(header, ourKey, cipher);
 }
-/** Sends to every device and forgets the ones that no longer exist. Never throws. Returns how many were reached. */
-async function notify(env, siteUrl, devices, message) {
+/** Sends to every device and forgets the ones that no longer exist. Only a device of today's password gets the text (devices.ts). Never throws. Returns how many were reached. */
+async function notify(env, siteUrl, list, message) {
 	if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return 0;
-	const payload = JSON.stringify(message);
-	return (await Promise.all(devices.map(async (device) => {
+	const full = JSON.stringify(message);
+	const nameless = JSON.stringify({
+		title: "ליד חדש",
+		body: "",
+		tag: message.tag,
+		lead: message.lead,
+		renew: true
+	});
+	return (await Promise.all((await devices(env, list)).map(async (device) => {
 		try {
-			const { status } = await fetch(device.endpoint, {
+			const { status } = await fetch(bare(device.endpoint), {
 				method: "POST",
 				headers: {
 					Authorization: await authorization(env, device.endpoint, siteUrl),
@@ -1080,7 +1130,7 @@ async function notify(env, siteUrl, devices, message) {
 					TTL: "86400",
 					Urgency: "high"
 				},
-				body: await encrypt(device, payload)
+				body: await encrypt(device, device.trusted ? full : nameless)
 			});
 			if (status === 404 || status === 410) await sheet(env, "pushUnsubscribe", { endpoint: device.endpoint });
 			return status >= 200 && status < 300;
@@ -1199,9 +1249,7 @@ const FORWARDED = [
 	"changes",
 	"timeline",
 	"mutate",
-	"importRows",
-	"pushSubscribe",
-	"pushUnsubscribe"
+	"importRows"
 ];
 const MAX_BODY = 5e6;
 /** Reads the whole list. Prepares the tabs of a new sheet, or after the config's columns changed. */
@@ -1326,7 +1374,7 @@ async function handleCrm(request, env, config, waitUntil) {
 	if (action === "traffic") return handleTraffic(env, body);
 	if (action === "pushTest") {
 		const { subscriptions } = await sheet(env, "pushList");
-		const sent = await notify(env, siteUrl, (subscriptions ?? []).filter((s) => s.endpoint === body.endpoint), body.asLead === true ? {
+		const sent = await notify(env, siteUrl, (subscriptions ?? []).filter((s) => bare(s.endpoint) === body.endpoint), body.asLead === true ? {
 			title: "פנייה חדשה",
 			body: "בדיקה",
 			tag: TEST_ID,
@@ -1339,6 +1387,21 @@ async function handleCrm(request, env, config, waitUntil) {
 			ok: true,
 			sent
 		});
+	}
+	if (action === "pushSubscribe") {
+		const subscription = body.subscription;
+		if (!isDevice(subscription?.endpoint)) return json(400, {
+			ok: false,
+			error: "invalid"
+		});
+		const known = await withMark(env, subscription);
+		const saved = await sheet(env, action, { subscription: known });
+		if (saved.ok) waitUntil(forget(env, known.endpoint, known.endpoint));
+		return json(200, saved);
+	}
+	if (action === "pushUnsubscribe") {
+		await forget(env, String(body.endpoint ?? ""));
+		return json(200, { ok: true });
 	}
 	if (!FORWARDED.includes(action) && !(action === "tasks" && config.tasks)) return json(400, {
 		ok: false,

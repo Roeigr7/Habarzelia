@@ -1,8 +1,8 @@
 /* The dashboard's service worker: opens the app without a network, and shows notifications.
    build/pwa.ts fills in VERSION, API and FILES. Data is never kept here: it always comes live from /api. */
-const CACHE = 'crm-381c8ffcddc4';
+const CACHE = 'crm-8dd3eb96f7c3';
 const API = "/api/crm";
-const FILES = ["assets/index-Bsjs1qzZ.js","assets/browser-bfi3VeIH.js","assets/cards-view-rSEqhb9p.js","assets/insights-view-BkIgQ8KL.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-DSns2h_i.js","assets/index-BV17uBai.css","brand/font.css","brand/logo-dark.svg","brand/logo.svg","brand/fonts/assistant-hebrew-400-normal.woff2","brand/fonts/assistant-hebrew-600-normal.woff2","brand/fonts/assistant-hebrew-700-normal.woff2","brand/fonts/assistant-latin-400-normal.woff2","brand/fonts/assistant-latin-600-normal.woff2","brand/fonts/assistant-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
+const FILES = ["assets/index-DsVhQqRI.js","assets/browser-bfi3VeIH.js","assets/cards-view-CJASj6Zx.js","assets/insights-view-CWKuvPOF.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-DFfTbn3q.js","assets/index-BV17uBai.css","brand/font.css","brand/logo-dark.svg","brand/logo.svg","brand/fonts/assistant-hebrew-400-normal.woff2","brand/fonts/assistant-hebrew-600-normal.woff2","brand/fonts/assistant-hebrew-700-normal.woff2","brand/fonts/assistant-latin-400-normal.woff2","brand/fonts/assistant-latin-600-normal.woff2","brand/fonts/assistant-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
 const isOld = (name) => /-dash-v\d+$/.test(name);
 
 /** Right after an update a file may not have reached the nearest server yet, and some hosts answer with a page instead of "not found".
@@ -47,13 +47,19 @@ async function stopped() {
   return true;
 }
 
+/** The server doesn't know this device by today's password, so it sent no name. A signed-in device registers again, and the next one has the name. */
+async function renew() {
+  const subscription = await self.registration.pushManager.getSubscription();
+  if (subscription) await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pushSubscribe', subscription }) }).catch(() => {});
+}
+
 self.addEventListener('push', (e) => {
   let message = {};
   try { message = e.data.json(); } catch { /* show the general text */ }
-  e.waitUntil(stopped().then((stop) => stop || self.registration.showNotification(message.title || 'ליד חדש', {
+  e.waitUntil(stopped().then((stop) => stop || Promise.all([message.renew && renew(), self.registration.showNotification(message.title || 'ליד חדש', {
     body: message.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', dir: 'auto',
     tag: message.tag || 'crm', renotify: true, data: { lead: message.lead },
-  })));
+  })])));
 });
 
 /** A tap opens the dashboard on that lead, in the window that is already open if there is one. */

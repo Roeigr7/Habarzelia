@@ -18,6 +18,28 @@ async function sign(env, text) {
 	const secret = await crypto.subtle.digest("SHA-256", encoder.encode(JSON.stringify([users(env), env.SHEET_TOKEN ?? ""])));
 	return base64url(await hmac(secret, text));
 }
+// server/devices.ts
+const MARK = "#crm=";
+/** The address itself, as the browser knows it. */
+const bare = (endpoint) => endpoint.split("#")[0];
+/** The sites' own forms call the token by its older name. */
+const marked = async (env, endpoint) => `${bare(endpoint)}${MARK}${(await sign({
+	...env,
+	SHEET_TOKEN: env.SHEET_TOKEN ?? env.SHEET_WEBHOOK_TOKEN
+}, `device:${bare(endpoint)}`)).slice(0, 27)}`;
+/** Every device once, and whether it registered with today's password. */
+async function devices(env, list) {
+	const found = /* @__PURE__ */ new Map();
+	for (const s of Array.isArray(list) ? list : []) {
+		if (!s?.endpoint || !s.keys) continue;
+		const trusted = s.endpoint === await marked(env, s.endpoint);
+		if (trusted || !found.has(bare(s.endpoint))) found.set(bare(s.endpoint), {
+			...s,
+			trusted
+		});
+	}
+	return [...found.values()];
+}
 // server/limit.ts
 /** After 10 wrong passwords from one address, sign-in from it is refused for 15 minutes, also with the right one. Whoever is signed in is not affected. */
 const SIGN_IN = {
@@ -29,6 +51,18 @@ const SIGN_IN = {
 const FORM = {
 	name: "forms",
 	most: 15,
+	windowMs: 36e5
+};
+/** The whole site together, against a flood from many addresses. A site gets a few forms a day. Whoever is refused sees the way to WhatsApp or the phone. */
+const SITE = {
+	name: "site",
+	most: 60,
+	windowMs: 36e5
+};
+/** Of those, forms without a stamp (below): a bot that never opened the page, and the rare visitor whose browser runs no scripts. */
+const UNSTAMPED = {
+	name: "unstamped",
+	most: 10,
 	windowMs: 36e5
 };
 const counts = /* @__PURE__ */ new Map();
@@ -106,4 +140,38 @@ async function tooManyForms(address, env) {
 		return false;
 	}
 }
-export { startTry, tooManyForms };
+const STAMP_MS = 9e5;
+const used = /* @__PURE__ */ new Map();
+async function isStamped(stamp, phone) {
+	const [, time] = /^(\d{13})\.\d{1,9}$/.exec(String(stamp ?? "")) ?? [];
+	const now = Date.now();
+	if (!time || Math.abs(now - Number(time)) > STAMP_MS) return false;
+	for (const [s, until] of used) if (until <= now) used.delete(s);
+	if (used.has(String(stamp))) return false;
+	if (new DataView(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${String(stamp)}|${phone.replace(/\D/g, "")}`))).getUint32(0) >>> 19) return false;
+	used.set(String(stamp), now + 2 * STAMP_MS);
+	return true;
+}
+async function tooMany(limit, env) {
+	const { key, mine, refused } = await count(limit, "all", env);
+	if (mine.count > limit.most) await refuseEverywhere(limit, key, mine, env);
+	return refused;
+}
+/**
+* Whether a form that is about to be saved must be refused: 403 when another site sent it, 429 when there are too many, 0 when it may pass.
+* One address that floods is stopped first, so it can't use up what the whole site may get. A call without an address comes from the site's own server.
+*/
+async function refuseForm(request, env, form) {
+	const origin = request.headers.get("origin");
+	if (origin && origin !== "null" && URL.parse(origin)?.host !== new URL(request.url).host) return 403;
+	if (!form.address) return 0;
+	if (await tooManyForms(form.address, env)) return 429;
+	try {
+		if (!await isStamped(form.stamp, form.phone) && await tooMany(UNSTAMPED, env)) return 429;
+		return await tooMany(SITE, env) ? 429 : 0;
+	} catch (error) {
+		console.error("form not counted", error);
+		return 0;
+	}
+}
+export { bare, devices, isStamped, refuseForm, startTry, tooManyForms };

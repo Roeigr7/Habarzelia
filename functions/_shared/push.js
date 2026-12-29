@@ -3,6 +3,7 @@
 // Subscriptions live in the leads sheet's Apps Script (actions pushsubs / pushdel).
 // Env: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (same base64url keys as the web-push package uses).
 import { sheet } from './lib.js';
+import { bare, devices } from './limit.js'; // made by the dashboard's publish.sh
 
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -51,7 +52,7 @@ export async function encrypt(sub, text) {
 }
 
 export async function send(env, sub, text) {
-  const r = await fetch(sub.endpoint, {
+  const r = await fetch(bare(sub.endpoint), {
     method: 'POST',
     headers: {
       Authorization: await vapidHeader(env, sub.endpoint),
@@ -74,9 +75,11 @@ export async function notify(env, leads, subs) {
     const one = leads.length === 1 ? leads[0] : null;
     const body = one ? [one.name, one.topic].filter(Boolean).join(' · ') || 'פנייה חדשה' : `${leads.length} פניות חדשות`;
     const payload = JSON.stringify({ title: 'פנייה חדשה', body, url: '/dashboard/', tag: one ? `lead-${Date.now()}` : 'leads' });
+    // a device that didn't register with today's password gets no name; one that is signed in registers again by itself
+    const nameless = JSON.stringify({ title: 'פנייה חדשה', body: '', url: '/dashboard/', tag: 'leads', renew: true });
     let sent = 0;
-    await Promise.all(subs.map(async (s) => {
-      const code = await send(env, s, payload).catch(() => 0);
+    await Promise.all((await devices(env, subs)).map(async (s) => {
+      const code = await send(env, s, s.trusted ? payload : nameless).catch(() => 0);
       if (code >= 200 && code < 300) sent++;
       else if (code === 404 || code === 410) await sheet(env, { action: 'pushdel', endpoint: s.endpoint }, 8000);
     }));

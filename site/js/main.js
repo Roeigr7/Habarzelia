@@ -562,7 +562,7 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     btn.disabled = true; btn.classList.add('is-sending'); btn.innerHTML = 'שולח<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'; status.hidden = true;
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
     let res = null, body = {};
-    try { res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal }); body = await res.json().catch(() => ({})); } catch {}
+    try { res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, stamp: await stamp(data.phone) }), signal: ctl.signal }); body = await res.json().catch(() => ({})); } catch {}
     clearTimeout(timer);
     btn.disabled = false; btn.classList.remove('is-sending'); btn.textContent = label;
     if (res && res.ok && body.ok) {
@@ -787,4 +787,18 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     new ResizeObserver(() => { if (innerWidth !== w) { w = innerWidth; fit(); } }).observe(foot);
     document.fonts && document.fonts.ready.then(fit);
   }
+}
+
+/** A small sum for the server, so that a flood of forms costs whoever sends it. Nothing to see or press (functions/_shared/limit.js, isStamped). Without it the form is sent all the same. */
+async function stamp(phone) {
+  try {
+    const time = Date.now(), text = new TextEncoder(), digits = phone.replace(/\D/g, '');
+    for (let from = 0; from < 200000 && Date.now() - time < 4000; from += 256) {
+      const tries = Array.from({ length: 256 }, (_, i) => `${time}.${from + i}`);
+      const sums = await Promise.all(tries.map((t) => crypto.subtle.digest('SHA-256', text.encode(`${t}|${digits}`))));
+      const found = sums.findIndex((sum) => new DataView(sum).getUint32(0) >>> 19 === 0);
+      if (found >= 0) return tries[found];
+    }
+  } catch { /* an old browser */ }
+  return '';
 }

@@ -54,10 +54,19 @@ document.querySelectorAll('.nav-list a').forEach((a) => {
 });
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
+/* ---------- finger or mouse: with a finger, photos and sparks answer a tap only, never the start of a scroll.
+   The browser sends "click" only when the finger did not scroll. .is-touch also turns off the photos' :hover/:active looks in the CSS
+   (some Android phones claim to have hover, so the media query alone is not enough) ---------- */
+const isTouch = (e) => !!e.pointerType && e.pointerType !== 'mouse';
+document.documentElement.classList.toggle('is-touch', matchMedia('(pointer:coarse)').matches);
+['pointerover', 'pointerdown'].forEach((ev) => addEventListener(ev, (e) => document.documentElement.classList.toggle('is-touch', isTouch(e)), { passive: true, capture: true }));
+let byTouch = false;
+addEventListener('pointerdown', (e) => { byTouch = isTouch(e); }, { passive: true, capture: true });
+
 /* ---------- click sparks: a full burst on CTAs, a small subtle one anywhere else ---------- */
 if (!reduce) {
   let layer = null;
-  document.addEventListener('pointerdown', (e) => {
+  const spark = (e) => {
     const t = e.target.closest('[data-spark], .btn');
     if (e.button > 0) return;
     if (!layer) {
@@ -69,7 +78,10 @@ if (!reduce) {
     }
     if (t) layer.burst(e.clientX, e.clientY, { count: 8, power: 2.6, life: 22, size: 0.9 });
     else layer.burst(e.clientX, e.clientY, { count: 4, power: 1.7, life: 16, size: 0.7, spread: Math.PI * 1.1 });
-  });
+  };
+  document.addEventListener('pointerdown', (e) => { if (!isTouch(e)) spark(e); });
+  // e.detail is 0 for a click made with the keyboard
+  document.addEventListener('click', (e) => { if (byTouch && e.detail) spark(e); }, true);
 }
 
 /* ---------- video dialog (promo with sound) ---------- */
@@ -608,7 +620,10 @@ if (svList && svUi) {
 {
   let held = null, t0 = 0;
   const off = () => { if (!held) return; const el = held; held = null; setTimeout(() => el.classList.remove('is-press'), Math.max(0, 220 - (performance.now() - t0))); };
-  addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('a,button,.slide__img'); if (!el || !el.querySelector('img')) return; held = el; t0 = performance.now(); el.classList.add('is-press'); }, { passive: true });
+  const press = (e) => { const el = e.target.closest && e.target.closest('a,button,.slide__img'); if (!el || !el.querySelector('img')) return; held = el; t0 = performance.now(); el.classList.add('is-press'); };
+  addEventListener('pointerdown', (e) => { if (!isTouch(e)) press(e); }, { passive: true });
+  // a finger: only a real tap, so a swipe that starts on a photo just scrolls
+  addEventListener('click', (e) => { if (byTouch && e.detail) { press(e); off(); } }, true);
   addEventListener('pointerup', off, { passive: true });
   addEventListener('pointercancel', off, { passive: true });
   // service cards open their page after the zoom has had a moment to show

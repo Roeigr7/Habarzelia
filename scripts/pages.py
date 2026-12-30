@@ -201,7 +201,7 @@ l_body=f'''
       <dl class="facts">
         <div><dt>אורך</dt><dd>כשעה</dd></div>
         <div><dt>משתתפים</dt><dd>עד 40</dd></div>
-        <div><dt>במקום</dt><dd>חניה בשפע, שירותים ופינת קפה</dd></div>
+        <div><dt>במקום</dt><dd>חניה בשפע ופינת קפה</dd></div>
         <div><dt>כולל</dt><dd>הדגמה חיה ושיתוף הקהל</dd></div>
       </dl>
     </div>

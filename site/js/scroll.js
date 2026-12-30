@@ -209,12 +209,6 @@ function stepsSnap() {
 }
 
 /* ---- parallax on hero media ---- */
-function reel() {
-  const sec = document.querySelector('.reel');
-  if (!sec) return;
-  gsap.fromTo(sec.querySelector('.reel__media'), { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
-}
-
 function parallax() {
   document.querySelectorAll('.hero:not(.page-hero) .hero__media').forEach((m) => {
     gsap.to(m, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: m.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
@@ -241,7 +235,7 @@ const yieldTask = () => new Promise((r) => (window.scheduler?.yield ? scheduler.
 export async function initScroll() {
   await window.__barsReady;
   heroTitle();
-  for (const step of [smooth, stepsSnap, contactLanding, worldDrift, dividers, heatHeadings, reel, parallax]) {
+  for (const step of [smooth, stepsSnap, contactLanding, worldDrift, dividers, heatHeadings, parallax]) {
     await yieldTask();
     step();
   }

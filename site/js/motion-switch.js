@@ -41,7 +41,7 @@ export function initMotionSwitch() {
   const hero = document.querySelector('.hero:not(.page-hero) .hero__inner');
   if (hero) add(hero, 'hero__film-ctl');
   // first in the section, so the keyboard meets it before the moving part
-  document.querySelectorAll('.reel, .contact').forEach((s) => { if (s.querySelector('.reel__video, .contact-fire')) add(s, 'motion-ctl'); });
+  document.querySelectorAll('.clip__frame, .contact').forEach((s) => { if (s.querySelector('.clip__video, .contact-fire')) add(s, 'motion-ctl'); });
   if (sw) wire(sw);
   paint();
 }

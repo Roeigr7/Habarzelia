@@ -112,22 +112,22 @@ document.addEventListener('click', (e) => {
 }, { passive: true, capture: true }));
 
 /* ---------- hero background video: loads after the page is idle ---------- */
-function startReelVideo() {
-  const v = document.querySelector('.reel__video');
+function startClipVideo() {
+  const v = document.querySelector('.clip__video');
   if (!v || reduce) return;
   if (navigator.connection && navigator.connection.saveData) return;
   // silent background loop: loaded as soon as the page is up, playing before the section scrolls in
   v.muted = true; v.defaultMuted = true; v.preload = 'auto';
   v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
+  let shown = false;
+  const go = () => { if (shown && !motionOff()) v.play().catch(() => {}); else v.pause(); };
   // the file is fetched only once the opening film is over and the band is about to come in; its first frame stands there until then
   const near = new IntersectionObserver(([en]) => {
     if (!en.isIntersecting) return;
     near.disconnect();
-    if (!v.src) v.src = innerWidth < 760 ? v.dataset.srcSm : v.dataset.srcLg;
+    if (!v.src) { v.src = v.dataset.src; go(); } // setting the source cancels a play() asked for earlier
   }, { rootMargin: '60% 0px' });
   introOver.then(() => near.observe(v));
-  let shown = false;
-  const go = () => { if (shown && !motionOff()) v.play().catch(() => {}); else v.pause(); };
   new IntersectionObserver(([en]) => { shown = en.isIntersecting; go(); }, { rootMargin: '80px 0px' }).observe(v);
   onMotion(go);
 }
@@ -199,7 +199,7 @@ document.querySelectorAll('.slide__img').forEach((el) => {
 });
 // every other content photo opens large as well
 document.querySelectorAll('main picture img').forEach((img) => {
-  if (img.closest('.hero__media, .reel__media, [data-full], .slide__img, .video-thumb, a, button')) return;
+  if (img.closest('.hero__media, .clip, [data-full], .slide__img, .video-thumb, a, button')) return;
   const pic = img.closest('picture');
   const cap = img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt || '';
   pic.classList.add('zoomable');
@@ -370,8 +370,8 @@ function galleryWide(figs) {
 galleryLayout();
 ['(max-width: 759px)', '(min-width: 1100px)'].forEach((q) => matchMedia(q).addEventListener?.('change', galleryLayout));
 
-if (document.readyState === 'complete') startReelVideo();
-else addEventListener('load', startReelVideo, { once: true });
+if (document.readyState === 'complete') startClipVideo();
+else addEventListener('load', startClipVideo, { once: true });
 
 /* ---------- motion: intro, embers, scroll-driven forging ---------- */
 async function motion() {

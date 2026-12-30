@@ -584,10 +584,9 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .cta-bar p{flex-direction:row;align-items:baseline;gap:1.1rem;min-width:0;white-space:nowrap;overflow:hidden}
 .cta-bar strong{font-size:var(--s2);line-height:1}
 .cta-bar strong span{display:inline;font:inherit;color:inherit}
-.cta-bar .cta-short{display:none}
 .cta-bar .cta-sub{font-size:var(--s0);color:var(--ash)}
 @media (max-width:999px){.cta-bar .cta-sub{display:none}}
-@media (max-width:599px){.cta-bar strong{font-size:var(--s1)}.cta-bar .cta-long{display:none}.cta-bar .cta-short{display:inline}}
+@media (max-width:599px){.cta-bar strong{font-size:var(--s1)}}
 .contact .field select,.contact .field select:hover,.contact .field select:focus{background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}
 body:has(.hero__title) .cta-bar{display:none}
 /* video modal: the film over a blurred copy of itself, edge to edge */

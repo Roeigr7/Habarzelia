@@ -1829,6 +1829,19 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
   .clip{padding-block:var(--space-xl)}
   .clip__frame{width:auto;height:min(84svh,800px);max-height:none}
 }
+.clip__quote{display:none}
+/* 12-31 Roei: on computers the opening film's working shots fill the width, dimmed behind Amnon's quote */
+@media (min-width:1000px){
+  .clip{display:block;padding:0;background:#0f1011}
+  .clip__frame{width:100%;height:auto;aspect-ratio:auto;min-height:min(92svh,820px);display:grid;align-content:center;justify-items:center;padding:var(--space-2xl) var(--space-m);text-align:center}
+  .clip__still img,.clip__video.is-playing{opacity:.72}
+  .clip__still:has(+ .is-playing){visibility:hidden}
+  .clip__frame::after{inset:0;height:auto;background:linear-gradient(rgb(14 13 12/.5),rgb(14 13 12/.5)),radial-gradient(60% 55%,rgb(12 11 10/.6),transparent 80%)}
+  .clip__quote{display:block;position:relative;z-index:2;max-width:20ch;margin:0 0 var(--space-m);font-size:var(--s3);line-height:.98;color:#ece7db;text-shadow:0 0 22px rgb(255 120 40/.55)}
+  .clip__quote cite:not(#x){margin-top:28px;color:var(--ash);text-shadow:none}
+  .clip__frame>.btn{position:relative;bottom:auto;left:auto;translate:none}
+  .clip .motion-ctl{top:auto;bottom:1.1rem;right:max(.9rem,calc((100% - var(--wrap))/2))}
+}
 /* 12-30 Roei: the course page has a film in its banner, like the home page. The sound and pause buttons stand just above the title, on the left */
 .page-hero .hero__film{left:0;-webkit-mask-image:none;mask-image:none;object-position:50% 30%}
 .page-hero .hero__film-ctl{position:absolute;bottom:100%;left:clamp(.75rem,3vw,2rem);right:clamp(.75rem,3vw,2rem);width:auto;z-index:2;pointer-events:none}

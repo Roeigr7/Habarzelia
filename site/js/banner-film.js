@@ -45,6 +45,8 @@ const SAID_COURSE = [
   [29.4, t('זה פשוט כיף', 'It is simply fun')],
   [30.9, ''],
 ];
+// the wide cut leaves out seconds 3.4-8.4 of it (scripts/film-course.py)
+const SAID_WIDE = SAID_COURSE.filter(([s]) => s < 3.4 || s > 8.4).map(([s, w]) => [s > 8.4 ? s - 5 : s, w]);
 
 // a visitor who muted the film keeps it muted for the rest of the visit
 const MUTED = 'hb-film-muted';
@@ -75,8 +77,8 @@ export function bannerFilm() {
   v.muted = true; v.playsInline = true; v.preload = 'auto';
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
   const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course';
-  const said = course ? SAID_COURSE : SAID;
-  v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
+  const said = course ? (upright ? SAID_COURSE : SAID_WIDE) : SAID;
+  v.src = course ? `/video/course-banner-${upright ? 'tall-1' : 'wide-2'}.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
   hero.querySelector('.hero__media').append(v);
 
   // the bar with the pause button is already there (motion-switch.js); the sound button and the captions join it while the film runs

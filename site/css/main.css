@@ -999,8 +999,6 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 .review{scroll-snap-align:start}
 @media (min-width:760px){.reviews__list{grid-template-columns:none;grid-auto-columns:calc((100% - 1rem)/2)}}
 @media (min-width:1100px){.reviews__list{grid-template-columns:none;grid-auto-columns:calc((100% - 2rem)/3)}}
-/* while only two student films are up, they share the row; a third brings back three to a row */
-@media (min-width:1100px){.reviews__list:has(> .review--film:nth-child(2):last-child){grid-auto-columns:calc((100% - 1rem)/2)}}
 .reviews__ui[hidden]{display:none}
 .reviews__count{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em}
 /* course page: filmed words of students, the review cards with a film on top */

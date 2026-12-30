@@ -164,14 +164,14 @@ c_body=f'''
       <dl class="facts">
         <div><dt>היקף</dt><dd>32 שעות, 8 מפגשים של 4 שעות</dd></div>
         <div><dt>תלמידים</dt><dd>עד 8 בקבוצה, עמדת עבודה לכל אחד</dd></div>
-        <div><dt>גיל</dt><dd>נשים וגברים מגיל 14</dd></div>
+        <div><dt>גיל</dt><dd>נשים וגברים מגיל 14 ומעלה</dd></div>
         <div><dt>כוח פיזי</dt><dd>לא מהווה מגבלה</dd></div>
       </dl>
     </div>
   </section>
 '''
 page('/course/','קורס נפחות | 8 מפגשים בקיבוץ רוחמה | הברזליה',
- 'קורס נפחות: 32 שעות ב-8 מפגשים, עד 8 תלמידים, עמדת עבודה לכל אחד. מגיל 14, כוח פיזי לא מהווה מגבלה. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
+ 'קורס נפחות: 32 שעות ב-8 מפגשים, עד 8 תלמידים, עמדת עבודה לכל אחד. מגיל 14 ומעלה, כוח פיזי לא מהווה מגבלה. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
  'קורס <span class="heat">נפחות</span>','קורס','8 מפגשים של 4 שעות, עד 8 תלמידים בקבוצה ועמדת עבודה לכל אחד.',
  'course-11','אמנון גרינשפן מחשל בנפחייה מול מפוחת הפחמים','' + c_body,'קורס נפחות',
  schema={"@context":"https://schema.org","@type":"Course","name":"קורס נפחות","description":"ידע בסיסי בנפחות קלאסית עם כלי נפחות מסורתיים: תיאוריה, מטלורגיה של הברזל ותרגול מעשי.","inLanguage":"he","provider":{"@type":"Organization","name":"הברזליה","url":"https://habarzelia.com/"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"ILS","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"onsite","courseWorkload":"PT32H","location":{"@type":"Place","name":"הברזליה","address":{"@type":"PostalAddress","addressLocality":"קיבוץ רוחמה","addressCountry":"IL"}}}})

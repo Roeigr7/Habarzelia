@@ -1728,10 +1728,10 @@ button.a11y-row{cursor:pointer}
 /* ===== 12-30 Roei: header, menu and floating buttons, written from scratch. This block is the ONLY place that styles them.
    Bar (js/header.js): clear over the top of the page; a black plate slides down behind it while the page moves down; the bar slides out when the page moves back up.
    Only transforms move: no blur, no colour fades, nothing that swaps in one frame. */
-:root{--bar-h:4.75rem;--bar-bg:#0b0b0c;--menu-ink:236 231 219;--menu-line:rgb(236 231 219/.13)}
+:root{--bar-move:.38s cubic-bezier(.22,.8,.3,1);--bar-h:4.75rem;--bar-bg:#0b0b0c;--menu-ink:236 231 219;--menu-line:rgb(236 231 219/.13)}
 .light{--bar-bg:#fbfbfc;--menu-ink:31 34 37;--menu-line:rgb(31 34 37/.16)}
-.site-header{position:fixed;inset:0 0 auto;z-index:100;will-change:transform;transition:transform .38s cubic-bezier(.22,.8,.3,1)}
-.site-header::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bar-bg);transform:translateY(-101%);transition:transform .38s cubic-bezier(.22,.8,.3,1);pointer-events:none}
+.site-header{position:fixed;inset:0 0 auto;z-index:100;will-change:transform;transition:transform var(--bar-move)}
+.site-header::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bar-bg);transform:translateY(-101%);transition:transform var(--bar-move);pointer-events:none}
 .site-header.is-black::before{transform:none}
 .site-header.is-away{transform:translateY(-101%)}
 .site-header.is-away::before{transition:none}
@@ -1748,7 +1748,7 @@ button.a11y-row{cursor:pointer}
 @media (min-width:1061px){
   .nav-list{display:flex;align-items:center;gap:.1rem}
   .nav-list :is(.nav-m,.nav-list-cta),.nav-list>:is(.nav-m,.nav-list-cta){display:none}
-  .nav-list a{position:relative;display:block;padding:.55rem .75rem;color:var(--ash);font-size:1rem;font-weight:700;text-decoration:none;transition:color .15s}
+  .nav-list a{position:relative;display:block;padding:.55rem .75rem;color:var(--ash);font-size:min(clamp(1.06rem,.55rem + .78vw,1.2rem),1.61vw);white-space:nowrap;font-weight:700;text-decoration:none;transition:color .15s}
   .nav-list a::after{content:"";position:absolute;inset-inline:.55rem;bottom:.18rem;height:2px;background:linear-gradient(to left,#ffe2a2,#ffb21e 30%,#f5821f 65%,#c8641a);clip-path:polygon(0 50%,7% 0,93% 0,100% 50%,93% 100%,7% 100%);transform:scaleX(0);transform-origin:100% 50%;transition:transform .16s ease-out}
   .nav-list a:is(:hover,:focus-visible,[aria-current="page"]){color:var(--menu-hot,#ffc85a)}
   .nav-list a:is(:hover,:focus-visible,[aria-current="page"])::after{transform:none}
@@ -1790,17 +1790,17 @@ button.a11y-row{cursor:pointer}
   .nav-list a:not(.btn){font-size:min(8.5dvh,2.4rem)}
 }
 /* floating buttons, bottom left on every page: phone above WhatsApp */
-.floats{position:fixed;left:1rem;bottom:1rem;z-index:90;display:grid;gap:var(--gap);transition:transform .4s var(--ease)}
+.floats{position:fixed;left:1rem;bottom:1rem;z-index:90;display:grid;gap:var(--gap);transition:transform var(--bar-move)}
 .float{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#fff;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
 .float svg{width:30px;height:30px}
 .float--wa{background:#27825e}.float--wa:is(:hover,:focus-visible){color:#fff;background:#237654}
 .float--tel,.float--tel:is(:hover,:focus-visible){background:#f5921c;color:#16120a}.float--tel:hover{background:#ffa733}
 .float--tel svg{width:27px;height:27px}
-/* the phone waits inside the WhatsApp button and comes out of it, always the same size, while the bar is away (header.js) */
+/* the phone waits inside the WhatsApp button and comes out of it, always the same size, while the bar is away (header.js). Its movement IS the bar's: same clock, same curve (--bar-move) */
 .floats{pointer-events:none;--gap:.7rem}.float{pointer-events:auto}.float--wa{position:relative;z-index:1}
 .floats:not(.is-out) .float--tel:not(:focus-visible){transform:translateY(calc(100% + var(--gap)));visibility:hidden}
-.float--tel{transition:background-color .3s,transform .45s var(--ease),visibility 0s}
-.floats:not(.is-out) .float--tel{transition:background-color .3s,transform .38s var(--ease),visibility 0s .38s}
+.float--tel{will-change:transform;transition:background-color .3s,transform var(--bar-move),visibility 0s}
+.floats:not(.is-out) .float--tel{transition:background-color .3s,transform var(--bar-move),visibility 0s .38s}
 body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
 @media (max-width:899px){.floats{left:.85rem;bottom:1rem;--gap:.6rem}.float{width:48px;height:48px}.float svg{width:25px;height:25px}.float--tel svg{width:23px;height:23px}}
 @media (max-height:480px){.floats{left:.5rem;bottom:.5rem}body.cta-on .floats{transform:none}}

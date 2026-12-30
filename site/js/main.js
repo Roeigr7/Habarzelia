@@ -40,6 +40,36 @@ const wake = (box) => box.querySelectorAll('source[data-srcset], img[data-src]')
   } else units.forEach(wake);
 }
 
+/* ---------- a photo that is on the screen and still empty after a few seconds (a request that got stuck or failed) is asked for again,
+   under a fresh address so that neither the stuck request nor a bad copy in the browser's cache is used ---------- */
+if ('IntersectionObserver' in window) {
+  const WAIT = [5000, 9000, 15000];
+  const again = (img) => {
+    const n = (+img.dataset.again || 0) + 1;
+    img.dataset.again = n;
+    const fresh = (u) => `${u.split('?')[0]}?r=${n}`;
+    img.closest('picture').querySelectorAll('source[srcset]').forEach((el) => { el.srcset = el.srcset.split(', ').map((c) => { const [u, w] = c.split(' '); return `${fresh(u)} ${w}`; }).join(', '); });
+    img.src = fresh(img.getAttribute('src'));
+  };
+  const seen = new Map();
+  const watch = (img) => {
+    clearTimeout(seen.get(img));
+    if (img.complete && img.naturalWidth) { io.unobserve(img); return; }
+    const n = +img.dataset.again || 0;
+    if (n >= WAIT.length) return;
+    // a request that failed outright is repeated sooner than one that is still on its way
+    seen.set(img, setTimeout(() => {
+      if (!(img.complete && img.naturalWidth) && !img.dataset.src && !document.hidden) again(img);
+      watch(img);
+    }, img.complete && img.currentSrc ? 1200 * (n + 1) : WAIT[n]));
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) watch(e.target); else clearTimeout(seen.get(e.target)); }));
+  document.querySelectorAll('main picture img').forEach((img) => {
+    io.observe(img);
+    img.addEventListener('error', () => { if (seen.has(img)) watch(img); });
+  });
+}
+
 /* ---------- endless CSS animations stand still while their section is off the screen ---------- */
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-off', !e.isIntersecting)));
@@ -133,18 +163,34 @@ function startClipVideo() {
   onMotion(go);
 }
 
-/* ---------- short silent clips inside a photo grid: fetched when about to come in, play only while seen ---------- */
+/* ---------- short silent clips inside a photo grid: fetched when about to come in, start from the first frame each time the visitor
+   reaches them and rest while they are off the screen. .is-running drives the sign on the button (play or pause) ---------- */
 document.querySelectorAll('.gclip__video').forEach((v) => {
   if (reduce || navigator.connection?.saveData) return;
-  v.muted = true; v.defaultMuted = true;
-  v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
+  const box = v.closest('.gclip');
+  v.muted = true; v.defaultMuted = true; v.loop = true;
+  v.addEventListener('playing', () => { v.classList.add('is-playing'); box.classList.add('is-running'); });
+  v.addEventListener('pause', () => box.classList.remove('is-running'));
   let shown = false;
+  const load = () => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } };
   const go = () => {
     if (!shown || motionOff()) { v.pause(); return; }
-    if (!v.src) v.src = v.dataset.src;
+    load();
     v.play().catch(() => {});
   };
-  new IntersectionObserver(([en]) => { shown = en.isIntersecting; go(); }, { rootMargin: '120px 0px' }).observe(v);
+  new IntersectionObserver(([en], io) => { if (en.isIntersecting && !motionOff()) { load(); io.disconnect(); } }, { rootMargin: '60% 0px' }).observe(v);
+  new IntersectionObserver(([en]) => {
+    const now = en.intersectionRatio >= 0.35;
+    if (!en.isIntersecting && v.currentTime) v.currentTime = 0; // gone from the screen: the next visit starts from the beginning
+    if (now === shown) return;
+    if (now || !en.isIntersecting) { shown = now; go(); }
+  }, { threshold: [0, 0.35] }).observe(box);
+  // the browser held the clip back (a battery saver, for example): the button starts it instead of switching all motion off
+  box.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-motion]') || motionOff() || !v.paused) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    load(); v.play().catch(() => {});
+  }, true);
   onMotion(go);
 });
 

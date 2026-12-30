@@ -1847,3 +1847,13 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
 .page-hero .hero__first{background-image:url(/img/film-first-course-wide.webp);background-position:50% 30%}
 @media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-first-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-first-course-tall.webp)}}
 @media (prefers-reduced-motion:reduce){.hero__first{display:none}.has-film .hero__media picture{opacity:1}}
+/* 12-30 Roei: the button on a grid film is the visitors' films play button: dark round plate, orange sign; pause while the film runs */
+.gallery-row .gclip .motion-ctl{width:64px;height:64px}
+.gclip .motion-ctl button{width:64px;height:64px;padding:0;display:grid;place-items:center;border:1px solid rgb(236 231 219/.4);border-radius:50%;background:rgb(14 14 15/.62);color:#ffb21e;transition:background-color .2s,border-color .2s}
+.gclip .motion-ctl button svg{width:1.9rem;height:1.9rem}
+.gclip .motion-ctl .ico-go{translate:1.5px 0}
+:where(html:not(.is-touch)) .gclip .motion-ctl button:hover,.gclip .motion-ctl button:focus-visible{background:rgb(14 14 15/.82);border-color:#ffb21e;color:#ffb21e}
+.gclip:not(.is-running) .ico-pause{display:none}
+.gclip:not(.is-running) .ico-go{display:block}
+.gclip.is-running .ico-pause{display:block}
+.gclip.is-running .ico-go{display:none}

@@ -250,8 +250,10 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .video-thumb{position:relative;display:block;width:100%;padding:0;border:0;background:#000;cursor:pointer;overflow:hidden;border-radius:var(--r)}
 .video-thumb img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .4s var(--ease),filter .4s}
 :where(html:not(.is-touch)) .video-thumb:hover img{transform:scale(1.04);filter:brightness(1.1)}
-.video-thumb__play{position:absolute;inset-inline-start:1.2rem;bottom:1.2rem;display:inline-flex;align-items:center;gap:.6rem;padding:.7rem 1.1rem;background:rgb(28 29 31/.85);color:var(--chalk);font:700 1rem var(--body)}
-.video-thumb__play svg{width:1.5rem;height:1.5rem;color:var(--flame)}
+/* 12-30 Roei: every film inside a grid opens the film window from anywhere on its picture, with the play sign in the middle */
+.video-thumb__play{position:absolute;inset:0;margin:auto;width:64px;height:64px;display:grid;place-items:center;border:1px solid rgb(236 231 219/.4);border-radius:50%;background:rgb(14 14 15/.62);color:var(--flame);pointer-events:none;transition:background-color .2s,border-color .2s}
+.video-thumb__play svg{width:1.9rem;height:1.9rem;margin-left:.2rem}
+:where(html:not(.is-touch)) .video-thumb:hover .video-thumb__play,.video-thumb:focus-visible .video-thumb__play{background:rgb(14 14 15/.82);border-color:var(--flame)}
 .vdialog{border:0;padding:0;background:transparent;width:min(94vw,1200px);max-height:92vh;color:var(--chalk)}
 .vdialog::backdrop{background:rgb(10 9 8/.92)}
 .vdialog video{width:100%;height:auto;max-height:86vh;background:#000}
@@ -297,7 +299,11 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .gallery-row img{width:100%;aspect-ratio:1;object-fit:cover}
 .split .gallery-row{grid-template-columns:repeat(2,1fr)}
 .gclip{position:relative;aspect-ratio:1;overflow:hidden}
-.gclip__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.gclip .video-thumb{height:100%;border-radius:0}
+.gclip .video-thumb:focus-visible{outline-offset:-3px}
+.gclip .video-thumb img{aspect-ratio:1}
+@media (max-width:759px){.gclip .video-thumb__play{width:52px;height:52px}}
+.gclip__video{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .gclip__video.is-playing{opacity:1}
 .gallery-row .gclip .motion-ctl{bottom:.5rem;right:.5rem}
 .timeline{list-style:none;padding:0;margin:0;display:grid;gap:1.8rem;border-inline-start:2px solid var(--seam);padding-inline-start:1.6rem}
@@ -909,9 +915,9 @@ section[aria-labelledby="about-title"]{background:var(--surf-4)}
 .works{background:var(--surf-2)}
 .section.reviews{background:var(--surf-4)}
 /* photo content sections: the deepest step, with a trace of grain */
-section[aria-labelledby="ws-items"],section[aria-labelledby="c-path"],section[aria-labelledby="l-price"],section[aria-labelledby="a-path"],section[aria-label="תמונות מהדגמות"]{background:var(--grain),var(--surf-0)}
+section[aria-labelledby="c-path"],section[aria-labelledby="l-price"],section[aria-labelledby="a-path"],section[aria-label="תמונות מהדגמות"]{background:var(--grain),var(--surf-0)}
 /* questions: dark step with a soft lift of light and the same grain */
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain),radial-gradient(130% 80% at 88% 0%,var(--surf-3) 0%,transparent 62%),var(--surf-1)}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain),radial-gradient(130% 80% at 88% 0%,var(--surf-3) 0%,transparent 62%),var(--surf-1)}
 .section.contact{background-color:var(--surf-0)}
 .site-footer{background:var(--surf-1)}
 /* footer bottom on phones: two straight rows from the right edge; the floating button stays */
@@ -929,7 +935,7 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 section[aria-labelledby="services-title"]{background:var(--grain-2),var(--surf-3)}
 section[aria-labelledby="about-title"]{background:radial-gradient(120% 90% at 12% 0%,#3a3f45 0%,transparent 60%),var(--surf-4)}
 .section.reviews{background:var(--grain),linear-gradient(180deg,var(--surf-4),var(--surf-2))}
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-4) 0%,transparent 62%),var(--surf-1)}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-4) 0%,transparent 62%),var(--surf-1)}
 section[aria-labelledby="ws-what"],section[aria-labelledby="c-goal"],section[aria-labelledby="l-what"],section[aria-labelledby="a-story"],section[aria-labelledby="list-h"]{background:linear-gradient(180deg,var(--surf-4),var(--surf-3) 70%)}
 section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[aria-labelledby="a-craft"]{background:var(--grain-2),var(--surf-3)}
 .section.contact{background-color:var(--surf-1)}
@@ -943,7 +949,7 @@ section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[a
 .hero:not(.page-hero) .hero__media img{filter:brightness(1.28)}
 @media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 30%,rgb(14 12 11/.2) 46%,transparent 55%)}}
 /* questions sit a touch darker than both neighbours */
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-1) 0%,transparent 62%),#191b1e}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-1) 0%,transparent 62%),#191b1e}
 /* reviews: lightest step with a soft mill-scale mottle; cards are open, marked only by hot corners like the photos */
 :root{--mottle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 -.015'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23m)'/%3E%3C/svg%3E")}
 :root{--surf-5:#373b41}
@@ -986,11 +992,10 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 .reviews__count{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em}
 /* course page: filmed words of students, the review cards with a film on top */
 .review--film .video-thumb img{aspect-ratio:16/9}
-.review--film .video-thumb__play{inset-inline-start:auto;inset-inline-end:.7rem;bottom:.7rem;padding:.5rem .9rem}
 .review--film .review__text{font-size:var(--s1);line-height:1.45}
 /* 12-21 08:35: questions centred as one column (heading and list share the same edges), with a soft mill-scale texture */
 .section:has(>.wrap>.faq)>.wrap>.section-head,.section>.wrap>.faq{max-width:900px;margin-inline:auto}
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),var(--mottle),radial-gradient(120% 90% at 50% 0%,#23262a 0%,transparent 65%),#191b1e}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),var(--mottle),radial-gradient(120% 90% at 50% 0%,#23262a 0%,transparent 65%),#191b1e}
 /* contact: a lighter plate, no gloom; the fields are darker wells set into it */
 .section.contact{background:var(--grain),linear-gradient(180deg,var(--surf-4),var(--surf-3))}
 .contact .field input,.contact .field select,.contact .field textarea{background-color:var(--surf-0);border-color:#6a7077;border-bottom-color:#9a9fa6}
@@ -1290,8 +1295,9 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 .facts div:nth-child(odd):last-child{grid-column:1/-1}
 .facts dt{color:#f5a93a;font-size:.85rem;font-weight:700;letter-spacing:.02em;margin-bottom:.35rem}
 .facts dd{font-size:1.12rem;line-height:1.35}
-/* workshops: the items section is text only (the 4 photos moved up to the first section) */
-.ws-items{max-width:760px}
+/* 12-30 Roei: workshops items section = photos on the right and text on the left; on phones the text comes first */
+@media (min-width:900px){.split--media-right>.gallery-row{order:-1}}
+.ws-items:not(.split){max-width:760px}
 /* 12-21 Roei option 2: items as a plain 2-column list with orange diamonds (no boxes, so they don't look like buttons) */
 .items{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem 1.5rem;margin-top:1.4rem}
 .items li{border:0;padding:0 1.3rem 0 0;position:relative;font-size:1.1rem}
@@ -1623,7 +1629,7 @@ button.a11y-row{cursor:pointer}
 .light section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg,#fff,#f1f2f4)}
 .light .works:not(#x){background:linear-gradient(180deg,#e6e9ec,#eceef0)}
 .light .section.reviews:not(#x){background:#fafafb}
-.light :is(section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]):not(#x){background:#e6e8eb}
+.light :is(section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]):not(#x){background:#e6e8eb}
 .light .faq details:not(:last-child){border-bottom-color:var(--seam)}
 .light .faq .ico-plus{fill:#6b7077}
 .light .faq details.is-open .ico-plus,.light .faq summary:hover .ico-plus{fill:var(--flame)}

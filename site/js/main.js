@@ -304,8 +304,8 @@ function galleryLayout() {
   const queue = figs.filter((f) => !f.hidden);
   // phones: two columns placed by hand, right column short / left tall, alternating, now and then one photo across both
   const SPAN = { 'g-l': 3, 'g-sq': 4, 'g-t': 5, 'g-w': 4, 'g-b': 6 };
-  const PATTERN = ['g-l', 'g-sq', 'g-sq', 'g-l', 'g-w', 'g-t', 'g-l', 'g-t', 'g-l', 'g-b'];
-  const fits = { 'g-w': ['land'], 'g-b': ['land', 'sq'], 'g-t': ['port', 'sq'] };
+  const PATTERN = ['g-t', 'g-sq', 'g-sq', 'g-l', 'g-w', 'g-t', 'g-sq', 'g-t', 'g-l', 'g-b'];
+  const fits = { 'g-l': ['land'], 'g-w': ['land'], 'g-b': ['land', 'sq'], 'g-t': ['port', 'sq'] };
   const h = [1, 1]; // next free row in column 1 (right) and 2 (left)
   const last = [null, null];
   const put = (f, cls, col, row, span) => { f.classList.add(cls); f.dataset.span = span; f.style.gridColumn = col; f.style.gridRow = row + ' / span ' + span; };
@@ -323,7 +323,10 @@ function galleryLayout() {
   while (queue.length) {
     const slot = PATTERN[k % PATTERN.length];
     const want = fits[slot];
-    let at = want ? queue.slice(0, 6).findIndex((f) => want.includes(shape(f))) : 0;
+    // the pieces that are whole only in a wide tile (data-tile) get it first
+    let at = slot === 'g-w' ? queue.findIndex((f) => f.dataset.tile === 'wide') : -1;
+    if (at < 0) at = want ? queue.slice(0, 6).findIndex((f) => want.includes(shape(f)) && f.dataset.tile !== 'wide') : 0;
+    if (at < 0) at = queue.slice(0, 6).findIndex((f) => want.includes(shape(f)));
     let cls = slot;
     if (at < 0) { at = 0; cls = slot === 'g-t' ? 'g-sq' : null; }
     k++;
@@ -355,7 +358,10 @@ function galleryWide(figs) {
   const queue = [...figs];
   sizes.forEach(([w, h], i) => {
     const want = w > h ? 'land' : h > w ? 'port' : null;
-    const at = want ? Math.max(0, queue.findIndex((f) => shape(f) === want)) : 0;
+    const own = want === 'land' ? 'wide' : 'tall';
+    let at = want ? queue.findIndex((f) => f.dataset.tile === own) : queue.findIndex((f) => f.dataset.tile !== 'wide');
+    if (at < 0 && want) at = queue.findIndex((f) => shape(f) === want);
+    at = Math.max(0, at);
     const [f] = queue.splice(at, 1);
     f.style.order = String(i); f.style.gridColumn = `span ${w}`; f.style.gridRow = `span ${h}`;
   });

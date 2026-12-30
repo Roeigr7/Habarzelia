@@ -1,11 +1,15 @@
 // One switch for everything that moves by itself (WCAG 2.2.2): the opening film, the embers, the film band, the contact fire and the
-// endless CSS animations. It puts .motion-off on <html>, tells the scripts with a 'hb:motion' event and is remembered between visits.
+// endless CSS animations. It puts .motion-off on <html>, tells the scripts with a 'hb:motion' event.
+// The pause button on a film or a fire holds for this visit only; the switch in the accessibility menu is remembered between visits (12-30).
 // Every endless animation added to the site must join it: CSS ones in the .motion-off rule of main.css, scripts by listening to the event.
 import { t } from './lang.js';
-const KEY = 'hb-motion-off';
+const VISIT = 'hb-motion-paused', ALWAYS = 'hb-motion-stop';
 const html = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-try { if (localStorage.getItem(KEY) === '1') html.classList.add('motion-off'); } catch (e) { /* private mode: not remembered */ }
+try {
+  localStorage.removeItem('hb-motion-off'); // the old memory, where one press on a film stopped every film for good
+  if (localStorage.getItem(ALWAYS) === '1' || sessionStorage.getItem(VISIT) === '1') html.classList.add('motion-off');
+} catch (e) { /* private mode: not remembered */ }
 
 export const motionOff = () => html.classList.contains('motion-off');
 export const onMotion = (fn) => document.addEventListener('hb:motion', () => fn(motionOff()));
@@ -18,7 +22,11 @@ const wire = (b) => {
   b.addEventListener('click', () => {
     const off = !motionOff();
     html.classList.toggle('motion-off', off);
-    try { if (off) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    try {
+      if (!off) { localStorage.removeItem(ALWAYS); sessionStorage.removeItem(VISIT); }
+      else if (b.dataset.motion === 'icon') sessionStorage.setItem(VISIT, '1');
+      else localStorage.setItem(ALWAYS, '1');
+    } catch (e) { /* ignore */ }
     paint();
     document.dispatchEvent(new CustomEvent('hb:motion'));
   });

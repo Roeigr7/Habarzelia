@@ -1363,7 +1363,7 @@ a img,button img{transition:filter .15s,translate .15s}
 /* 12-21 Roei: divider line above the legal row is back on phones; a thin divider between the two legal links */
 .footer-bottom .legal-links a+a{border-inline-start:1px solid #4a4e55;padding-inline-start:.85rem}
 @media (max-width:799px){.footer-flower,.footer-flower:not(#x){left:-1.4rem}.footer-bottom .legal-links,.footer-bottom .credit{white-space:nowrap}}
-/* lecture price: one step darker than the questions below it, in both designs */
+/* lecture price: darker than the sections around it, in both designs */
 section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){background:var(--grain),#131517}
 .light section[aria-labelledby="l-price"]:not(#x){background:#d6dade}
 html:not(.light) section[aria-labelledby="l-price"] .facts div{background:rgb(255 255 255/.06)}

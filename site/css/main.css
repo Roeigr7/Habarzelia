@@ -1819,6 +1819,5 @@ body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
 @media (max-width:999px){.light .hero:not(.page-hero):not(#x)::before{background:linear-gradient(to top,rgb(241 242 244/.97) 0%,rgb(241 242 244/.93) 36%,rgb(241 242 244/.82) 46%,rgb(241 242 244/.34) 56%,transparent 67%)}}
 /* lecture price: both lines in one size */
 .price-tag--even{display:block;font-size:var(--s2);line-height:1.15;margin-block:0 .35em}
-.facts .facts__wide{grid-column:1/-1}
 /* phone: keep as many of the watching visitors in view as possible */
 @media (max-width:899px){.page-hero--crowd .hero__media img{object-position:30% 45%}}

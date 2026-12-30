@@ -2,6 +2,7 @@
 //   clear     at the top of the page, over the picture
 //   is-away   the page moves down: the bar slides out
 //   is-black  the page moves up: the bar slides back down on a black plate; at the very top the plate slides off again
+// The floating phone moves opposite to the bar (.floats.is-out): it rises out of the WhatsApp button when the bar leaves and slips back into it when the bar returns.
 const TOP = 6;    // this close to the top the bar is clear
 const NUDGE = 10; // px of steady movement in one direction before the bar answers, so a trembling finger never makes it flicker
 
@@ -10,6 +11,7 @@ export function initHeader() {
   if (!bar) return;
   const btn = bar.querySelector('.menu-btn');
   const list = bar.querySelector('.nav-list');
+  const floats = document.querySelector('.floats');
   const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
   // elastic overscroll on phones reports places outside the page: they are not movement
   // (the page height arrives from an observer, so a scroll event never makes the browser measure the page)
@@ -21,13 +23,14 @@ export function initHeader() {
   let last = 0, run = 0, away = false, gone = 0, held = 0;
   const show = () => {
     clearTimeout(gone);
-    if (away) { away = false; bar.classList.remove('is-away'); }
+    if (away) { away = false; bar.classList.remove('is-away'); floats?.classList.remove('is-out'); }
     bar.classList.toggle('is-black', pos() > TOP);
   };
   const hide = () => {
     if (away) return;
     away = true;
     bar.classList.add('is-away');
+    floats?.classList.add('is-out');
     // the plate goes on only when the bar is out of sight, ready for the way back
     gone = setTimeout(() => bar.classList.add('is-black'), 420);
   };

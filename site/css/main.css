@@ -1790,17 +1790,22 @@ button.a11y-row{cursor:pointer}
   .nav-list a:not(.btn){font-size:min(8.5dvh,2.4rem)}
 }
 /* floating buttons, bottom left on every page: phone above WhatsApp */
-.floats{position:fixed;left:1rem;bottom:1rem;z-index:90;display:grid;gap:.7rem;transition:transform .4s var(--ease)}
+.floats{position:fixed;left:1rem;bottom:1rem;z-index:90;display:grid;gap:var(--gap);transition:transform .4s var(--ease)}
 .float{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#fff;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
 .float svg{width:30px;height:30px}
 .float--wa{background:#27825e}.float--wa:is(:hover,:focus-visible){color:#fff;background:#237654}
 .float--tel,.float--tel:is(:hover,:focus-visible){background:#f5921c;color:#16120a}.float--tel:hover{background:#ffa733}
 .float--tel svg{width:27px;height:27px}
+/* the phone waits inside the WhatsApp button and rises out of it while the bar is away (header.js) */
+.floats{pointer-events:none;--gap:.7rem}.float{pointer-events:auto}.float--wa{position:relative;z-index:1}
+.floats:not(.is-out) .float--tel:not(:focus-visible){transform:translateY(calc(100% + var(--gap))) scale(.7);visibility:hidden}
+.float--tel{transition:background-color .3s,transform .45s var(--ease),visibility 0s}
+.floats:not(.is-out) .float--tel{transition:background-color .3s,transform .38s var(--ease),visibility 0s .38s}
 body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
-@media (max-width:899px){.floats{left:.85rem;bottom:1rem;gap:.6rem}.float{width:48px;height:48px}.float svg{width:25px;height:25px}.float--tel svg{width:23px;height:23px}}
+@media (max-width:899px){.floats{left:.85rem;bottom:1rem;--gap:.6rem}.float{width:48px;height:48px}.float svg{width:25px;height:25px}.float--tel svg{width:23px;height:23px}}
 @media (max-height:480px){.floats{left:.5rem;bottom:.5rem}body.cta-on .floats{transform:none}}
 @media (max-height:300px){.floats{display:none}} /* both are in the menu and the contact section too */
-@media (prefers-reduced-motion:reduce){.site-header,.site-header::before,.nav-list,.floats{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.site-header,.site-header::before,.nav-list,.floats,.floats .float--tel{transition:none!important}}
 /* inner pages, wide screens: the photo runs up behind the clear bar, as on the home page */
 @media (min-width:1000px){.page-hero:not(.page-hero--text) .hero__media,.page-hero:not(.page-hero--text) .hero__media:not(#x){inset:0}}
 /* phones: the opening words keep clear of the two floating buttons */

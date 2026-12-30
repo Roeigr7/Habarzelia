@@ -134,7 +134,7 @@ function startClipVideo() {
 }
 
 /* ---------- short silent clips inside a photo grid: fetched when about to come in, play only while seen ---------- */
-document.querySelectorAll('.clip__video').forEach((v) => {
+document.querySelectorAll('.gclip__video').forEach((v) => {
   if (reduce || navigator.connection?.saveData) return;
   v.muted = true; v.defaultMuted = true;
   v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
@@ -215,7 +215,7 @@ document.querySelectorAll('.slide__img').forEach((el) => {
 });
 // every other content photo opens large as well
 document.querySelectorAll('main picture img').forEach((img) => {
-  if (img.closest('.hero__media, .clip, [data-full], .slide__img, .video-thumb, a, button')) return;
+  if (img.closest('.hero__media, .clip, .gclip, [data-full], .slide__img, .video-thumb, a, button')) return;
   const pic = img.closest('picture');
   const cap = img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt || '';
   pic.classList.add('zoomable');

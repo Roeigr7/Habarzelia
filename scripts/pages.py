@@ -62,7 +62,7 @@ ws_body=f'''
     <div class="wrap split">
       <div>
         <h2 id="ws-what" class="heat">אתם מחשלים. אני מלווה.</h2>
-        <p>בברזליה, במקום ייחודי ובאווירה אינטימית, אספר לכם על עולם הנפחות ואדגים בפועל איך נוצר החפץ שתכינו. אחר כך תורכם: מחממים בכור, מכים על הסדן ומעצבים, עד שהברזל הקשה הופך לשלכם.</p>
+        <p>בברזליה, במקום ייחודי ובאווירה אינטימית, אספר לכם על עולם הנפחות ואדגים בפועל איך נוצר החפץ שתכינו. אחר כך תורכם: מחממים במפוחת פחמים, מכים על הסדן ומעצבים, עד שהברזל הקשה הופך לשלכם.</p>
         <p>הסדנה מתאימה לנשים וגברים, לזוגות ולקבוצות שרוצים להכיר את הנפחות מקרוב, במסגרת חגיגה או סתם כי בא לכם יום אחר.</p>
         <ul class="checks">
           <li>ימי הולדת ויום נישואים</li>
@@ -148,7 +148,7 @@ c_body=f'''
       <div class="gallery-row">
         <pic name="course-4" alt="תלמיד מחשל ברזל לוהט בקורס" sizes="(min-width:760px) 25vw, 50vw">
         <pic name="course-2" alt="אמנון מדריך תלמיד בקורס נפחות" sizes="(min-width:760px) 25vw, 50vw">
-        <pic name="course-5" alt="תלמיד עם ברזל לוהט מול הכור" sizes="(min-width:760px) 25vw, 50vw">
+        <pic name="course-5" alt="תלמיד עם ברזל לוהט מול מפוחת הפחמים" sizes="(min-width:760px) 25vw, 50vw">
         <pic name="course-9" alt="שני תלמידים עובדים יחד על הסדן" sizes="(min-width:760px) 25vw, 50vw">
       </div>
     </div>
@@ -173,7 +173,7 @@ c_body=f'''
 page('/course/','קורס נפחות | 8 מפגשים בקיבוץ רוחמה | הברזליה',
  'קורס נפחות: 32 שעות ב-8 מפגשים, עד 8 תלמידים, עמדת עבודה לכל אחד. מגיל 14 ומעלה, כוח פיזי לא מהווה מגבלה. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
  'קורס <span class="heat">נפחות</span>','קורס','8 מפגשים של 4 שעות, עד 8 תלמידים בקבוצה ועמדת עבודה לכל אחד.',
- 'course-11','אמנון גרינשפן מחשל בנפחייה מול הכור','' + c_body,'קורס נפחות',
+ 'course-11','אמנון גרינשפן מחשל בנפחייה מול מפוחת הפחמים','' + c_body,'קורס נפחות',
  schema={"@context":"https://schema.org","@type":"Course","name":"קורס נפחות","description":"ידע בסיסי בנפחות קלאסית עם כלי נפחות מסורתיים: תיאוריה, מטלורגיה של הברזל ותרגול מעשי.","inLanguage":"he","provider":{"@type":"Organization","name":"הברזליה","url":"https://habarzelia.com/"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"ILS","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"onsite","courseWorkload":"PT32H","location":{"@type":"Place","name":"הברזליה","address":{"@type":"PostalAddress","addressLocality":"קיבוץ רוחמה","addressCountry":"IL"}}}})
 
 # ---------- LECTURES ----------
@@ -185,7 +185,7 @@ l_body=f'''
         <p>הברזליה שוכנת במבנה אותנטי בקיבוץ רוחמה, עם היסטוריה ארוכה וייחודית. ברקע צלילי הפטיש על הסדן אספר לכם על עולם הנפחות, על אירועים היסטוריים ועל אנשי המקום, ואדגים בפועל את עבודת הנפח, עם שיתוף של חלק מהקהל.</p>
         <p>כדאי לשלב בטיול באזור: אתר הראשונים של רוחמה, הבתרונות, ומשם אלינו לנפחייה. יש קפה, תה ומים קרים.</p>
       </div>
-      <div class="photo"><pic name="demo-forge-fire" alt="אמנון מדגים חישול מול אש הכור" sizes="(min-width:900px) 50vw, 100vw"></div>
+      <div class="photo"><pic name="demo-forge-fire" alt="אמנון מדגים חישול מול מפוחת הפחמים" sizes="(min-width:900px) 50vw, 100vw"></div>
     </div>
   </section>
   <section class="section section--iron" aria-labelledby="l-price">
@@ -209,7 +209,7 @@ l_body=f'''
       <pic name="demo-tool-wall" alt="קיר הכלים בנפחייה" sizes="(min-width:760px) 25vw, 50vw">
       <pic name="demo-interior" alt="פנים הנפחייה במבנה הוותיק" sizes="(min-width:760px) 25vw, 50vw">
       <pic name="demo-group" alt="קבוצת מבקרים בהדגמת נפחות" sizes="(min-width:760px) 25vw, 50vw">
-      <pic name="process-forge" alt="ברזל מתחמם בכור הפחמים" sizes="(min-width:760px) 25vw, 50vw">
+      <pic name="process-forge" alt="ברזל מתחמם במפוחת הפחמים" sizes="(min-width:760px) 25vw, 50vw">
     </div>
   </section>
 '''
@@ -253,7 +253,7 @@ a_body='''
     <div class="wrap">
       <div class="section-head">
         <h2 id="a-craft" class="heat">אחת המלאכות העתיקות בעולם</h2>
-        <p>ראשית הנפחות מוערכת בסביבות 1500 לפני הספירה, במזרח התיכון, עם התפתחות תקופת הברזל. הנפח הקלאסי מחמם ברזל קשה בכור פחמים עד שהוא מתרכך, ומעצב אותו בכלים הבסיסיים ביותר: פטיש, סדן וכמה כלי עזר.</p>
+        <p>ראשית הנפחות מוערכת בסביבות 1500 לפני הספירה, במזרח התיכון, עם התפתחות תקופת הברזל. הנפח הקלאסי מחמם ברזל קשה במפוחת פחמים עד שהוא מתרכך, ומעצב אותו בכלים הבסיסיים ביותר: פטיש, סדן וכמה כלי עזר.</p>
       </div>
     </div>
   </section>
@@ -267,7 +267,7 @@ page('/about/','אמנון גרינשפן, נפח אומן | אודות הברז
 # ---------- GALLERY ----------
 imgs=json.load(open('/home/user/hb-repo/src/images.json'))
 works=[('work-heron','אנפה'),('work-bird-1','ציפור על רגל אחת'),('work-red-flower','פרח לוהט'),('work-horse','סוס'),('work-flower-anvil','פרח על הסדן'),('work-dragon','דרקון'),('work-birds-pair','זוג ציפורים'),('work-flowers','זר פרחים'),('work-gold-bird','ציפור זהב'),('work-bird-2','ציפור על סלע'),('work-owls','ינשופים'),('work-wine-leaf','מעמד יין עם עלה גפן'),('work-wall-tree','עץ קיר'),('work-balcony','מעקה מרפסת'),('work-railing','מעקה מדרגות'),('work-swan','ברבור'),('work-cat','חתול'),('work-scales','מאזניים'),('work-bird-perch','ציפור על ענף'),('work-branch','ענף'),('work-wall-art','פרחים בעציצים, קיר'),('work-fountain','מזרקה'),('work-cart','עגלה'),('work-bird-wood','ציפור גדולה'),('work-gate','מסגרת עם ענפים'),('work-hedgehogs','קיפודים')]
-ws=[('ws-couple-1','זוג בסדנה'),('ws-group-1','קבוצה בסיום סדנה'),('course-1','תלמידה בקורס'),('ws-kids-1','סדנה משפחתית'),('course-3','חישול בקורס'),('ws-couple-2','זוג בסדנה'),('course-4','תלמיד בקורס'),('ws-group-2','קבוצת גיבוש'),('course-6','עבודה עם ברזל לוהט'),('ws-kids-2','ילדה מחשלת'),('course-8','תלמידה על הסדן'),('ws-group-3','קבוצה בנפחייה'),('course-10','חישול מול הכור'),('ws-couple-3','זוג עם סינרים'),('course-12','אמנון מדריך'),('ws-group-4','קבוצה גדולה'),('ws-friends','חברים בסדנה'),('sparks-student','ניצוצות'),('process-hot-anvil','ברזל לוהט על הסדן'),('process-hardy','ברזל לוהט בחור הסדן'),('ws-couple-4','זוג בנפחייה')]
+ws=[('ws-couple-1','זוג בסדנה'),('ws-group-1','קבוצה בסיום סדנה'),('course-1','תלמידה בקורס'),('ws-kids-1','סדנה משפחתית'),('course-3','חישול בקורס'),('ws-couple-2','זוג בסדנה'),('course-4','תלמיד בקורס'),('ws-group-2','קבוצת גיבוש'),('course-6','עבודה עם ברזל לוהט'),('ws-kids-2','ילדה מחשלת'),('course-8','תלמידה על הסדן'),('ws-group-3','קבוצה בנפחייה'),('course-10','חישול מול מפוחת הפחמים'),('ws-couple-3','זוג עם סינרים'),('course-12','אמנון מדריך'),('ws-group-4','קבוצה גדולה'),('ws-friends','חברים בסדנה'),('sparks-student','ניצוצות'),('process-hot-anvil','ברזל לוהט על הסדן'),('process-hardy','ברזל לוהט בחור הסדן'),('ws-couple-4','זוג בנפחייה')]
 def fig(name,cap,cat):
     m=imgs[name];big=2400 if m['w']>=2400 else 1600 if m['w']>=1600 else (960 if m['w']>=960 else 480)
     return f'<figure data-cat="{cat}"><button type="button" data-full="/img/{name}-{big}.webp" data-caption="{cap}" aria-label="הגדלה: {cap}"><pic name="{name}" alt="{cap}, עבודת ברזל מחושל" sizes="(min-width:1000px) 33vw, 50vw"></button><figcaption>{cap}</figcaption></figure>' if cat=='works' else f'<figure data-cat="{cat}"><button type="button" data-full="/img/{name}-{big}.webp" data-caption="{cap}" aria-label="הגדלה: {cap}"><pic name="{name}" alt="{cap} בברזליה" sizes="(min-width:1000px) 33vw, 50vw"></button><figcaption>{cap}</figcaption></figure>'
@@ -297,5 +297,5 @@ page('/gallery/','גלריה: עבודות ברזל מחושל ותמונות מ
 # ---------- THANKS / 404 ----------
 page('/thanks/','תודה! | הברזליה','ההודעה התקבלה.', 'תודה, <span class="heat">ההודעה התקבלה</span>','נשלח','אחזור אליכם בהקדם. אם בוער לכם, אפשר גם לכתוב לי ישר בוואטסאפ.','process-hot-anvil','ברזל לוהט על הסדן',
  f'<section class="section"><div class="wrap btn-row"><a class="btn btn--wa" href="{WA}">{WAICON}לוואטסאפ</a><a class="btn btn--ghost" href="/">חזרה לדף הבית</a></div></section>','תודה',contact=False,extra_head='<meta name="robots" content="noindex">')
-page('/404','העמוד לא נמצא | הברזליה','העמוד לא נמצא.','העמוד הזה <span class="heat">עוד בכור</span>','404','לא מצאנו את מה שחיפשתם. אולי אחד מאלה?','process-forge','ברזל בכור הפחמים',
+page('/404','העמוד לא נמצא | הברזליה','העמוד לא נמצא.','העמוד הזה <span class="heat">לא נמצא</span>','404','לא מצאנו את מה שחיפשתם. אולי אחד מאלה?','process-forge','ברזל במפוחת הפחמים',
  '<section class="section"><div class="wrap btn-row"><a class="btn" href="/workshops/">סדנאות</a><a class="btn btn--ghost" href="/course/">קורס נפחות</a><a class="btn btn--ghost" href="/">דף הבית</a></div></section>','404',contact=False,extra_head='<meta name="robots" content="noindex">')

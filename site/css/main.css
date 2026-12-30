@@ -1363,8 +1363,10 @@ a img,button img{transition:filter .15s,translate .15s}
 /* 12-21 Roei: divider line above the legal row is back on phones; a thin divider between the two legal links */
 .footer-bottom .legal-links a+a{border-inline-start:1px solid #4a4e55;padding-inline-start:.85rem}
 @media (max-width:799px){.footer-flower,.footer-flower:not(#x){left:-1.4rem}.footer-bottom .legal-links,.footer-bottom .credit{white-space:nowrap}}
-section[aria-labelledby="world-title"]{background:var(--grain),var(--surf-0)}
-section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){background:var(--grain-2),var(--surf-3)}
+/* lecture price: darker than the sections around it, in both designs */
+section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){background:var(--grain),#131517}
+.light section[aria-labelledby="l-price"]:not(#x){background:#d6dade}
+html:not(.light) section[aria-labelledby="l-price"] .facts div{background:rgb(255 255 255/.06)}
 /* 12-21 Roei: services swipe row on phones = smooth native momentum, no grey scrollbar; the cards' photos no longer run the in-view zoom (it was tied to the sideways scroll) */
 @media (max-width:899px){#services .board{scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:var(--gutter,1.25rem)}#services .board::-webkit-scrollbar{display:none}#services .board .board__row{scroll-snap-align:start;scroll-snap-stop:normal}}
 #services .svc-ui .carousel__progress span{transition:transform .12s linear}

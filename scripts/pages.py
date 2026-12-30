@@ -112,10 +112,10 @@ ws_body=f'''
   </section>
 '''
 page('/workshops/','סדנת נפחות לזוגות, משפחות וקבוצות | הברזליה, קיבוץ רוחמה',
- 'סדנת נפחות חווייתית לזוגות, משפחות, חברים וימי גיבוש. מחשלים חפץ מברזל ולוקחים הביתה. 500 ₪ לאדם, מינימום 2. קיבוץ רוחמה.',
- 'סדנת נפחות <span class="heat">לזוגות, משפחות וקבוצות</span>','סדנאות','יום הולדת, יום נישואים, גיבוש לצוות או סתם יום אחר. באים לנפחייה, מחממים ברזל עד שהוא מאדים, ויוצאים עם חפץ שחישלתם במו ידיכם.',
+ 'סדנת נפחות לזוגות, משפחות, חברים וימי גיבוש. מחשלים חפץ מברזל ולוקחים הביתה. 500 ₪ לאדם, מינימום 2. קיבוץ רוחמה.',
+ 'סדנת <span class="heat">נפחות</span>','סדנאות','יום הולדת, יום נישואים, גיבוש לצוות או סתם יום אחר. באים לנפחייה, מחממים ברזל עד שהוא מאדים, ויוצאים עם חפץ שחישלתם במו ידיכם.',
  'ws-group-1','קבוצת משתתפים עם סינרים בסיום סדנת נפחות בברזליה',ws_body,'סדנאות',
- schema={"@context":"https://schema.org","@type":"Service","name":"סדנת נפחות חווייתית","provider":{"@id":"https://habarzelia.com/#business"},"areaServed":"ישראל","offers":{"@type":"Offer","price":"500","priceCurrency":"ILS","description":"לאדם, מינימום 2 משתתפים"}})
+ schema={"@context":"https://schema.org","@type":"Service","name":"סדנת נפחות","provider":{"@id":"https://habarzelia.com/#business"},"areaServed":"ישראל","offers":{"@type":"Offer","price":"500","priceCurrency":"ILS","description":"לאדם, מינימום 2 משתתפים"}})
 
 # ---------- COURSE ----------
 c_body=f'''
@@ -170,11 +170,11 @@ c_body=f'''
     </div>
   </section>
 '''
-page('/course/','קורס נפחות למתחילים | 8 מפגשים בקיבוץ רוחמה | הברזליה',
- 'קורס נפחות בסיסי: 32 שעות ב-8 מפגשים, עד 8 תלמידים, עמדת עבודה לכל אחד. מגיל 14, כוח פיזי לא מהווה מגבלה. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
- 'קורס נפחות <span class="heat">למתחילים</span>','קורס','8 מפגשים של 4 שעות, עד 8 תלמידים בקבוצה ועמדת עבודה לכל אחד.',
+page('/course/','קורס נפחות | 8 מפגשים בקיבוץ רוחמה | הברזליה',
+ 'קורס נפחות: 32 שעות ב-8 מפגשים, עד 8 תלמידים, עמדת עבודה לכל אחד. מגיל 14, כוח פיזי לא מהווה מגבלה. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
+ 'קורס <span class="heat">נפחות</span>','קורס','8 מפגשים של 4 שעות, עד 8 תלמידים בקבוצה ועמדת עבודה לכל אחד.',
  'course-11','אמנון גרינשפן מחשל בנפחייה מול הכור','' + c_body,'קורס נפחות',
- schema={"@context":"https://schema.org","@type":"Course","name":"קורס נפחות בסיסי","description":"ידע בסיסי בנפחות קלאסית עם כלי נפחות מסורתיים: תיאוריה, מטלורגיה של הברזל ותרגול מעשי.","inLanguage":"he","provider":{"@type":"Organization","name":"הברזליה","url":"https://habarzelia.com/"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"ILS","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"onsite","courseWorkload":"PT32H","location":{"@type":"Place","name":"הברזליה","address":{"@type":"PostalAddress","addressLocality":"קיבוץ רוחמה","addressCountry":"IL"}}}})
+ schema={"@context":"https://schema.org","@type":"Course","name":"קורס נפחות","description":"ידע בסיסי בנפחות קלאסית עם כלי נפחות מסורתיים: תיאוריה, מטלורגיה של הברזל ותרגול מעשי.","inLanguage":"he","provider":{"@type":"Organization","name":"הברזליה","url":"https://habarzelia.com/"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"ILS","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"onsite","courseWorkload":"PT32H","location":{"@type":"Place","name":"הברזליה","address":{"@type":"PostalAddress","addressLocality":"קיבוץ רוחמה","addressCountry":"IL"}}}})
 
 # ---------- LECTURES ----------
 l_body=f'''
@@ -199,7 +199,7 @@ l_body=f'''
       <dl class="facts">
         <div><dt>אורך</dt><dd>כשעה</dd></div>
         <div><dt>משתתפים</dt><dd>עד 40</dd></div>
-        <div><dt>במקום</dt><dd>חניה בשפע, שירותים ופינת קפה</dd></div>
+        <div><dt>במקום</dt><dd>חניה בשפע ופינת קפה</dd></div>
         <div><dt>כולל</dt><dd>הדגמה חיה ושיתוף הקהל</dd></div>
       </dl>
     </div>
@@ -213,11 +213,11 @@ l_body=f'''
     </div>
   </section>
 '''
-page('/lectures/','הרצאה והדגמת נפחות לקבוצות | הברזליה, קיבוץ רוחמה',
+page('/lectures/','הרצאה והדגמה לקבוצה | הברזליה, קיבוץ רוחמה',
  'הרצאה של כשעה על עולם הנפחות עם הדגמה חיה ושיתוף הקהל, במבנה היסטורי בקיבוץ רוחמה. עד 40 משתתפים, 600 ₪ לקבוצה עד 20.',
- 'הרצאה והדגמה <span class="heat">לקבוצות מבקרים</span>','הרצאות והדגמות','שעה של סיפורים על נפחות, היסטוריה ואנשי המקום, עם עבודת נפח חיה מול העיניים. מתאים לקבוצות טיול, משפחות מורחבות וצוותים.',
+ 'הרצאה והדגמה <span class="heat">לקבוצה</span>','הרצאות והדגמות','שעה של סיפורים על נפחות, היסטוריה ואנשי המקום, עם עבודת נפח חיה מול העיניים. מתאים לקבוצות טיול, משפחות מורחבות וצוותים.',
  'demo-flame','הדגמת נפחות עם להבה גדולה מול קבוצת מבקרים',l_body,'הרצאות והדגמות',
- schema={"@context":"https://schema.org","@type":"Service","name":"הרצאה והדגמת נפחות לקבוצות","provider":{"@id":"https://habarzelia.com/#business"},"offers":{"@type":"Offer","price":"600","priceCurrency":"ILS","description":"לקבוצה עד 20 משתתפים; מעל 20: 30 ₪ לאדם"}})
+ schema={"@context":"https://schema.org","@type":"Service","name":"הרצאה והדגמה לקבוצה","provider":{"@id":"https://habarzelia.com/#business"},"offers":{"@type":"Offer","price":"600","priceCurrency":"ILS","description":"לקבוצה עד 20 משתתפים; מעל 20: 30 ₪ לאדם"}})
 
 # ---------- ABOUT ----------
 a_body='''

@@ -26,6 +26,25 @@ const pages = {
   notFound: '404.html',
 };
 
+// The bottom bar and the contact form follow the page: each service page names and preselects its own service.
+const services = {
+  '/workshops/index.html': 'סדנת נפחות',
+  '/course/index.html': 'קורס נפחות',
+  '/lectures/index.html': 'הרצאה והדגמה לקבוצה',
+};
+function forService(html, name) {
+  const swap = (from, to) => {
+    if (!html.includes(from)) throw new Error(`Service page: "${from}" not found`);
+    html = html.replace(from, to);
+  };
+  swap('aria-label="הרשמה: סדנת נפחות"', `aria-label="הרשמה: ${name}"`);
+  swap('<strong data-cta-name>סדנת נפחות</strong>', `<strong data-cta-name>${name}</strong>`);
+  swap('<a class="btn" href="/#contact" data-cta-go>', '<a class="btn" href="#contact" data-cta-go>');
+  swap('<option selected>', '<option>');
+  swap(`<option>${name}</option>`, `<option selected>${name}</option>`);
+  return html;
+}
+
 // <pic name="x" alt="..." sizes="..." class="..." eager> -> responsive <picture>
 function picture(attrs) {
   const get = (k) => (attrs.match(new RegExp(`${k}="([^"]*)"`)) || [])[1];
@@ -52,13 +71,14 @@ function htmlPartials() {
     name: 'html-partials',
     transformIndexHtml: {
       order: 'pre',
-      handler(html) {
+      handler(html, ctx) {
         let out = html.replace(/<!--\s*include:([\w-]+)\s*-->/g, (_, n) =>
           fs.readFileSync(resolve(root, 'partials', `${n}.html`), 'utf8')
         );
         out = out.replace(/<!--\s*include:([\w-]+)\s*-->/g, (_, n) =>
           fs.readFileSync(resolve(root, 'partials', `${n}.html`), 'utf8')
         );
+        if (services[ctx.path]) out = forService(out, services[ctx.path]);
         out = out.replace(/<pic\s([^>]*)>/g, (_, a) => picture(a));
         out = out.replaceAll('%LOGO_PATH%', logoPath);
         return out;

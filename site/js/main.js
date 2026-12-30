@@ -179,12 +179,12 @@ document.querySelectorAll('.gclip__video').forEach((v) => {
     v.play().catch(() => {});
   };
   new IntersectionObserver(([en], io) => { if (en.isIntersecting && !motionOff()) { load(); io.disconnect(); } }, { rootMargin: '60% 0px' }).observe(v);
+  // it runs from the moment its edge comes in, so nobody sees it standing still
   new IntersectionObserver(([en]) => {
-    const now = en.intersectionRatio >= 0.35;
-    if (!en.isIntersecting && v.currentTime) v.currentTime = 0; // gone from the screen: the next visit starts from the beginning
-    if (now === shown) return;
-    if (now || !en.isIntersecting) { shown = now; go(); }
-  }, { threshold: [0, 0.35] }).observe(box);
+    shown = en.isIntersecting;
+    if (!shown && v.currentTime) v.currentTime = 0; // gone from the screen: the next visit starts from the beginning
+    go();
+  }).observe(box);
   // the browser held the clip back (a battery saver, for example): the button starts it instead of switching all motion off
   box.addEventListener('click', (e) => {
     if (!e.target.closest('[data-motion]') || motionOff() || !v.paused) return;

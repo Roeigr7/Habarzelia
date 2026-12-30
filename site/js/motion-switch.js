@@ -7,9 +7,6 @@ const html = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 try { if (localStorage.getItem(KEY) === '1') html.classList.add('motion-off'); } catch (e) { /* private mode: not remembered */ }
 
-// a banner film that will not start by itself: its photo stands there instead of the film's first frame
-if (reduced || html.classList.contains('motion-off') || (navigator.connection && navigator.connection.saveData)) document.querySelector('.has-film')?.classList.remove('has-film');
-
 export const motionOff = () => html.classList.contains('motion-off');
 export const onMotion = (fn) => document.addEventListener('hb:motion', () => fn(motionOff()));
 

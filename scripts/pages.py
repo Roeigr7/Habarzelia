@@ -173,10 +173,10 @@ c_body=f'''
   </section>
 '''
 page('/course/','קורס נפחות למתחילים | 8 מפגשים בקיבוץ רוחמה | הברזליה',
- 'קורס נפחות בסיסי: 32 שעות ב-8 מפגשים, עד 7 תלמידים, סדן וכלים אישיים. מגיל 14, בלי צורך בכוח פיזי. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
+ 'קורס נפחות: 32 שעות ב-8 מפגשים, עד 7 תלמידים, סדן וכלים אישיים. מגיל 14, בלי צורך בכוח פיזי. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
  'קורס נפחות <span class="heat">למתחילים</span>','קורס','8 מפגשים, עד 7 תלמידים, סדן אישי לכל אחד. יוצאים עם ידע אמיתי בנפחות קלאסית ויכולת לעבוד לבד.',
  'course-11','אמנון גרינשפן מחשל בנפחייה מול הכור','' + c_body,'קורס נפחות',
- schema={"@context":"https://schema.org","@type":"Course","name":"קורס נפחות בסיסי","description":"ידע בסיסי בנפחות קלאסית עם כלי נפחות מסורתיים: תיאוריה, מטלורגיה של הברזל, שיטות חימום ותרגול מעשי.","inLanguage":"he","provider":{"@type":"Organization","name":"הברזליה","url":"https://habarzelia.com/"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"ILS","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"onsite","courseWorkload":"PT32H","location":{"@type":"Place","name":"הברזליה","address":{"@type":"PostalAddress","addressLocality":"קיבוץ רוחמה","addressCountry":"IL"}}}})
+ schema={"@context":"https://schema.org","@type":"Course","name":"קורס נפחות","description":"ידע בסיסי בנפחות קלאסית עם כלי נפחות מסורתיים: תיאוריה, מטלורגיה של הברזל, שיטות חימום ותרגול מעשי.","inLanguage":"he","provider":{"@type":"Organization","name":"הברזליה","url":"https://habarzelia.com/"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"ILS","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"onsite","courseWorkload":"PT32H","location":{"@type":"Place","name":"הברזליה","address":{"@type":"PostalAddress","addressLocality":"קיבוץ רוחמה","addressCountry":"IL"}}}})
 
 # ---------- LECTURES ----------
 l_body=f'''

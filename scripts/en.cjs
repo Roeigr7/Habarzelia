@@ -16,6 +16,7 @@ const toEn = (href) => {
   return m && urls.has(m[2]) ? `${m[1] || ''}/en${m[2]}${m[3] || ''}` : href;
 };
 const MENU = { 'Blacksmithing workshop': 'Workshop', 'Blacksmithing course': 'Course', 'Group talk and demonstration': 'Group talk' };
+const FLAG = fs.readFileSync(path.join(root, 'src/partials/flag-he.html'), 'utf8').trim();
 const missing = new Map();
 const css = {};
 
@@ -63,7 +64,7 @@ for (const p of pages) {
   // the bar has room for short names only
   en = en.replace(/<ul class="nav-list"[^]*?<\/ul>/, (m) => Object.entries(MENU).reduce((x, [a, b]) => x.replace(`>${a}</a>`, `>${b}</a>`), m));
   // the switch leads back
-  en = en.replace(/<a class="lang"[^>]*>EN<\/a>/, `<a class="lang" href="${url === '/404.html' ? '/' : url}" lang="he" hreflang="he" dir="rtl" aria-label="לגרסה העברית">עב</a>`);
+  en = en.replace(/<a class="lang"[^]*?<\/a>/, `<a class="lang" href="${url === '/404.html' ? '/' : url}" lang="he" hreflang="he" dir="rtl" aria-label="לגרסה העברית" title="עברית">${FLAG}</a>`);
   // Latin letters only
   en = en.replace(/<link rel="preload" href="\/fonts\/[a-z]+-hebrew-[^>]*>\s*/g, '').replace("'אב12·-'", "'Ab12·-'");
   // prices are written ₪500 in English

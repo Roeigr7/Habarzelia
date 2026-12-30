@@ -1558,6 +1558,8 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 @media (min-width:1000px){
   .page-hero:not(.page-hero--text) .hero__media::after{background:radial-gradient(58% 62% at 14% 100%,rgb(14 15 16/.82),rgb(14 15 16/.5) 50%,transparent),linear-gradient(to top,rgb(14 15 16/.86) 0%,rgb(14 15 16/.6) 14%,rgb(14 15 16/.22) 30%,transparent 46%)}
 }
+/* 12-30 Roei: workshop banner, a gentle deeper fade at the bottom so the words read on a bright photo (desktop) */
+@media (min-width:1000px){.page-hero--fade:not(.page-hero--text) .hero__media::after{background:radial-gradient(62% 70% at 14% 100%,rgb(14 15 16/.8),rgb(14 15 16/.48) 50%,transparent),linear-gradient(to top,rgb(14 15 16/.92) 0%,rgb(14 15 16/.78) 14%,rgb(14 15 16/.54) 28%,rgb(14 15 16/.26) 42%,rgb(14 15 16/.08) 54%,transparent 64%)}}
 
 /* ===== 12-27 accessibility (WCAG 2.1 AA) =====
    Every endless animation on the site must stop under .motion-off (js/motion-switch.js): CSS ones join the rule below, scripts listen to 'hb:motion' */

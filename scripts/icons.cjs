@@ -11,7 +11,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CX - SIZE / 2} $
 const png = (s) => sharp(Buffer.from(svg), { density: 72 }).resize(s, s).png().toBuffer();
 
 const share = {
-  workshops: 'course-6-1600', course: 'course-vise-1600', lectures: 'demo-flame-960',
+  workshops: 'ws-couple-4-1600', course: 'course-vise-1600', lectures: 'demo-flame-960',
   about: 'about-smithy-1600', gallery: 'gallery-birds-1600', articles: 'step-2-1600',
 };
 

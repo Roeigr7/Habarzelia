@@ -1,6 +1,7 @@
 import { createSparks } from './sparks.js';
 import { buildBar } from './forge-bars.js';
 import { initMotionSwitch, motionOff, onMotion } from './motion-switch.js';
+import { initHeader } from './header.js';
 import { initTheme, isLight, onTheme } from './theme.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,26 +46,7 @@ if ('IntersectionObserver' in window) {
 }
 
 /* ---------- header, nav ---------- */
-const header = document.querySelector('.site-header');
-const onScroll = () => header && header.classList.toggle('is-solid', scrollY > 40);
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-const menuBtn = document.querySelector('.menu-btn');
-const navList = document.getElementById('nav-list');
-if (menuBtn && navList) {
-  const close = () => { menuBtn.setAttribute('aria-expanded', 'false'); navList.classList.remove('is-open'); };
-  menuBtn.addEventListener('click', () => {
-    const open = menuBtn.getAttribute('aria-expanded') !== 'true';
-    menuBtn.setAttribute('aria-expanded', String(open));
-    if (open) navList.scrollTop = 0;
-    navList.classList.toggle('is-open', open);
-  });
-  navList.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { close(); menuBtn.focus(); } });
-  // tabbing past the last link closes the menu, so the focus never moves on behind it
-  menuBtn.closest('nav').addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); });
-}
+initHeader();
 const here = location.pathname.replace(/index\.html$/, '');
 document.querySelectorAll('.nav-list a').forEach((a) => {
   const href = a.getAttribute('href');
@@ -182,12 +164,12 @@ if (ctaBar) {
   ends.forEach((el) => io.observe(el));
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', () => { was = null; update(); }, { passive: true });
-  update();
+  // no first call here: the observer above answers right after the first layout, so starting up never forces one
 }
 
 /* ---------- press pulse on every button ---------- */
 document.addEventListener('pointerdown', (e) => {
-  const el = e.target.closest('.btn, .link, .wa-float, .menu-btn, .carousel__btn, .tabs button, .lightbox__close, .vdialog__close, .contact__ways a');
+  const el = e.target.closest('.btn, .link, .float, .menu-btn, .carousel__btn, .tabs button, .lightbox__close, .vdialog__close, .contact__ways a');
   if (!el) return;
   el.classList.remove('is-pulse'); void el.offsetWidth; el.classList.add('is-pulse');
   el.addEventListener('animationend', () => el.classList.remove('is-pulse'), { once: true });
@@ -467,8 +449,8 @@ function jumpTop(el) {
   // phones: the sword tip of the seam bar sits 1px under the header
   if (el.id === 'contact') {
     const seam = el.querySelector('.is-seam');
-    const hb = (document.querySelector('.site-header') || {}).getBoundingClientRect?.().bottom ?? 77; // negative on very low screens, where the header scrolls away
-    if (seam) return Math.max(0, seam.getBoundingClientRect().top + scrollY + seam.getBoundingClientRect().height * 0.275 - Math.max(0, hb) - 1);
+    const hb = document.querySelector('.site-header')?.offsetHeight ?? 76; // the bar is always shown on arrival
+    if (seam) return Math.max(0, seam.getBoundingClientRect().top + scrollY + seam.getBoundingClientRect().height * 0.275 - hb - 1);
   }
   return Math.max(0, y - 76);
 }
@@ -480,7 +462,7 @@ function focusOn(el) {
 }
 if (location.hash === '#contact') addEventListener('load', () => setTimeout(() => {
   const el = document.getElementById('contact');
-  if (el) { document.documentElement.classList.remove('steps-snap'); window.scrollTo({ top: jumpTop(el), behavior: 'auto' }); focusOn(el); }
+  if (el) { document.documentElement.classList.remove('steps-snap'); document.dispatchEvent(new CustomEvent('hb:jump')); window.scrollTo({ top: jumpTop(el), behavior: 'auto' }); focusOn(el); }
 }, 350));
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"], a[href^="/#"]');
@@ -498,6 +480,7 @@ document.addEventListener('click', (e) => {
   const top = jumpTop(el);
   let t = 0;
   const done = () => { clearTimeout(t); window.__hbJumping = false; };
+  document.dispatchEvent(new CustomEvent('hb:jump')); // the bar stays in place for the whole glide (header.js)
   window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   focusOn(el);
   t = setTimeout(done, 2000);
@@ -790,9 +773,12 @@ gl_FragColor=mix(vec4(c,1.),vec4(c/max(mix(m,1.,smoothstep(.66,.8,u.y)),.35),a2)
     };
     const img = ff.querySelector('img');
     if (img && !img.complete) img.addEventListener('load', fit, { once: true });
+    // the footer is far below the first screen: measured in an idle moment after the page is up, not while it starts
     let w = 0;
-    new ResizeObserver(() => { if (innerWidth !== w) { w = innerWidth; fit(); } }).observe(foot);
-    document.fonts && document.fonts.ready.then(fit);
+    const begin = () => new ResizeObserver(() => { if (innerWidth !== w) { w = innerWidth; fit(); } }).observe(foot);
+    const later = () => (window.requestIdleCallback ? requestIdleCallback(begin, { timeout: 1500 }) : setTimeout(begin, 400));
+    const ready = () => (document.fonts ? document.fonts.ready.then(later) : later());
+    if (document.readyState === 'complete') ready(); else addEventListener('load', ready, { once: true });
   }
 }
 

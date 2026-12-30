@@ -36,7 +36,7 @@ function smooth() {}
 
 /* ---- title letters: resting colour, the flash of heat, and the ramp the hot letters keep (darker irons on the light design) ---- */
 const inks = () => (isLight()
-  ? { rest: '#1f2225', flash: '#f5821f', ramp: ['#8a3205', '#a83f04', '#c04c04', '#cc5606'] }
+  ? { rest: '#1f2225', flash: '#f5821f', ramp: ['#8a3205', '#a83f04', '#b84704', '#c04c04'] }
   : { rest: '#ece7db', flash: '#fff4d6', ramp: ['#ffe2a2', '#ffb21e', '#ff9a1f', '#f5821f'] });
 // paints the letters: hot ones along the ramp, the others in the resting colour; again whenever the theme changes
 function heatLetters(tl, all, hot, at) {
@@ -276,6 +276,7 @@ function contactLanding() {
   };
   const land = (smooth) => {
     const to = target();
+    document.dispatchEvent(new CustomEvent('hb:jump')); // the bar stays in place for the whole glide (header.js)
     window.scrollTo({ top: to, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   };
   document.addEventListener('click', (e) => {

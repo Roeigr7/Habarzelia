@@ -173,29 +173,6 @@ document.querySelectorAll('.faq details').forEach((d) => {
   });
 });
 
-/* ---------- bottom sign-up panel: shows once the first screen is passed, hides by the contact form and footer ---------- */
-const ctaBar = document.querySelector('.hero__title') ? null : document.querySelector('[data-cta-bar]');
-if (ctaBar) {
-  const ends = [...document.querySelectorAll('#contact, .site-footer')];
-  const seen = new Set();
-  // touches the page only when the panel actually changes state: a class or custom property written
-  // on <body> on every scroll event restyles the whole page and costs frames
-  let was = null;
-  const update = () => {
-    const on = scrollY > innerHeight * 0.6 && seen.size === 0;
-    if (on === was) return;
-    was = on;
-    ctaBar.classList.toggle('is-on', on);
-    document.body.classList.toggle('cta-on', on);
-    document.body.style.setProperty('--cta-h', ctaBar.offsetHeight + 'px');
-  };
-  const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); update(); });
-  ends.forEach((el) => io.observe(el));
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', () => { was = null; update(); }, { passive: true });
-  // no first call here: the observer above answers right after the first layout, so starting up never forces one
-}
-
 /* ---------- press pulse on every button ---------- */
 document.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.btn, .link, .float, .menu-btn, .carousel__btn, .tabs button, .lightbox__close, .vdialog__close, .contact__ways a');

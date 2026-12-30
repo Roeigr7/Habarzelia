@@ -26,6 +26,7 @@ const pages = {
 };
 
 // The bottom bar and the contact form follow the page: each service page names and preselects its own service.
+// Every other page keeps the bar's general words, "צרו קשר" (footer.html).
 const services = {
   '/workshops/index.html': 'סדנת נפחות',
   '/course/index.html': 'קורס נפחות',
@@ -36,8 +37,8 @@ function forService(html, name) {
     if (!html.includes(from)) throw new Error(`Service page: "${from}" not found`);
     html = html.replace(from, to);
   };
-  swap('aria-label="הרשמה: סדנת נפחות"', `aria-label="הרשמה: ${name}"`);
-  swap('<strong data-cta-name>סדנת נפחות</strong>', `<strong data-cta-name>${name}</strong>`);
+  swap('aria-label="צרו קשר עם אמנון גרינשפן"', `aria-label="הרשמה: ${name}"`);
+  swap('<strong data-cta-name>צרו קשר</strong><span class="cta-sub">עם אמנון גרינשפן</span>', `<strong data-cta-name>${name}</strong><span class="cta-sub">בקיבוץ רוחמה, עם אמנון גרינשפן</span>`);
   swap('<a class="btn" href="/#contact" data-cta-go>', '<a class="btn" href="#contact" data-cta-go>');
   swap('<option selected>', '<option>');
   swap(`<option>${name}</option>`, `<option selected>${name}</option>`);

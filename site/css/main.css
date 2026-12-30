@@ -561,28 +561,11 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .contact .field select option{background:#212327;color:#f1ece2}
 .contact .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a25b' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
 .contact .field select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9d2e' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
-/* ---------- bottom sign-up panel, on every page ---------- */
-.cta-bar{position:fixed;inset:auto 0 0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem max(var(--gutter),calc((100% - var(--wrap))/2));background:rgb(13 13 14/.98);border-top:1px solid #2c2e31;transform:translateY(105%);transition:transform .4s var(--ease);will-change:transform}
-.cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9a1f 30%,#ffe2a2 50%,#ff9a1f 70%,transparent)}
-.cta-bar.is-on{transform:none}
-.cta-bar p{margin:0;display:flex;flex-direction:column;line-height:1.25;max-width:none}
-.cta-bar strong{font:700 var(--s1)/1.1 var(--display);color:var(--chalk);letter-spacing:.01em}
-.cta-bar span{font-size:var(--s-1);color:var(--ash)}
-.cta-bar .btn{flex:none;min-height:46px}
-@media (max-width:599px){.cta-bar{padding:.6rem var(--gutter)}.cta-bar strong{font-size:var(--s0)}.cta-bar span{display:none}.cta-bar .btn{padding-inline:1.2em}}
-@media (prefers-reduced-motion:reduce){.cta-bar{transition:none}}
 /* equal breathing room above and below every section: no stray margins at either edge */
 :is(.section,.works,.world) .wrap > :last-child,:is(.section,.works,.world) .wrap > * > :last-child,:is(.section,.works,.world) .wrap > * > * > :last-child{margin-bottom:0}
 :is(.section,.works,.world) .wrap > :first-child,:is(.section,.works,.world) .wrap > * > :first-child{margin-top:0}
 .lightbox img{width:min(94vw,calc(84vh * var(--r,1)),1400px);height:auto;aspect-ratio:var(--r,auto);object-fit:contain;background:#141210}
-.cta-bar p{flex-direction:row;align-items:baseline;gap:1.1rem;min-width:0;white-space:nowrap;overflow:hidden}
-.cta-bar strong{font-size:var(--s2);line-height:1}
-.cta-bar strong span{display:inline;font:inherit;color:inherit}
-.cta-bar .cta-sub{font-size:var(--s0);color:var(--ash)}
-@media (max-width:999px){.cta-bar .cta-sub{display:none}}
-@media (max-width:599px){.cta-bar strong{font-size:var(--s1)}}
 .contact .field select,.contact .field select:hover,.contact .field select:focus{background-repeat:no-repeat;background-position:left 1.1rem center;background-size:16px}
-body:has(.hero__title) .cta-bar{display:none}
 /* video modal: the film over a blurred copy of itself, edge to edge */
 .vdialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;overflow:hidden;background:#0a0908}
 .vdialog::backdrop{background:#0a0908}
@@ -1568,7 +1551,6 @@ main picture img[role="button"]:focus-visible:not(#x):not(#y){outline:3px solid 
 main:focus:not(#x):not(#y),h2[tabindex="-1"]:focus:not(#x):not(#y),.sent-pop__box:focus:not(#x):not(#y){outline:none;box-shadow:none}
 /* what the keyboard reaches never stops under the header or the sign-up bar */
 html{scroll-padding-bottom:6.5rem}
-.cta-bar:not(.is-on){visibility:hidden;transition:transform .4s var(--ease),visibility 0s .4s}
 
 /* text over photos on phones: the name under the logo, and the captions in the gallery */
 .masonry figcaption{padding-top:1.9rem;background:linear-gradient(to top,rgb(14 12 11/.92),rgb(14 12 11/.74) calc(100% - 1.9rem),transparent)}
@@ -1576,11 +1558,10 @@ html{scroll-padding-bottom:6.5rem}
 /* wide text spacing and very narrow screens: text wraps, nothing is cut */
 .split>*{min-width:0}
 .stamps{grid-template-columns:repeat(3,minmax(0,auto))}.stamps dt{white-space:normal}
-.cta-bar p{white-space:normal;overflow:visible;flex-wrap:wrap;row-gap:0}
 
 /* low windows (a phone on its side, strong zoom): the fixed bars must not eat the page */
 @media (max-height:480px){
-  .cta-bar,.scroll-cue{display:none}
+  .scroll-cue{display:none}
 }
 
 /* contact form: the privacy line and its popup */
@@ -1688,7 +1669,6 @@ button.a11y-row{cursor:pointer}
 .light .privacy-pop::backdrop{background:rgb(40 43 47/.5)}
 .light .sent-pop__x:not(#x){background:#e1e4e7}
 /* sign-up bar, footer, loading screen */
-.light .cta-bar{background:rgb(250 250 251/.98);border-top-color:var(--plate-3)}
 .light .footer-bottom a,.light .site-footer .footer-bottom a.credit,.light .footer-bottom .legal-links:not(#x){color:var(--dim)}
 .light .footer-bottom .legal-links a+a{border-inline-start-color:var(--seam)}
 .light:is(.is-loading) .loader,.light .loader.is-done{background:radial-gradient(ellipse 95% 62% at 50% 112%,rgb(255 150 60/.5) 0,rgb(255 170 90/.24) 36%,transparent 90%),#f3f4f5}
@@ -1710,10 +1690,10 @@ html[lang="en"] .hero__side .lead{height:auto}
 @media (min-width:1061px) and (max-width:1200px){html[lang="en"] .nav{gap:.5rem}html[lang="en"] .nav-list a{padding-inline:.5rem}html[lang="en"] .hero__side .lead{max-width:25rem}}
 @media (max-width:350px){html[lang="en"] .site-header .brand small{display:none}}
 
-/* ===== 12-30 Roei: header, menu and floating buttons, written from scratch. This block is the ONLY place that styles them.
-   Bar (js/header.js): clear over the top of the page; a black plate slides down behind it while the page moves down; the bar slides out when the page moves back up.
+/* ===== 12-30 Roei: header, menu, floating buttons and bottom sign-up panel, written from scratch. This block is the ONLY place that styles them.
+   Bar (js/header.js): clear over the top of the page; the bar slides out while the page moves down, and returns on a black plate as soon as the page moves back up.
    Only transforms move: no blur, no colour fades, nothing that swaps in one frame. */
-:root{--bar-move:.38s cubic-bezier(.22,.8,.3,1);--bar-h:4.75rem;--bar-bg:#0b0b0c;--menu-ink:236 231 219;--menu-line:rgb(236 231 219/.13)}
+:root{--bar-time:.46s;--bar-move:var(--bar-time) cubic-bezier(.22,.8,.3,1);--bar-h:4.75rem;--bar-bg:#0b0b0c;--menu-ink:236 231 219;--menu-line:rgb(236 231 219/.13)}
 .light{--bar-bg:#fbfbfc;--menu-ink:31 34 37;--menu-line:rgb(31 34 37/.16)}
 .site-header{position:fixed;inset:0 0 auto;z-index:100;will-change:transform;transition:transform var(--bar-move)}
 .site-header::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bar-bg);transform:translateY(-101%);transition:transform var(--bar-move);pointer-events:none}
@@ -1781,22 +1761,34 @@ html[lang="en"] .hero__side .lead{height:auto}
   .nav-list a:not(.btn){font-size:min(8.5dvh,2.4rem)}
 }
 /* floating buttons, bottom left on every page: phone above WhatsApp */
-.floats{position:fixed;left:1rem;bottom:1rem;z-index:90;display:grid;gap:var(--gap);transition:transform var(--bar-move)}
+.floats{position:fixed;left:1rem;bottom:1rem;z-index:90;display:grid;gap:var(--gap)}
 .float{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#fff;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
 .float svg{width:30px;height:30px}
 .float--wa{background:#27825e}.float--wa:is(:hover,:focus-visible){color:#fff;background:#237654}
 .float--tel,.float--tel:is(:hover,:focus-visible){background:#f5921c;color:#16120a}.float--tel:hover{background:#ffa733}
 .float--tel svg{width:27px;height:27px}
-/* the phone waits inside the WhatsApp button and comes out of it, always the same size, while the bar is away (header.js). Its movement IS the bar's: same clock, same curve (--bar-move) */
-.floats{pointer-events:none;--gap:.7rem}.float{pointer-events:auto}.float--wa{position:relative;z-index:1}
-.floats:not(.is-out) .float--tel:not(:focus-visible){transform:translateY(calc(100% + var(--gap)));visibility:hidden}
-.float--tel{will-change:transform;transition:background-color .3s,transform var(--bar-move),visibility 0s}
-.floats:not(.is-out) .float--tel{transition:background-color .3s,transform var(--bar-move),visibility 0s .38s}
-body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
+/* both are on the screen whenever the bottom panel is not; while it is up they sink out of sight, on the same clock (header.js) */
+.floats{pointer-events:none;--gap:.7rem;transition:transform var(--bar-move),visibility 0s}.float{pointer-events:auto}
+.floats.is-down{transform:translateY(calc(100% + 1.5rem));visibility:hidden;transition:transform var(--bar-move),visibility 0s var(--bar-time)}
 @media (max-width:899px){.floats{left:.85rem;bottom:1rem;--gap:.6rem}.float{width:48px;height:48px}.float svg{width:25px;height:25px}.float--tel svg{width:23px;height:23px}}
-@media (max-height:480px){.floats{left:.5rem;bottom:.5rem}body.cta-on .floats{transform:none}}
+@media (max-height:480px){.floats{left:.5rem;bottom:.5rem}.floats.is-down{transform:none;visibility:visible}}
 @media (max-height:300px){.floats{display:none}} /* both are in the menu and the contact section too */
-@media (prefers-reduced-motion:reduce){.site-header,.site-header::before,.nav-list,.floats,.floats .float--tel{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.site-header,.site-header::before,.nav-list,.floats,.cta-bar{transition:none!important}}
+/* bottom sign-up panel, on every page but the home page. It takes turns with the bar and never shares the screen with it: it rises as the bar
+   leaves and sinks as the bar returns, on the bar's own clock (--bar-move). header.js alone decides, for both */
+.cta-bar{position:fixed;inset:auto 0 0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem max(var(--gutter),calc((100% - var(--wrap))/2));background:var(--bar-bg);border-top:1px solid #2c2e31;will-change:transform;transition:transform var(--bar-move),visibility 0s}
+.cta-bar:not(.is-on){transform:translateY(105%);visibility:hidden;transition:transform var(--bar-move),visibility 0s var(--bar-time)}
+.cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9a1f 30%,#ffe2a2 50%,#ff9a1f 70%,transparent)}
+.cta-bar p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.6rem;min-width:0;max-width:none;line-height:1.25}
+.cta-bar strong{font:700 var(--s2)/1 var(--display);color:var(--chalk);letter-spacing:.01em}
+.cta-bar .cta-sub{font-size:var(--s0);color:var(--ash)}
+.cta-bar .btn{flex:none;min-height:46px}
+.light .cta-bar{border-top-color:var(--plate-3)}
+@media (max-width:999px){.cta-bar .cta-sub{display:none}}
+@media (max-width:599px){.cta-bar{padding:.6rem var(--gutter)}.cta-bar strong{font-size:var(--s1)}.cta-bar .btn{padding-inline:1.2em}}
+@media (max-height:480px){.cta-bar{display:none}}
+body:has(.hero__title) .cta-bar{display:none}
+body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
 /* inner pages, wide screens: the photo runs up behind the clear bar, as on the home page */
 @media (min-width:1000px){.page-hero:not(.page-hero--text) .hero__media,.page-hero:not(.page-hero--text) .hero__media:not(#x){inset:0}}
 /* phones: the opening words keep clear of the two floating buttons */

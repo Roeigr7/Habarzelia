@@ -398,6 +398,10 @@ async function motion() {
       const film = bannerFilm();
       await runLoader({ video: film && film.video, film: film && film.ready });
       if (film) film.start();
+    } else if (document.querySelector('.page-hero[data-film]')) {
+      // an inner page with a film: the photo is up at once, the film is fetched after the page has loaded
+      const go = () => import('./banner-film.js').then(({ bannerFilm }) => bannerFilm()?.start()).catch(() => {});
+      if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
     }
   } catch (e) {
     document.documentElement.classList.remove('is-loading', 'hero-wait');

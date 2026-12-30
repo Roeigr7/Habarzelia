@@ -1827,3 +1827,7 @@ body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
   .clip{padding-block:var(--space-xl)}
   .clip__frame{width:auto;height:min(84svh,800px);max-height:none}
 }
+/* 12-30 Roei: the course page has a film in its banner, like the home page. The sound and pause buttons stand just above the title, on the left */
+.page-hero .hero__film{left:0;-webkit-mask-image:none;mask-image:none;object-position:50% 30%}
+.page-hero .hero__film-ctl{position:absolute;bottom:100%;left:clamp(.75rem,3vw,2rem);right:clamp(.75rem,3vw,2rem);width:auto;z-index:2;pointer-events:none}
+.page-hero .hero__film-ctl button{pointer-events:auto}

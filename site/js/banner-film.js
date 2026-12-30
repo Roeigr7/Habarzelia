@@ -1,4 +1,5 @@
 // The opening film fills the home banner behind the title: an upright cut on upright screens (scripts/film-tall.py), a wide one elsewhere (scripts/film-wide.py).
+// The course page has a film of its own in the same way: <section class="page-hero" data-film="course"> (scripts/film-course.py).
 // It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
 // One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
 import { motionOff, onMotion } from './motion-switch.js';
@@ -25,6 +26,26 @@ const SAID = [
   [42.95, t('ובואו לחוויה בלתי נשכחת', 'and come for an unforgettable experience')],
 ];
 
+// the student's words in the course film, from the captions burned into the original
+const SAID_COURSE = [
+  [0, t('הרבה זמן רציתי לנסות את זה', 'I had wanted to try this for a long time')],
+  [2.4, t('זה היה בראש שלי', 'It was on my mind')],
+  [3.4, t('והחלטתי שאני אתן לעצמי מתנה ליום הולדת', 'and I decided to give myself a birthday present')],
+  [6.4, t('ובאתי להתנסות', 'and came to try it')],
+  [8.5, t('יש בזה קטע אומנותי וזה נחמד', 'There is something artistic about it, and that is nice')],
+  [10.9, t('וכל אחד יכול לבוא לעשות', 'and anyone can come and do it')],
+  [13.4, t('לא צריך לדעת מראש שום דבר', 'You do not need to know anything beforehand')],
+  [15.9, t('אמנון מלמד אותנו את כל הטכניקות', 'Amnon teaches us all the techniques')],
+  [18.9, t('והוא סבלני', 'and he is patient')],
+  [20.4, t('והוא מראה לנו', 'and he shows us')],
+  [21.9, t('הוא אחלה מורה', 'He is a great teacher')],
+  [22.9, ''],
+  [23.9, t('הייתי ממליץ לכל אחד לבוא', 'I would recommend it to anyone')],
+  [25.9, t('מנוער עד לאנשים מבוגרים', 'from teens to older people')],
+  [29.4, t('זה פשוט כיף', 'It is simply fun')],
+  [30.9, ''],
+];
+
 // a visitor who muted the film keeps it muted for the rest of the visit
 const MUTED = 'hb-film-muted';
 const keepMuted = (on) => { try { if (on) sessionStorage.setItem(MUTED, '1'); else sessionStorage.removeItem(MUTED); } catch (e) { /* ignore */ } };
@@ -45,7 +66,7 @@ const playLoud = (v) => {
 };
 
 export function bannerFilm() {
-  const hero = document.querySelector('.hero:not(.page-hero)');
+  const hero = document.querySelector('.hero:not(.page-hero), .page-hero[data-film]');
   if (!hero) return null;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return null;
 
@@ -53,7 +74,9 @@ export function bannerFilm() {
   v.className = 'hero__film';
   v.muted = true; v.playsInline = true; v.preload = 'auto';
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-  v.src = matchMedia('(max-aspect-ratio:4/5)').matches ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
+  const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course';
+  const said = course ? SAID_COURSE : SAID;
+  v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
   hero.querySelector('.hero__media').append(v);
 
   // the bar with the pause button is already there (motion-switch.js); the sound button and the captions join it while the film runs
@@ -68,7 +91,7 @@ export function bannerFilm() {
   cap.append(words);
   v.addEventListener('timeupdate', () => {
     let now = '';
-    for (const [from, s] of SAID) if (v.currentTime >= from) now = s;
+    for (const [from, s] of said) if (v.currentTime >= from) now = s;
     if (words.textContent !== now) words.textContent = now;
   });
   const label = () => {
@@ -110,7 +133,7 @@ export function bannerFilm() {
   const swipe = firstSwipe(() => started && came && seen && v.muted && !motionOff());
   TAPS.forEach((ev) => addEventListener(ev, tap, true));
 
-  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); btn.remove(); cap.remove(); });
+  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); btn.remove(); cap.remove(); if (course) bar.remove(); }); // there nothing else moves, so the pause button leaves too
   v.addEventListener('volumechange', label);
   btn.addEventListener('click', () => { stopTaps(); if (v.muted) loud(); else v.muted = true; keepMuted(v.muted); });
   // rests while the banner is off the screen

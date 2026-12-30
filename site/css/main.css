@@ -1724,6 +1724,17 @@ button.a11y-row{cursor:pointer}
 .light .btn--ghost,.light .btn--ghost:is(:hover,:focus-visible){color:#f1ece2}
 .light .btn--ghost svg{color:#ffb21e}
 
+/* English pages (/en/). Their stylesheet is this one turned left to right by scripts/ltr.cjs; only what turning cannot do is written here */
+html[lang="en"] :is(.ico-arrow,.carousel__btn svg,.lightbox__nav svg){scale:-1 1}
+html[lang="en"] .forge-divider{transform:scaleX(-1)}
+html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),12.2vw)}
+html[lang="en"] .hero__side .lead{height:auto}
+@media (max-width:400px){html[lang="en"] .site-header .brand small{font-size:.72rem}}
+@media (min-width:1000px){html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),6.4vw)}}
+@media (min-width:1061px){html[lang="en"] .site-header :is(.brand small,.nav-cta){white-space:nowrap}}
+@media (min-width:1061px) and (max-width:1200px){html[lang="en"] .nav{gap:.5rem}html[lang="en"] .nav-list a{padding-inline:.5rem}html[lang="en"] .hero__side .lead{max-width:25rem}}
+@media (max-width:350px){html[lang="en"] .site-header .brand small{display:none}}
+
 /* ===== 12-30 Roei: header, menu and floating buttons, written from scratch. This block is the ONLY place that styles them.
    Bar (js/header.js): clear over the top of the page; a black plate slides down behind it while the page moves down; the bar slides out when the page moves back up.
    Only transforms move: no blur, no colour fades, nothing that swaps in one frame. */
@@ -1828,13 +1839,3 @@ body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
 .facts .facts__wide{grid-column:1/-1}
 /* phone: keep as many of the watching visitors in view as possible */
 @media (max-width:899px){.page-hero--crowd .hero__media img{object-position:30% 45%}}
-/* English pages (/en/). Their stylesheet is this one turned left to right by scripts/ltr.cjs; only what turning cannot do is written here */
-html[lang="en"] :is(.ico-arrow,.carousel__btn svg,.lightbox__nav svg){scale:-1 1}
-html[lang="en"] .forge-divider{transform:scaleX(-1)}
-html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),12.2vw)}
-html[lang="en"] .hero__side .lead{height:auto}
-@media (max-width:400px){html[lang="en"] .site-header .brand small{font-size:.72rem}}
-@media (min-width:1000px){html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),6.4vw)}}
-@media (min-width:1061px){html[lang="en"] .site-header :is(.brand small,.nav-cta){white-space:nowrap}}
-@media (min-width:1061px) and (max-width:1200px){html[lang="en"] .nav{gap:.5rem}html[lang="en"] .nav-list a{padding-inline:.5rem}html[lang="en"] .hero__side .lead{max-width:25rem}}
-@media (max-width:350px){html[lang="en"] .site-header .brand small{display:none}}

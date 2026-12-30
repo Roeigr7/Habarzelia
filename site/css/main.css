@@ -295,7 +295,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 /* Video thumb + dialog */
 .video-thumb{position:relative;display:block;width:100%;padding:0;border:0;background:#000;cursor:pointer;overflow:hidden;border-radius:var(--r)}
 .video-thumb img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .4s var(--ease),filter .4s}
-.video-thumb:hover img{transform:scale(1.04);filter:brightness(1.1)}
+:where(html:not(.is-touch)) .video-thumb:hover img{transform:scale(1.04);filter:brightness(1.1)}
 .video-thumb__play{position:absolute;inset-inline-start:1.2rem;bottom:1.2rem;display:inline-flex;align-items:center;gap:.6rem;padding:.7rem 1.1rem;background:rgb(28 29 31/.85);color:var(--chalk);font:700 1rem var(--body)}
 .video-thumb__play svg{width:1.5rem;height:1.5rem;color:var(--flame)}
 .vdialog{border:0;padding:0;background:transparent;width:min(94vw,1200px);max-height:92vh;color:var(--chalk)}
@@ -313,7 +313,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .masonry figure{break-inside:avoid;margin:0 0 1rem}
 .masonry button{display:block;width:100%;padding:0;border:0;background:var(--plate-2);overflow:hidden;cursor:zoom-in;border-radius:var(--r)}
 .masonry img{width:100%;height:auto;transition:transform .4s var(--ease)}
-.masonry button:hover img{transform:scale(1.03)}
+:where(html:not(.is-touch)) .masonry button:hover img{transform:scale(1.03)}
 .masonry figcaption{font-size:var(--s-1);color:var(--dim);padding:.45rem .1rem 0}
 .tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2rem}
 .tabs button{min-height:44px;padding:.5rem 1.1rem;border:1px solid var(--seam);background:transparent;color:var(--ash);font:700 1rem var(--body);cursor:pointer}
@@ -429,7 +429,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .slide__img{overflow:hidden;aspect-ratio:4/5;background:#141210;transform-origin:50% 100%}
 .slide__img picture{display:block;width:100%;height:100%}
 .slide__img img{width:100%;height:100%;object-fit:cover;scale:1.12;transition:scale .35s cubic-bezier(.2,.7,.3,1)}
-@media (hover:hover){.slide.is-focus .slide__img:hover img{scale:1.2}}
+@media (hover:hover){:where(html:not(.is-touch)) .slide.is-focus .slide__img:hover img{scale:1.2}}
 .slide figcaption{margin-top:.75rem;font:700 var(--s1) var(--display);color:var(--chalk);letter-spacing:.02em}
 .carousel__ui{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,2.5vw,2rem);margin-top:var(--space-l)}
 .carousel__progress{flex:0 1 34rem;height:2px;background:rgb(236 231 219/.14);position:relative;overflow:hidden}
@@ -926,7 +926,7 @@ body:has(.hero__title) .cta-bar{display:none}
 .board__img{grid-column:1;grid-row:1/span 2;display:block;aspect-ratio:4/3;overflow:hidden;background:#141210}
 .board__img picture,.board__img img{display:block;width:100%;height:100%;object-fit:cover}
 .board__img img{transition:transform .4s var(--ease)}
-@media (hover:hover){.board__row a:hover .board__img img{transform:scale(1.05)}}
+@media (hover:hover){:where(html:not(.is-touch)) .board__row a:hover .board__img img{transform:scale(1.05)}}
 .board__row h3,.board__row p{grid-column:2}
 .board__row h3{align-self:end}.board__row p{align-self:start}
 .board__row .ico-arrow{grid-column:3}
@@ -1476,7 +1476,7 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 }
 @keyframes img-in{from{scale:.94;opacity:.6}to{scale:1;opacity:1}}
 a img,button img{transition:filter .15s,translate .15s}
-a:active img,button:active img{filter:brightness(1.15);translate:0 2px}
+:where(html:not(.is-touch)) a:active img,:where(html:not(.is-touch)) button:active img{filter:brightness(1.15);translate:0 2px}
 /* 12-21 Roei: divider line above the legal row is back on phones; a thin divider between the two legal links */
 .footer-bottom .legal-links a+a{border-inline-start:1px solid #4a4e55;padding-inline-start:.85rem}
 @media (max-width:799px){.footer-flower,.footer-flower:not(#x){left:-1.4rem}.footer-bottom .legal-links,.footer-bottom .credit{white-space:nowrap}}
@@ -1493,7 +1493,7 @@ section[aria-labelledby="l-price"],section[aria-labelledby="l-price"]:not(#x){ba
 #services .board .board__row h3,#services .board .board__row p{margin:0!important;padding:0!important;right:auto!important;left:auto!important;max-width:none!important;align-self:stretch;text-align:start;transform:none!important}
 #services .board .board__row h3{font-size:clamp(2.15rem,2.6vw,2.5rem)!important}
 a img,button img{transition:filter .35s ease,scale .35s ease}
-a:active img,button:active img{translate:none;filter:brightness(1.12);scale:1.03}
+:where(html:not(.is-touch)) a:active img,:where(html:not(.is-touch)) button:active img{translate:none;filter:brightness(1.12);scale:1.03}
 @media (max-width:1060px){.nav-list,.nav-list:not(#x){background:radial-gradient(135% 90% at 0% 106%,rgb(255 96 31/.24),rgb(255 90 31/.1) 42%,rgb(255 90 31/.03) 62%,transparent 78%),#0e0f10}}
 /* the inner hero photo runs up behind the header like the home hero, with a soft dark veil at the top so the header reads */
 .page-hero:has(.hero__media),.page-hero:has(.hero__media):not(#x){padding-top:0}
@@ -1505,7 +1505,7 @@ a:active img,button:active img{translate:none;filter:brightness(1.12);scale:1.03
 @media (max-width:799px){.footer-rail,.footer-rail:not(#x){left:.4rem}}
 /* photo press: a gradual zoom + light, held long enough to be seen (class set by JS on pointerdown) */
 a img,button img,#services .board .board__img img{transition:transform .45s var(--ease),scale .45s cubic-bezier(.2,.7,.2,1),filter .45s ease}
-a:active img,button:active img,.is-press img,#services .board .is-press .board__img img{translate:none;scale:1.05;filter:brightness(1.14)}
+:where(html:not(.is-touch)) a:active img,:where(html:not(.is-touch)) button:active img,.is-press img,#services .board .is-press .board__img img{translate:none;scale:1.05;filter:brightness(1.14)}
 @media (prefers-reduced-motion:reduce){a img,button img{transition:filter .2s ease}.is-press img{scale:1}}
 /* 12-22 Roei: services flames span the whole screen width and stay stuck to the screen bottom while the section is on screen */
 .svc-flames,.svc-flames:not(#x){inset:0;height:auto;display:flex;flex-direction:column;justify-content:flex-end}
@@ -1530,13 +1530,13 @@ a:active img,button:active img,.is-press img,#services .board .is-press .board__
 .slide__img,#services .board a{cursor:pointer}
 .slide__img img,.slide__img img:not(#x){filter:brightness(calc(var(--dim,1) * var(--lit,1)));transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .6s ease}
 #services .board .board__img img,#services .board .board__img img:not(#x){filter:brightness(calc(var(--dim,1) * var(--lit,1)));transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .6s ease,transform .22s ease-out;transform:none}
-@media (hover:hover){.slide .slide__img:hover img,.slide.is-focus .slide__img:hover img{scale:1.18;--lit:1.13}#services .board a:hover .board__img img{scale:1.06;--lit:1.13}}
+@media (hover:hover){:where(html:not(.is-touch)) .slide .slide__img:hover img,:where(html:not(.is-touch)) .slide.is-focus .slide__img:hover img{scale:1.18;--lit:1.13}:where(html:not(.is-touch)) #services .board a:hover .board__img img{scale:1.06;--lit:1.13}}
 .slide .slide__img:focus-visible img,.slide__img.is-press img{scale:1.18;--lit:1.13}
-#services .board a:focus-visible .board__img img,#services .board .is-press .board__img img,#services .board a:active .board__img img{scale:1.06;--lit:1.13;translate:none}
+#services .board a:focus-visible .board__img img,#services .board .is-press .board__img img,:where(html:not(.is-touch)) #services .board a:active .board__img img{scale:1.06;--lit:1.13;translate:none}
 a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease-out}
 /* 12-22 Roei: a click gets its own small beat: the photo presses in a touch and flashes brighter, then settles back */
-.slide .slide__img.is-press img,.slide .slide__img:active img,.slide.is-focus .slide__img.is-press img{scale:1.14;--lit:1.24;transition-duration:.12s}
-#services .board .is-press .board__img img,#services .board a:active .board__img img,#services .board a.is-press:hover .board__img img{scale:1.025;--lit:1.24;transition-duration:.12s}
+.slide .slide__img.is-press img,:where(html:not(.is-touch)) .slide .slide__img:active img,.slide.is-focus .slide__img.is-press img{scale:1.14;--lit:1.24;transition-duration:.12s}
+#services .board .is-press .board__img img,:where(html:not(.is-touch)) #services .board a:active .board__img img,:where(html:not(.is-touch)) #services .board a.is-press:hover .board__img img{scale:1.025;--lit:1.24;transition-duration:.12s}
 /* 12-22 Roei: every orange dash and square list marker becomes the same orange diamond */
 .checks li::before,.checks li:not(#x)::before{width:8px;height:8px;margin-top:.6em;background:#f5921c;transform:rotate(45deg)}
 .timeline li::before,.timeline li:not(#x)::before{background:#f5921c;transform:rotate(45deg);width:9px;height:9px}

@@ -1,4 +1,69 @@
 // Made by v2/clients/habarzelia/publish.sh in mydashboard-template. Do not edit.
+const FIELDS = [{
+	key: "care",
+	label: "טיפול שבועי",
+	type: "select",
+	default: "no",
+	width: 120,
+	options: [
+		{
+			value: "done",
+			label: "טופל",
+			tone: "green",
+			synonyms: [
+				"טופלו",
+				"טופלה",
+				"מטופל"
+			]
+		},
+		{
+			value: "no",
+			label: "לא טופל",
+			tone: "red",
+			synonyms: [
+				"לא טופלו",
+				"לא טופלה",
+				"לא מטופל"
+			]
+		},
+		{
+			value: "skip",
+			label: "לא צריך",
+			tone: "gray",
+			synonyms: [
+				"לא צריכים",
+				"לא צריכה",
+				"לא צריך טיפול"
+			]
+		}
+	]
+}, {
+	key: "care_at",
+	label: "תאריך טיפול שבועי",
+	type: "date",
+	readOnly: true,
+	inTable: false,
+	filterable: false,
+	width: 120
+}];
+function withCare(config) {
+	const { care, customers } = config;
+	const at = customers?.fields.findIndex((f) => f.key === "status") ?? -1;
+	if (!care || !customers || at < 0) return config;
+	const fields = customers.fields.map((f) => f.key === "status" ? {
+		...f,
+		inTable: false,
+		onCard: false
+	} : f).toSpliced(at, 0, ...FIELDS);
+	return {
+		...config,
+		care: void 0,
+		customers: {
+			...customers,
+			fields
+		}
+	};
+}
 // src/config/debts.ts
 const DEBT = "debt";
 /** Every debt, open or paid. See src/data/debt.ts. */
@@ -33,14 +98,6 @@ const DEBT_PRESETS = [
 		}]
 	},
 	{
-		id: "debt_late",
-		label: "מעל חודש",
-		where: [{
-			field: DEBT,
-			op: "late"
-		}]
-	},
-	{
 		id: "debt_paid",
 		label: "שולמו",
 		where: [{
@@ -56,8 +113,17 @@ const DEBT_PRESETS = [
 			op: "paid",
 			value: "month"
 		}]
+	},
+	{
+		id: "debt_late",
+		label: "מעל חודש",
+		where: [{
+			field: DEBT,
+			op: "late"
+		}]
 	}
 ];
+DEBT_PRESETS.find((p) => p.id === "debt_open").where;
 function withDebts(config) {
 	const { debts, customers } = config;
 	if (!debts || !customers || debts.after && !customers.fields.some((f) => f.key === debts.after)) return config;
@@ -117,12 +183,6 @@ function withDebts(config) {
 		]
 	};
 }
-// src/config/schema.ts
-/**
-* Types for dashboard.config.ts, plus `defineConfig`, which checks a config and fails the build
-* with a clear message instead of letting a broken dashboard reach a client.
-* Nothing in this file is specific to one client.
-*/
 /** Columns the system adds to every tab. A client field may not reuse these names. */
 const RESERVED_KEYS = [
 	"id",
@@ -137,18 +197,19 @@ function configErrors(c) {
 	const errors = [];
 	const entities = entitiesOf(c);
 	const field = (e, key) => c[e]?.fields.find((f) => f.key === key);
-	const checkConditions = (e, list, where) => {
+	const checkConditions = (e, list, where, anyText = false) => {
 		for (const cond of list) {
 			if ("stage" in cond) continue;
 			const f = field(e, cond.field);
 			if (!f && cond.field !== "created_at" && cond.field !== "updated_at") errors.push(`${where}: unknown field "${cond.field}" in ${e}`);
 			else if ((cond.op === "paid" || cond.op === "logged" || cond.op === "owed" || cond.op === "late") && !f?.paidTo) errors.push(`${where}: "${cond.op}" is only for debts`);
-			else if (f?.type === "select" && cond.value !== void 0) {
+			else if (!anyText && f?.type === "select" && cond.value !== void 0) {
 				for (const v of [cond.value].flat()) if (!f.options?.some((o) => o.value === v)) errors.push(`${where}: "${v}" is not an option of ${e}.${f.key}`);
 			}
 		}
 	};
 	if (c.debts && !c.customers) errors.push("debts: there are no customers");
+	if (c.care && !c.customers) errors.push("care: there are no customers");
 	if (c.debts?.after && !field("customers", c.debts.after)) errors.push(`debts.after: unknown field "${c.debts.after}"`);
 	if (!/^[a-z0-9]+$/.test(c.brand.slug)) errors.push("brand.slug may contain only a-z and 0-9");
 	if (!/^#[0-9a-f]{6}$/i.test(c.brand.iconBackground)) errors.push("brand.iconBackground must be a colour like #0b6a8a");
@@ -230,8 +291,11 @@ function configErrors(c) {
 			value: c.conversion.customerStatus
 		}], "conversion.customerStatus");
 	}
+	if (new Set(c.whatsappTemplates.map((t) => t.id)).size !== c.whatsappTemplates.length) errors.push("whatsapp templates: two share an id");
 	for (const t of c.whatsappTemplates) {
 		if (!c[t.entity]) errors.push(`whatsapp template "${t.id}": there are no ${t.entity}`);
+		if (t.where) checkConditions(t.entity, t.where, `whatsapp template "${t.id}"`, true);
+		if (!!t.private !== !t.text) errors.push(`whatsapp template "${t.id}": ${t.private ? "a private text must not be in the config" : "the text is missing"}`);
 		for (const [, key] of t.text.matchAll(/\{(\w+)\}/g)) if (key !== "brand" && !field(t.entity, key)) errors.push(`whatsapp template "${t.id}": unknown field "${key}"`);
 	}
 	return errors;
@@ -265,7 +329,7 @@ const NO_CUSTOMERS = {
 	}]
 };
 function defineConfig(input) {
-	const config = withDebts(input);
+	const config = withDebts(withCare(input));
 	const errors = configErrors(config);
 	if (errors.length) throw new Error("dashboard.config.ts:\n- " + errors.join("\n- "));
 	return {
@@ -667,12 +731,41 @@ var dashboard_config_default = defineConfig({
 			label: "חזרתי אליהם"
 		}
 	},
-	whatsappTemplates: [{
-		id: "first_reply",
-		label: "תגובה ראשונה",
-		entity: "leads",
-		text: "היי {name}, כאן אמנון מ{brand}. קיבלתי את הפנייה שלך ואשמח לעזור. מתי נוח לדבר?"
-	}],
+	whatsappTemplates: [
+		{
+			id: "workshop",
+			label: "סדנת נפחות",
+			entity: "leads",
+			where: [{
+				field: "topic",
+				op: "anyOf",
+				value: [
+					"family",
+					"group",
+					"סדנת נפחות"
+				]
+			}],
+			text: "",
+			private: true
+		},
+		{
+			id: "course",
+			label: "קורס נפחות",
+			entity: "leads",
+			where: [{
+				field: "topic",
+				op: "anyOf",
+				value: ["course", "קורס נפחות"]
+			}],
+			text: "היי, אצור איתך קשר לגבי קורס הנפחות"
+		},
+		{
+			id: "first_reply",
+			label: "תגובה ראשונה",
+			entity: "leads",
+			text: "היי {name}, כאן אמנון מ{brand}. קיבלתי את הפנייה שלך ואשמח לעזור. מתי נוח לדבר?"
+		}
+	],
 	sync: {
 		endpoint: "/api/crm",
 		debounceMs: 600,
@@ -725,7 +818,7 @@ function toSheetSchema(config) {
 	};
 }
 // server/copy.ts
-const KEY$1 = "list";
+const KEY = "list";
 const DAY_MS = 864e5;
 const KEEP_SECONDS$1 = 2592e3;
 /** Changes whenever a row is added, edited or deleted. */
@@ -735,7 +828,7 @@ function markOf(state) {
 /** The kept list as JSON text, or null when there is none for these columns. */
 async function readCopy(store, schema) {
 	try {
-		const { value, metadata } = await store?.getWithMetadata(KEY$1, "text") ?? {
+		const { value, metadata } = await store?.getWithMetadata(KEY, "text") ?? {
 			value: null,
 			metadata: null
 		};
@@ -753,10 +846,10 @@ async function keepCopy(store, state, text) {
 			mark: markOf(state),
 			at: Date.now()
 		};
-		const { metadata } = await store.getWithMetadata(KEY$1, "text");
+		const { metadata } = await store.getWithMetadata(KEY, "text");
 		if (metadata?.dropped && !(Date.parse(String(state.serverTime)) > metadata.dropped)) return;
 		if (metadata?.schema === info.schema && metadata.mark === info.mark && info.at - metadata.at < DAY_MS) return;
-		await store.put(KEY$1, text, {
+		await store.put(KEY, text, {
 			expirationTtl: KEEP_SECONDS$1,
 			metadata: info
 		});
@@ -768,7 +861,7 @@ async function keepCopy(store, state, text) {
 async function dropCopy(store) {
 	const at = Date.now();
 	try {
-		await store?.put(KEY$1, "", {
+		await store?.put(KEY, "", {
 			expirationTtl: KEEP_SECONDS$1,
 			metadata: {
 				schema: "",
@@ -968,7 +1061,7 @@ const SIGN_IN = {
 };
 const counts = /* @__PURE__ */ new Map();
 /** The address, unreadable. One home or phone gets a whole /64 of IPv6 addresses, so those count as one. */
-async function keyOf(limit, address, env) {
+async function keyOf$1(limit, address, env) {
 	const home = address.includes(":") ? groups(address).slice(0, 4).join(":") : address;
 	return `${limit.name}:${await sign(env, `${limit.name}:${home}`)}`;
 }
@@ -984,7 +1077,7 @@ function groups(ip) {
 }
 /** Counts first and answers after, so that many at once are counted too. */
 async function count(limit, address, env) {
-	const key = await keyOf(limit, address, env);
+	const key = await keyOf$1(limit, address, env);
 	const now = Date.now();
 	for (const [k, c] of counts) if (c.until <= now) counts.delete(k);
 	const mine = counts.get(key) ?? {
@@ -1033,6 +1126,39 @@ const TEST_ID = "test-lead";
 const TASKS_ID = "weekly-tasks";
 /** The tag of the notification that shows that turning them on worked. */
 const TURNED_ON = "turned-on";
+// server/messages.ts
+/**
+* The words of the ready-made WhatsApp messages, as people saved them in the dashboard. Each has a key of its own in the site's KV, `message:<id>`,
+* with the plain text as its value and no expiry. They are given only to someone who signed in, so a text that must not be in the public files is kept only here.
+*/
+const keyOf = (id) => `message:${id}`;
+/** Null: this site has nowhere to keep them. */
+async function readMessages(env, config) {
+	if (!env.CRM_COPY) return null;
+	try {
+		const found = await Promise.all(config.whatsappTemplates.map(async ({ id }) => {
+			const { value, metadata } = await env.CRM_COPY.getWithMetadata(keyOf(id), "text");
+			return value === null ? [] : [[id, {
+				text: value,
+				at: metadata?.at ?? 0
+			}]];
+		}));
+		return Object.fromEntries(found.flat());
+	} catch (error) {
+		console.error("messages not read", error);
+		return null;
+	}
+}
+/** An empty text goes back to the config's own words. */
+async function saveMessage(env, config, id, text) {
+	if (!env.CRM_COPY || typeof text !== "string" || text.length > 3e3 || !config.whatsappTemplates.some((t) => t.id === id)) return null;
+	const saved = {
+		text: text.trim(),
+		at: Date.now()
+	};
+	await env.CRM_COPY.put(keyOf(String(id)), saved.text, { metadata: { at: saved.at } });
+	return saved;
+}
 // server/push.ts
 /**
 * Phone notifications with Web Crypto only: VAPID (RFC 8292) and aes128gcm encryption (RFC 8291).
@@ -1145,7 +1271,10 @@ async function notify(env, siteUrl, list, message) {
 	}))).filter(Boolean).length;
 }
 // server/remind.ts
-const KEY = "reminder";
+/** By device. The hours are written only when someone chooses one and the sent ones only by the clock, so neither undoes the other. */
+const HOURS = "reminders";
+const SENT = "reminded";
+const ONE_FOR_ALL = "reminder";
 const KEEP_SECONDS = 3456e4;
 const LATE_MINUTES = 60;
 const TRY_EVERY = 3;
@@ -1162,23 +1291,53 @@ function clockIn(timeZone, now = /* @__PURE__ */ new Date()) {
 	};
 }
 const canRemind = (env, config) => !!(config.tasks && env.CRM_COPY && env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
-async function readReminder(env) {
-	const { value } = await env.CRM_COPY.getWithMetadata(KEY, "text");
-	return value ? JSON.parse(value) : {
-		at: "",
-		last: ""
-	};
-}
-const write = (env, reminder) => env.CRM_COPY.put(KEY, JSON.stringify(reminder), { expirationTtl: KEEP_SECONDS });
-/** False when it is not an hour. One that has passed today starts tomorrow. */
-async function setReminder(env, config, at) {
-	if (typeof at !== "string" || !/^(([01]\d|2[0-3]):[0-5]\d)?$/.test(at)) return false;
-	const { day, time } = clockIn(config.locale.timeZone);
-	await write(env, {
-		at,
-		last: at && at <= time ? day : ""
+const read = async (env, key) => JSON.parse((await env.CRM_COPY.getWithMetadata(key, "text")).value ?? "{}");
+/** Cloudflare takes one write a second for the same key. */
+async function write(env, key, value) {
+	const put = () => env.CRM_COPY.put(key, JSON.stringify(value), { expirationTtl: KEEP_SECONDS });
+	await put().catch(async () => {
+		await new Promise((done) => setTimeout(done, 1200));
+		await put();
 	});
+}
+/** A device is known here by a fingerprint of its address, not by the address itself. */
+async function idOf(endpoint) {
+	const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(bare(endpoint)));
+	return [...new Uint8Array(hash)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+/** The hour of this device, or '' when it has none. */
+const readReminder = async (env, endpoint) => (await read(env, HOURS))[await idOf(endpoint)]?.at ?? "";
+/** False when it is not an hour. One that has passed today starts tomorrow. */
+async function setReminder(env, config, endpoint, at) {
+	if (typeof at !== "string" || !/^(([01]\d|2[0-3]):[0-5]\d)?$/.test(at)) return false;
+	const id = await idOf(endpoint);
+	const { [id]: before, ...others } = await read(env, HOURS);
+	const { day, time } = clockIn(config.locale.timeZone);
+	const mine = before?.at === at ? before : {
+		at,
+		skip: at <= time ? day : ""
+	};
+	await write(env, HOURS, Object.fromEntries([...Object.entries(others), ...at ? [[id, mine]] : []].slice(-200)));
 	return true;
+}
+/** The hour from before version 30 becomes the own hour of every device that got it. */
+async function shareOldHour(env) {
+	const { value } = await env.CRM_COPY.getWithMetadata(ONE_FOR_ALL, "text");
+	if (!value) return;
+	const { at, last } = JSON.parse(value);
+	if (at) {
+		const list = await sheet(env, "pushList");
+		if (!list.ok) return;
+		const theirs = await Promise.all((list.subscriptions ?? []).map(async (s) => [await idOf(s.endpoint), {
+			at,
+			skip: last
+		}]));
+		await write(env, HOURS, {
+			...Object.fromEntries(theirs),
+			...await read(env, HOURS)
+		});
+	}
+	await env.CRM_COPY.delete(ONE_FOR_ALL);
 }
 const SHOWN = 4;
 const clip = (text) => text.length > 90 ? `${text.slice(0, 89)}…` : text;
@@ -1198,20 +1357,29 @@ async function remind(env, config, readTasks, now = /* @__PURE__ */ new Date()) 
 	if (running || !canRemind(env, config)) return;
 	running = true;
 	try {
-		const reminder = await readReminder(env);
+		await shareOldHour(env);
 		const { day, time } = clockIn(config.locale.timeZone, now);
-		if (!reminder.at || reminder.last === day) return;
-		const late = minutes(time) - minutes(reminder.at);
-		if (late < 0 || late > LATE_MINUTES || late % TRY_EVERY) return;
-		await write(env, {
-			...reminder,
-			last: day
+		const isDue = ({ at, skip }) => {
+			const late = minutes(time) - minutes(at);
+			return skip !== day && late >= 0 && late <= LATE_MINUTES && late % TRY_EVERY === 0;
+		};
+		const due = Object.entries(await read(env, HOURS)).filter(([, hour]) => isDue(hour));
+		if (!due.length) return;
+		const sent = Object.fromEntries(Object.entries(await read(env, SENT)).filter(([, when]) => when.startsWith(day)));
+		const going = new Map(due.map(([id, { at }]) => [id, `${day} ${at}`]).filter(([id, when]) => sent[id] !== when));
+		if (!going.size) return;
+		await write(env, SENT, {
+			...sent,
+			...Object.fromEntries(going)
 		});
 		const tasks = await readTasks();
 		const list = tasks && await sheet(env, "pushList");
-		if (!list?.ok) return void await write(env, reminder);
+		if (!list?.ok) return void await write(env, SENT, sent);
 		const text = reminderText(tasks, day);
-		if (text) await notify(env, config.brand.siteUrl, list.subscriptions ?? [], {
+		if (!text) return;
+		const all = list.subscriptions ?? [];
+		const ids = await Promise.all(all.map((s) => idOf(s.endpoint)));
+		await notify(env, config.brand.siteUrl, all.filter((_, i) => going.has(ids[i])), {
 			...text,
 			tag: TASKS_ID,
 			lead: TASKS_ID,
@@ -1445,8 +1613,9 @@ async function handleCrm(request, env, config, waitUntil) {
 	});
 	if (action === "me") return json(200, { ok: true });
 	/** The list with what this user's dashboard needs to know. Joined as text, because the list can be long. */
-	const withUser = (list) => jsonText(200, `${JSON.stringify({
+	const withUser = async (list) => jsonText(200, `${JSON.stringify({
 		user,
+		messages: await readMessages(env, config),
 		pushKey: env.VAPID_PUBLIC_KEY ?? "",
 		traffic: hasTraffic(env)
 	}).slice(0, -1)},${list.slice(1)}`);
@@ -1463,6 +1632,16 @@ async function handleCrm(request, env, config, waitUntil) {
 		waitUntil(keepCopy(env.CRM_COPY, state, text));
 		return withUser(text);
 	}
+	if (action === "saveMessage") {
+		const message = await saveMessage(env, config, body.id, body.text);
+		return message ? json(200, {
+			ok: true,
+			message
+		}) : json(400, {
+			ok: false,
+			error: "invalid"
+		});
+	}
 	if (action === "traffic") return handleTraffic(env, body);
 	if (action === "reminder") {
 		if (!canRemind(env, config)) return json(200, {
@@ -1470,12 +1649,13 @@ async function handleCrm(request, env, config, waitUntil) {
 			can: false,
 			at: ""
 		});
+		const device = isDevice(body.endpoint) ? body.endpoint : null;
 		if (body.at === void 0) return json(200, {
 			ok: true,
 			can: true,
-			at: (await readReminder(env)).at
+			at: device ? await readReminder(env, device) : ""
 		});
-		return await setReminder(env, config, body.at) ? json(200, {
+		return device && await setReminder(env, config, device, body.at) ? json(200, {
 			ok: true,
 			can: true,
 			at: body.at

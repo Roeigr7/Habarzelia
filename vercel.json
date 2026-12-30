@@ -5,6 +5,36 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/copy-of-אודות",
+      "destination": "/workshops/",
+      "permanent": true
+    },
+    {
+      "source": "/copy-of-אודות/",
+      "destination": "/workshops/",
+      "permanent": true
+    },
+    {
+      "source": "/copy-of-%D7%90%D7%95%D7%93%D7%95%D7%AA",
+      "destination": "/workshops/",
+      "permanent": true
+    },
+    {
+      "source": "/copy-of-%D7%90%D7%95%D7%93%D7%95%D7%AA/",
+      "destination": "/workshops/",
+      "permanent": true
+    },
+    {
+      "source": "/review",
+      "destination": "https://search.google.com/local/writereview?placeid=ChIJSxfkvgSPAhURspnV34Cp7hI",
+      "permanent": false
+    },
+    {
+      "source": "/review/",
+      "destination": "https://search.google.com/local/writereview?placeid=ChIJSxfkvgSPAhURspnV34Cp7hI",
+      "permanent": false
+    },
+    {
       "source": "/סדנאות",
       "destination": "/workshops/",
       "permanent": true

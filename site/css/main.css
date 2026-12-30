@@ -1839,3 +1839,5 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
 .footer-bottom .legal-links:not(#x){--lg:1.15rem;column-gap:var(--lg)}
 .footer-bottom .legal-links:not(#x) a+a,.footer-bottom .legal-links:not(#x) .motion-btn{padding-inline-start:var(--lg)}
 @media (max-width:799px){.footer-bottom .legal-links:not(#x){--lg:.85rem}}
+/* a banner photo whose heads touch its top edge starts lower, below the header */
+.page-hero--drop .hero__media picture{top:3.4rem;height:calc(100% - 3.4rem);-webkit-mask-image:linear-gradient(transparent,#000 2.6rem);mask-image:linear-gradient(transparent,#000 2.6rem)}

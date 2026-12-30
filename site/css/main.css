@@ -132,15 +132,6 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media (max-width:420px){.hero__side .btn-row{gap:.5rem}.hero__side .btn{padding-inline:.9rem;font-size:.95rem}}
 
 /* Reel: looping forge footage band */
-.reel{position:relative;isolation:isolate;overflow:hidden;min-height:min(92svh,820px);display:grid;align-items:center;padding-block:var(--space-2xl);background:#120f0d}
-.reel__media{position:absolute;inset:-8% 0;z-index:-2}
-.reel__media picture,.reel__media img,.reel__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.reel__video{opacity:0;transition:opacity .4s ease}
-.reel__video.is-playing{opacity:1}
-.reel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(20 17 15/.42),rgb(20 17 15/.42)),radial-gradient(70% 70% at 50% 50%,rgb(14 12 11/.5),transparent 75%)}
-.reel__inner{text-align:center;display:grid;justify-items:center}
-.reel blockquote{font-size:var(--s3);max-width:20ch;line-height:.98;text-shadow:0 2px 30px rgb(0 0 0/.6)}
-.reel blockquote cite{color:var(--ash);text-shadow:none}
 
 /* Page hero */
 .page-hero{position:relative;padding-block:clamp(8rem,16vw,11rem) clamp(2.5rem,6vw,4.5rem);isolation:isolate;overflow:hidden}
@@ -366,7 +357,7 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .heat{-webkit-text-fill-color:currentColor;background:none}
-  .reel__video{display:none}
+  .clip__video{display:none}
   .bar-halo,.hero__glow{animation:none}
   .hero:not(.page-hero) .hero__media img{animation:none}
 }
@@ -576,10 +567,9 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .cta-bar .btn{flex:none;min-height:46px}
 @media (max-width:599px){.cta-bar{padding:.6rem var(--gutter)}.cta-bar strong{font-size:var(--s0)}.cta-bar span{display:none}.cta-bar .btn{padding-inline:1.2em}}
 @media (prefers-reduced-motion:reduce){.cta-bar{transition:none}}
-.reel::before{background:linear-gradient(rgb(20 17 15/.55),rgb(20 17 15/.55)),radial-gradient(70% 70% at 50% 50%,rgb(14 12 11/.6),transparent 75%)}
 /* equal breathing room above and below every section: no stray margins at either edge */
-:is(.section,.works,.world,.reel) .wrap > :last-child,:is(.section,.works,.world,.reel) .wrap > * > :last-child,:is(.section,.works,.world,.reel) .wrap > * > * > :last-child{margin-bottom:0}
-:is(.section,.works,.world,.reel) .wrap > :first-child,:is(.section,.works,.world,.reel) .wrap > * > :first-child{margin-top:0}
+:is(.section,.works,.world) .wrap > :last-child,:is(.section,.works,.world) .wrap > * > :last-child,:is(.section,.works,.world) .wrap > * > * > :last-child{margin-bottom:0}
+:is(.section,.works,.world) .wrap > :first-child,:is(.section,.works,.world) .wrap > * > :first-child{margin-top:0}
 .lightbox img{width:min(94vw,calc(84vh * var(--r,1)),1400px);height:auto;aspect-ratio:var(--r,auto);object-fit:contain;background:#141210}
 .cta-bar p{flex-direction:row;align-items:baseline;gap:1.1rem;min-width:0;white-space:nowrap;overflow:hidden}
 .cta-bar strong{font-size:var(--s2);line-height:1}
@@ -596,10 +586,7 @@ body:has(.hero__title) .cta-bar{display:none}
 .vdialog .vdialog__main{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:transparent}
 .vdialog .vdialog__close{z-index:2}
 @media (prefers-reduced-motion:reduce){.vdialog .vdialog__fill{display:none}}
-/* reel: video sits back behind the quote (dimmed, soft edges) until the modal is opened */
-.reel::before{background:linear-gradient(rgb(16 14 12/.42),rgb(16 14 12/.42)),radial-gradient(60% 55% at 50% 50%,rgb(14 12 11/.55),transparent 80%),radial-gradient(120% 90% at 50% 50%,transparent 55%,rgb(10 9 8/.7))}
 /* the film's colour treatment is baked into the file */
-.reel__video.is-playing{opacity:.7}
 /* lightbox paging */
 .lightbox__nav{position:fixed;top:50%;z-index:2;width:52px;height:52px;margin-top:-26px;display:grid;place-items:center;border:1px solid var(--seam);background:rgb(20 21 22/.82);color:var(--chalk);cursor:pointer;transition:color .2s,border-color .2s,transform .18s}
 .lightbox__nav svg{width:24px;height:24px}
@@ -815,11 +802,6 @@ body:has(.hero__title) .cta-bar{display:none}
 /* steps: fifth plate is the film (loop behind, full film in the dialog) */
 .stages-wrap{timeline-scope:--s1,--s2,--s3,--s4}
 .stages__rail i.is-on{background:var(--flame)}
-.stage--film .stage__media picture,.stage--film .stage__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.stage--film .stage__text{gap:var(--space-xs)}
-.stage--film .stage__text p{max-width:30ch;color:var(--chalk)}
-.stage--film cite{display:block;margin-top:.5em;font-style:normal;font-size:var(--s-1);color:var(--ash)}
-.stage--film .btn{margin-top:var(--space-2xs)}
 .stages .stage--film::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgb(13 12 11/.92) 0%,rgb(13 12 11/.55) 38%,rgb(13 12 11/.25) 70%)}
 @supports (animation-timeline:view()){
   .stages::after{height:calc(4 * var(--H))}
@@ -1231,8 +1213,6 @@ section[aria-labelledby="faq-title"]:not(#x){background:#191b1e}
 .footer-flower img{display:block;height:100%;width:auto}
 @media (max-width:799px){.footer-flower{left:.4rem;height:56%}}
 /* 18:05 Roei: the still frame under the step-05 film showed through the half-transparent video; once the video plays, hide the still and show the video fully, with a lighter shade */
-.stage--film .reel__video.is-playing,.stage--film .reel__video.is-playing:not(#x){opacity:1}
-.stage--film .stage__media:has(.reel__video.is-playing) picture{visibility:hidden}
 .stages .stage--film::after{background:linear-gradient(to top,rgb(13 12 11/.82) 0%,rgb(13 12 11/.4) 38%,rgb(13 12 11/.1) 70%)}
 @media (min-width:900px){.stages .stage--film::after,.stages .stage--film:not(#x)::after{background:linear-gradient(to left,rgb(13 12 11/.82) 0%,rgb(13 12 11/.45) 36%,rgb(13 12 11/.08) 70%)}}
 /* 18:10 Roei: parallax backgrounds much weaker, 5% */
@@ -1268,12 +1248,6 @@ section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg
 .section.reviews:not(#x){background:#191b1e}
 
 /* 19:20 Roei: steps 1-5 removed; the big centred quote over a faint film is back */
-.reel:not(#x) .reel__video.is-playing{opacity:.6}
-.reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.5),rgb(14 13 12/.5)),radial-gradient(60% 55% at 50% 50%,rgb(12 11 10/.55),transparent 80%)}
-.reel blockquote{margin-bottom:var(--space-m)}
-.reel__media:has(.reel__video.is-playing) picture{visibility:hidden}
-.reel blockquote{color:var(--chalk,#ece7db)}
-.reel blockquote cite{margin-top:1rem}
 
 /* 19:24 Roei (first sheet): About = 7 ember glow from below, reviews = 4 dark bronze */
 section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60% at 50% 100%,#3b2519 0%,rgb(59 37 25/0) 78%),#1a1a1c}
@@ -1288,9 +1262,6 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
   .svc-flames img{animation:svc-flames-rise linear both;animation-timeline:--svc;animation-range:cover 0% cover 100%}
   @keyframes svc-flames-rise{from{transform:translateY(16%)}to{transform:translateY(0)}}
 }}
-/* 19:49 Roei: the reel quote stays still but looks the way the old word animation ended: chalk letters with the ember glow */
-.reel blockquote{color:#ece7db;text-shadow:0 0 22px rgb(255 120 40/.55)}
-.reel blockquote cite{text-shadow:none}
 /* 19:51 Roei: no dark halo around the contact form card */
 .contact form.form,.contact form.form:not(#x){box-shadow:none}
 /* 19:59 Roei: the services flames barely visible */
@@ -1319,7 +1290,6 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
   .masonry figure.g-l{grid-row:span 3}.masonry figure.g-sq{grid-row:span 4}.masonry figure.g-t{grid-row:span 5}
   .masonry figure.g-w{grid-column:span 2;grid-row:span 4}.masonry figure.g-b{grid-column:span 2;grid-row:span 6}
 }
-.reel blockquote cite{margin-top:1.6rem}
 /* 12-21 Roei: on phones a tap on text must not select a word and open Google "Touch to Search" */
 @media (hover:none){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}}
 /* 12-21 Roei picked option 2: info facts as small steel plates, orange label + corner mark */
@@ -1380,12 +1350,10 @@ section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60
 /* 12-21 Roei: "לפרטים והרשמה" is not full width on phones */
 @media (max-width:899px){#services .board__cta{justify-content:center}#services .board__cta .btn{flex:0 0 auto;padding-inline:2.2em}}
 /* 12-21 Roei: quote band a touch darker, and more room between the quote and its name */
-.reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.58),rgb(14 13 12/.58)),radial-gradient(60% 55% at 50% 50%,rgb(12 11 10/.6),transparent 80%)}
-.reel blockquote cite,.reel blockquote cite:not(#x){margin-top:2.2rem}
 /* 12-21 Roei: every content photo grows a little into its normal size as it scrolls into view (scroll-driven, compositor only), and gives a small press response when it is tapped */
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
-    main picture img:not(.hero *,.page-hero *,.reel *,.contact-fire *,.svc-flames *,#services .board *,.slide__img *){animation:img-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+    main picture img:not(.hero *,.page-hero *,.clip *,.contact-fire *,.svc-flames *,#services .board *,.slide__img *){animation:img-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
   }
 }
 @keyframes img-in{from{scale:.94;opacity:.6}to{scale:1;opacity:1}}
@@ -1433,10 +1401,6 @@ a img,button img,#services .board .board__img img{transition:transform .45s var(
 /* 12-22 Roei: services loses the flames and gets the same soft texture as the contact section */
 #services::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .5 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* 12-22 Roei: the name sits as far from the quote as from the button below it; the film a touch brighter */
-.reel blockquote cite,.reel blockquote cite:not(#x){margin-top:20px}
-@media (min-width:900px){.reel blockquote cite,.reel blockquote cite:not(#x){margin-top:28px}}
-.reel:not(#x) .reel__video.is-playing{opacity:.72}
-.reel:not(#x)::before{background:linear-gradient(rgb(14 13 12/.5),rgb(14 13 12/.5)),radial-gradient(60% 55%,rgb(12 11 10/.6),transparent 80%)}
 /* 12-22 Roei: no progress line when the whole carousel fits on screen */
 .carousel__ui[hidden],.svc-ui[hidden]{display:none!important}
 /* 12-22 Roei: both home carousels share one quick, smooth response on hover, keyboard focus and tap: hand cursor, a small zoom and a lift of light */
@@ -1458,8 +1422,7 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
    its files (amnon-anvil4d for wide screens, 4m up to 999px); endless animations rest when their section is off screen */
 .hero:not(.page-hero) .hero__media img,.hero:not(.page-hero) .hero__media img:not(#x){filter:none}
 .is-off .hero__glow,.is-off .scroll-cue svg,.is-off .contact-fire *{animation-play-state:paused}
-/* the opening film and the reel stand on their own first frame until they play */
-.reel:not(#x) .reel__media picture{opacity:.72}
+/* the opening film and the clip stand on their own first frame until they play */
 /* 12-22 Roei: loading screen of the home page. Black that warms into a little orange towards the bottom, like light from a forge,
    the same on both sides. The logo with its name; under it the popup's hammer inside a ring that heats up as it closes,
    with two hairline arcs circling it and a thin ripple on every strike */
@@ -1658,7 +1621,7 @@ button.a11y-row{cursor:pointer}
   --chalk:#1f2225;--ash:#3b3f44;--dim:#54595f;
   --flame:#a43f00;--whitehot:#7d3000;
   --surf-0:#e1e4e7;--surf-1:#e8eaed;--surf-2:#eef0f2;--surf-3:#f4f5f6;--surf-4:#fbfbfc;--surf-5:#fff}
-.light :is(.reel,#services .board,.lightbox,.vdialog,.masonry,.video-thumb){--chalk:#ece7db;--ash:#c4beb2;--dim:#b9b4aa;--flame:#ffb21e;--whitehot:#fff1c9;--seam:#4a5157}
+.light :is(.clip,#services .board,.lightbox,.vdialog,.masonry,.video-thumb){--chalk:#ece7db;--ash:#c4beb2;--dim:#b9b4aa;--flame:#ffb21e;--whitehot:#fff1c9;--seam:#4a5157}
 .light .lightbox,.light .vdialog{color-scheme:dark}
 .light body{background-image:none}
 .light :is(.skip,::selection){color:#16120a}
@@ -1822,3 +1785,17 @@ body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
 .facts .facts__wide{grid-column:1/-1}
 /* phone: keep as many of the watching visitors in view as possible */
 @media (max-width:899px){.page-hero--crowd .hero__media img{object-position:30% 45%}}
+
+/* the upright workshop film (home): the whole picture at its own shape, on a dark blurred frame of itself; full width on phones */
+.clip{position:relative;display:grid;justify-items:center;overflow:hidden;background:#0f1011 url(/img/clip-back.webp) center/cover no-repeat}
+.clip__frame{position:relative;overflow:hidden;width:100%;aspect-ratio:9/16;max-height:88svh;background:#0f1011}
+.clip__still img,.clip__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.clip__video{opacity:0}
+.clip__video.is-playing{opacity:1}
+.clip__frame::after{content:"";position:absolute;inset:auto 0 0;height:32%;background:linear-gradient(transparent,rgb(10 9 8/.72));pointer-events:none}
+.clip__frame>.btn{position:absolute;z-index:2;bottom:1.4rem;left:50%;translate:-50% 0;white-space:nowrap}
+.clip .motion-ctl{top:1rem;bottom:auto;right:1rem}
+@media (min-width:700px){
+  .clip{padding-block:var(--space-xl)}
+  .clip__frame{width:auto;height:min(84svh,800px);max-height:none}
+}

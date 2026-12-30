@@ -108,7 +108,7 @@ function dividers() {
     if (h2) { h2.dataset.forged = '1'; h2.style.setProperty('--heat', 0); }
     let cur = 0, last = 0, w = svg.clientWidth, span = null;
     // where the words actually sit inside the (full-width) heading, so the heat crosses the text itself
-    const measure = (el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return { a: t.left - b.left, w: t.width, W: b.width }; };
+    const measure = (el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return { a: document.documentElement.dir === 'ltr' ? b.right - t.right : t.left - b.left, w: t.width, W: b.width }; }; // English runs mirrored
     const render = (pr) => {
       cur = pr;
       const { L, reveal, heat, core, halo, W } = bar;

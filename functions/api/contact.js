@@ -12,9 +12,11 @@ const line = (s, n) => clip(text(s).replace(/\s+/g, ' ').replace(/^[\s=+\-@]+/, 
 
 export async function onRequest({ request, env, waitUntil }) {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
+  // a form sent from the English site goes back to the English site
+  const home = /^https?:\/\/[^/]+\/en\//.test(request.headers.get('referer') || '') ? '/en/' : '/';
   const reply = (code, ok, extra = {}) => wantsJson
     ? json(code, { ok, ...extra })
-    : new Response(null, { status: 303, headers: { Location: ok ? '/thanks/' : '/#contact' } });
+    : new Response(null, { status: 303, headers: { Location: home + (ok ? 'thanks/' : '#contact') } });
   if (request.method !== 'POST') return json(405, { ok: false }, { Allow: 'POST' });
 
   if (Number(request.headers.get('content-length') || 0) > MAX_BODY) return reply(413, false, { error: 'too-large' });

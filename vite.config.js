@@ -81,6 +81,9 @@ function htmlPartials() {
         if (services[ctx.path]) out = forService(out, services[ctx.path]);
         out = out.replace(/<pic\s([^>]*)>/g, (_, a) => picture(a));
         out = out.replaceAll('%LOGO_PATH%', logoPath);
+        // the language switch leads to the same page in English (made after the build by scripts/en.cjs)
+        const other = '/en' + ctx.path.replace(/index\.html$/, '');
+        out = out.replaceAll('%OTHER%', ctx.path === '/404.html' ? '/en/' : other);
         return out;
       },
     },

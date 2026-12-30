@@ -2,6 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /thanks/
+Disallow: /en/thanks/
 Disallow: /dashboard/
 
 User-agent: Googlebot
@@ -30,6 +31,7 @@ User-agent: DuckDuckBot
 User-agent: Bingbot
 Allow: /
 Disallow: /thanks/
+Disallow: /en/thanks/
 Disallow: /dashboard/
 
 Sitemap: https://habarzelia.com/sitemap.xml

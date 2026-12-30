@@ -1,5 +1,6 @@
 // The two round buttons in the footer: light/dark design, and the accessibility panel (text size, film captions, marked links, stopping motion).
 // Both choices are remembered. head.html puts the classes on <html> before the first paint, so a saved choice never flashes.
+import { t } from './lang.js';
 const html = document.documentElement;
 const save = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private mode: not remembered */ } };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,8 +13,8 @@ export function initTheme() {
   const btn = document.querySelector('[data-theme]');
   if (btn) {
     const paint = () => {
-      const t = isLight() ? 'מעבר לעיצוב כהה' : 'מעבר לעיצוב בהיר';
-      btn.setAttribute('aria-label', t); btn.title = t;
+      const name = isLight() ? t('מעבר לעיצוב כהה', 'Switch to the dark design') : t('מעבר לעיצוב בהיר', 'Switch to the light design');
+      btn.setAttribute('aria-label', name); btn.title = name;
       document.querySelector('meta[name="theme-color"]').content = isLight() ? '#f3f4f5' : '#1c1d1f';
     };
     paint();

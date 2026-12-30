@@ -2,26 +2,27 @@
 // It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
 // One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
 import { motionOff, onMotion } from './motion-switch.js';
+import { t } from './lang.js';
 
 // the words spoken in the film, from the captions of the original (media/promo-1080.mp4): [from this second, text]
 const SAID = [
-  [1.4, 'בא לכם לשבור קצת את השגרה'],
-  [4, 'ללכלך קצת את הידיים'],
-  [4.95, 'ולעשות משהו שהוא ייחודי והוא רק שלכם?'],
-  [7.95, 'אם כן, סדנאות הנפחות והקורסים שלנו הם בדיוק בשבילכם'],
+  [1.4, t('בא לכם לשבור קצת את השגרה', 'Feel like breaking the routine a little?')],
+  [4, t('ללכלך קצת את הידיים', 'Getting your hands a little dirty')],
+  [4.95, t('ולעשות משהו שהוא ייחודי והוא רק שלכם?', 'and making something unique that is yours alone?')],
+  [7.95, t('אם כן, סדנאות הנפחות והקורסים שלנו הם בדיוק בשבילכם', 'If so, our blacksmithing workshops and courses are made for you')],
   [11.95, ''],
-  [13.4, 'בנפחיית הברזליה אנחנו לומדים איך לחשל בברזל בעודו חם'],
-  [16.95, 'ולהפוך את הברזל לחפץ אומנותי או חפץ שימושי'],
-  [20.4, 'שתוכלו לקחת אותו לביתכם כמזכרת מעצימה'],
-  [23.95, 'למרות שאני חי את עולם הנפחות יותר מ-25 שנה'],
-  [27.4, 'אני מתרגש כל פעם מחדש'],
-  [29.45, 'לחשוף אנשים'],
-  [30.4, 'למלאכה עתיקה ומרתקת זו'],
+  [13.4, t('בנפחיית הברזליה אנחנו לומדים איך לחשל בברזל בעודו חם', 'At the HaBarzelia smithy we learn to strike the iron while it is hot')],
+  [16.95, t('ולהפוך את הברזל לחפץ אומנותי או חפץ שימושי', 'and turn it into a work of art or something useful')],
+  [20.4, t('שתוכלו לקחת אותו לביתכם כמזכרת מעצימה', 'that you can take home as an empowering keepsake')],
+  [23.95, t('למרות שאני חי את עולם הנפחות יותר מ-25 שנה', 'Although I have lived in the world of blacksmithing for over 25 years')],
+  [27.4, t('אני מתרגש כל פעם מחדש', 'I am moved every time anew')],
+  [29.45, t('לחשוף אנשים', 'to introduce people')],
+  [30.4, t('למלאכה עתיקה ומרתקת זו', 'to this ancient and fascinating craft')],
   [32.95, ''],
-  [38.95, 'אז למה אתם מחכים?'],
-  [40.4, 'היכנסו לאתר'],
-  [41.45, 'הירשמו'],
-  [42.95, 'ובואו לחוויה בלתי נשכחת'],
+  [38.95, t('אז למה אתם מחכים?', 'So what are you waiting for?')],
+  [40.4, t('היכנסו לאתר', 'Visit the site')],
+  [41.45, t('הירשמו', 'Sign up')],
+  [42.95, t('ובואו לחוויה בלתי נשכחת', 'and come for an unforgettable experience')],
 ];
 
 // a visitor who muted the film keeps it muted for the rest of the visit
@@ -67,12 +68,12 @@ export function bannerFilm() {
   cap.append(words);
   v.addEventListener('timeupdate', () => {
     let now = '';
-    for (const [t, s] of SAID) if (v.currentTime >= t) now = s;
+    for (const [from, s] of SAID) if (v.currentTime >= from) now = s;
     if (words.textContent !== now) words.textContent = now;
   });
   const label = () => {
     bar.classList.toggle('is-silent', v.muted);
-    btn.setAttribute('aria-label', v.muted ? 'הפעלת סאונד' : 'השתקת הסרטון');
+    btn.setAttribute('aria-label', v.muted ? t('הפעלת סאונד', 'Turn sound on') : t('השתקת הסרטון', 'Mute the film'));
   };
 
   let started = false, came = false, over = false, seen = true;
@@ -90,7 +91,7 @@ export function bannerFilm() {
   // Keys are left out: whoever moves with the keyboard or a screen reader would get the film's voice over the reading. The button is there for them.
   const TAPS = ['pointerdown', 'pointerup', 'touchend', 'click'];
   let busy = false;
-  const stopTaps = () => { TAPS.forEach((t) => removeEventListener(t, tap, true)); swipe.off(); };
+  const stopTaps = () => { TAPS.forEach((ev) => removeEventListener(ev, tap, true)); swipe.off(); };
   function tap(e) {
     if (busy || !started || !seen || v.error) return;
     if (!swipe.moved() && e.target.closest && e.target.closest('a[href], .hero__film-ctl')) return;
@@ -107,7 +108,7 @@ export function bannerFilm() {
     });
   }
   const swipe = firstSwipe(() => started && came && seen && v.muted && !motionOff());
-  TAPS.forEach((t) => addEventListener(t, tap, true));
+  TAPS.forEach((ev) => addEventListener(ev, tap, true));
 
   v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); btn.remove(); cap.remove(); });
   v.addEventListener('volumechange', label);

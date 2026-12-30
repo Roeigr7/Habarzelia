@@ -12,6 +12,9 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "parse5": "^8.1.1",
+    "postcss": "^8.5.35",
+    "postcss-value-parser": "^4.2.0",
     "potrace": "^2.1.8",
     "sharp": "^0.35.6",
     "vite": "^8.4.4"

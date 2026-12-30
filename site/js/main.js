@@ -1,6 +1,7 @@
 import { createSparks } from './sparks.js';
 import { buildBar } from './forge-bars.js';
 import { initMotionSwitch, motionOff, onMotion } from './motion-switch.js';
+import { EN, HOME, t } from './lang.js';
 import { initHeader } from './header.js';
 import { initTheme, isLight, onTheme } from './theme.js';
 
@@ -50,7 +51,7 @@ initHeader();
 const here = location.pathname.replace(/index\.html$/, '');
 document.querySelectorAll('.nav-list a').forEach((a) => {
   const href = a.getAttribute('href');
-  if (href !== '/' && !href.includes('#') && here.startsWith(href)) a.setAttribute('aria-current', 'page');
+  if (href !== HOME && !a.lang && !href.includes('#') && here.startsWith(href)) a.setAttribute('aria-current', 'page');
 });
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
@@ -90,8 +91,8 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const dlg = document.createElement('dialog');
   dlg.className = 'vdialog';
-  dlg.setAttribute('aria-label', b.dataset.videoTitle || 'סרטון');
-  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img class="vdialog__fill" alt="" aria-hidden="true" src="${b.dataset.videoPoster}"><video class="vdialog__main" src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="${b.dataset.videoPoster || '/img/promo-poster-1600.webp'}"></video>`;
+  dlg.setAttribute('aria-label', b.dataset.videoTitle || t('סרטון', 'Film'));
+  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="${t('סגירה', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img class="vdialog__fill" alt="" aria-hidden="true" src="${b.dataset.videoPoster}"><video class="vdialog__main" src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="${b.dataset.videoPoster || '/img/promo-poster-1600.webp'}">${EN ? '<track kind="captions" srclang="en" label="English" src="/video/story-en-1.vtt" default>' : ''}</video>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });
@@ -192,7 +193,7 @@ document.addEventListener('pointerdown', (e) => {
 document.querySelectorAll('.slide__img').forEach((el) => {
   const cap = el.closest('figure')?.querySelector('figcaption')?.textContent.trim() || '';
   el.setAttribute('role', 'button'); el.tabIndex = 0;
-  el.setAttribute('aria-label', `הגדלה: ${cap}`);
+  el.setAttribute('aria-label', `${t('הגדלה', 'Enlarge')}: ${cap}`);
   el.dataset.caption = cap;
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
 });
@@ -204,7 +205,7 @@ document.querySelectorAll('main picture img').forEach((img) => {
   pic.classList.add('zoomable');
   // the button role sits on the img: <picture> may not carry a role
   img.setAttribute('role', 'button'); img.tabIndex = 0;
-  img.setAttribute('aria-label', `הגדלה: ${img.alt || cap}`);
+  img.setAttribute('aria-label', `${t('הגדלה', 'Enlarge')}: ${img.alt || cap}`);
   pic.dataset.caption = cap;
   img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
 });
@@ -251,9 +252,9 @@ document.addEventListener('click', async (e) => {
   await Promise.race([warm(btn), new Promise((r) => setTimeout(r, 350))]);
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
-  dlg.setAttribute('aria-label', 'תמונה מוגדלת');
+  dlg.setAttribute('aria-label', t('תמונה מוגדלת', 'Enlarged photo'));
   const many = list.length > 1;
-  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>${many ? `<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button><button class="lightbox__nav lightbox__nav--next" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<img alt=""><p aria-live="polite"></p>${many ? '<span class="lightbox__count" aria-live="polite"></span>' : ''}`;
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="${t('סגירה', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>${many ? `<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button><button class="lightbox__nav lightbox__nav--next" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<img alt=""><p aria-live="polite"></p>${many ? '<span class="lightbox__count" aria-live="polite"></span>' : ''}`;
   const img = dlg.querySelector('img');
   const cap = dlg.querySelector('p');
   const count = dlg.querySelector('.lightbox__count');
@@ -266,7 +267,7 @@ document.addEventListener('click', async (e) => {
     img.style.setProperty('--r', m.ratio.toFixed(4));
     img.src = ready ? m.src : (m.thumb || m.src);
     img.alt = m.alt; cap.textContent = m.cap;
-    if (count) count.textContent = `${at + 1} מתוך ${list.length}`;
+    if (count) count.textContent = `${at + 1} ${t('מתוך', 'of')} ${list.length}`;
     if (!ready) warm(el).then(() => { if (list[at] === el) img.src = m.src; });
     // have the neighbours ready before they are asked for
     if (many) { warm(list[(at + 1) % list.length]); warm(list[(at - 1 + list.length) % list.length]); }
@@ -279,11 +280,11 @@ document.addEventListener('click', async (e) => {
     if (ev.target.closest('.lightbox__nav--prev')) return show(at - 1);
     if (ev.target === dlg || ev.target.closest('.lightbox__close')) dlg.close();
   });
-  // right to left: the left arrow moves forward
+  // forward is left in Hebrew and right in English
   dlg.addEventListener('keydown', (ev) => {
     if (!many) return;
-    if (ev.key === 'ArrowLeft') { ev.preventDefault(); show(at + 1); }
-    if (ev.key === 'ArrowRight') { ev.preventDefault(); show(at - 1); }
+    if (ev.key === (EN ? 'ArrowRight' : 'ArrowLeft')) { ev.preventDefault(); show(at + 1); }
+    if (ev.key === (EN ? 'ArrowLeft' : 'ArrowRight')) { ev.preventDefault(); show(at - 1); }
   });
   let x0 = null, y0 = 0;
   dlg.addEventListener('touchstart', (ev) => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
@@ -291,7 +292,7 @@ document.addEventListener('click', async (e) => {
     if (x0 === null || !many) return;
     const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
     x0 = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(dx > 0 ? at + 1 : at - 1);
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(dx > 0 !== EN ? at + 1 : at - 1);
   }, { passive: true });
   dlg.showModal();
 });
@@ -467,12 +468,12 @@ if (location.hash === '#contact') addEventListener('load', () => setTimeout(() =
   if (el) { document.documentElement.classList.remove('steps-snap'); document.dispatchEvent(new CustomEvent('hb:jump')); window.scrollTo({ top: jumpTop(el), behavior: 'auto' }); focusOn(el); }
 }, 350));
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"], a[href^="/#"]');
+  const a = e.target.closest(`a[href^="#"], a[href^="${HOME}#"]`);
   if (!a) return;
   const href = a.getAttribute('href');
   const id = href.split('#')[1];
   if (!id || id === 'main') return; // the skip link keeps its native jump and focus
-  if (href.startsWith('/#') && location.pathname !== '/') return;
+  if (href.startsWith('/') && location.pathname !== HOME) return;
   const el = document.getElementById(id);
   if (!el) return;
   e.preventDefault();
@@ -497,9 +498,9 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
   const label = btn.textContent;
   const say = (kind, html) => { status.hidden = false; status.className = 'form__status is-' + kind; status.innerHTML = html; };
   const rules = {
-    name: (v) => (v.trim() ? '' : 'נא לכתוב שם'),
-    phone: (v) => (/^0\d{8,9}$|^\+?972\d{8,9}$/.test(v.replace(/[\s\-()]/g, '')) ? '' : 'נא לכתוב מספר טלפון תקין, למשל 050-1234567'),
-    email: (v) => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'כתובת האימייל לא תקינה'),
+    name: (v) => (v.trim() ? '' : t('נא לכתוב שם', 'Please enter your name')),
+    phone: (v) => ((EN ? /^0\d{8,9}$|^\+?\d{9,15}$/ : /^0\d{8,9}$|^\+?972\d{8,9}$/).test(v.replace(/[\s\-()]/g, '')) ? '' : t('נא לכתוב מספר טלפון תקין, למשל 050-1234567', 'Please enter a valid phone number, with the country code if you are abroad')),
+    email: (v) => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : t('כתובת האימייל לא תקינה', 'This email address is not valid')),
   };
   const mark = (input, msg) => {
     const field = input.closest('.field');
@@ -517,25 +518,25 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
   const toast = () => {
     const back = document.createElement('div');
     back.className = 'sent-pop';
-    back.innerHTML = '<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="סגירה">✕</button><span class="sent-pop__ok" aria-hidden="true"><img src="/img/hammer-hot.webp" width="245" height="240" alt="" decoding="async"><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i></span><h3 id="sent-pop-t">הפנייה נשלחה בהצלחה!</h3><p id="sent-pop-d">תודה, אחזור אליכם בהקדם.</p><button type="button" class="btn sent-pop__done">מעולה, תודה</button></div>';
+    back.innerHTML = `<div class="sent-pop__box" role="alertdialog" aria-modal="true" aria-labelledby="sent-pop-t" aria-describedby="sent-pop-d" tabindex="-1"><button type="button" class="sent-pop__x" aria-label="${t('סגירה', 'Close')}">✕</button><span class="sent-pop__ok" aria-hidden="true"><img src="/img/hammer-hot.webp" width="245" height="240" alt="" decoding="async"><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i><i class="sent-pop__sp"></i></span><h3 id="sent-pop-t">${t('הפנייה נשלחה בהצלחה!', 'Your message was sent!')}</h3><p id="sent-pop-d">${t('תודה, אחזור אליכם בהקדם.', 'Thank you, I will get back to you soon.')}</p><button type="button" class="btn sent-pop__done">${t('מעולה, תודה', 'Great, thanks')}</button></div>`;
     document.body.append(back);
     const box = back.firstChild;
-    const close = () => { clearTimeout(t); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); say('ok', '<strong>✓ הפנייה נשלחה.</strong> אחזור אליכם בהקדם.'); };
+    const close = () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); back.classList.remove('is-on'); setTimeout(() => back.remove(), 250); btn.focus({ preventScroll: true }); say('ok', t('<strong>✓ הפנייה נשלחה.</strong> אחזור אליכם בהקדם.', '<strong>✓ Message sent.</strong> I will get back to you soon.')); };
     const onKey = (ev) => {
       if (ev.key === 'Escape') { close(); return; }
-      clearTimeout(t); // whoever works with the keyboard closes it in their own time
+      clearTimeout(timer); // whoever works with the keyboard closes it in their own time
       if (ev.key !== 'Tab') return;
       const all = [...box.querySelectorAll('button')], first = all[0], end = all[all.length - 1];
       if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); end.focus(); }
       else if (!ev.shiftKey && document.activeElement === end) { ev.preventDefault(); first.focus(); }
     };
-    const t = setTimeout(close, 5000);
+    const timer = setTimeout(close, 5000);
     back.addEventListener('click', (ev) => { if (ev.target === back) close(); });
     box.querySelector('.sent-pop__x').addEventListener('click', close); box.querySelector('.sent-pop__done').addEventListener('click', close);
     document.addEventListener('keydown', onKey);
     requestAnimationFrame(() => { back.classList.add('is-on'); box.querySelector('.sent-pop__done').focus({ preventScroll: true }); });
   };
-  const waLink = (data) => 'https://wa.me/972542420588?text=' + encodeURIComponent(`היי אמנון, אני ${data.name || ''}. ${data.topic || ''}${data.message ? '\n' + data.message : ''}\nטלפון: ${data.phone || ''}`);
+  const waLink = (data) => 'https://wa.me/972542420588?text=' + encodeURIComponent(`${t('היי אמנון, אני', 'Hi Amnon, I am')} ${data.name || ''}. ${form.elements.topic?.selectedOptions[0]?.text || data.topic || ''}${data.message ? '\n' + data.message : ''}\n${t('טלפון', 'Phone')}: ${data.phone || ''}`);
   // the line above the send button opens the whole privacy notice
   const pop = document.getElementById('privacy-pop');
   form.querySelector('[data-privacy]')?.addEventListener('click', () => pop.showModal());
@@ -544,9 +545,9 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
     e.preventDefault();
     if (btn.disabled) return;
     const bad = Object.keys(rules).map((n) => form.elements[n]).filter((i) => i && !check(i));
-    if (bad.length) { say('error', 'יש לתקן את השדות המסומנים באדום.'); bad[0].focus(); return; }
+    if (bad.length) { say('error', t('יש לתקן את השדות המסומנים באדום.', 'Please correct the fields marked in red.')); bad[0].focus(); return; }
     const data = Object.fromEntries(new FormData(form));
-    btn.disabled = true; btn.classList.add('is-sending'); btn.innerHTML = 'שולח<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'; status.hidden = true;
+    btn.disabled = true; btn.classList.add('is-sending'); btn.innerHTML = t('שולח', 'Sending') + '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'; status.hidden = true;
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
     let res = null, body = {};
     try { res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, stamp: await stamp(data.phone) }), signal: ctl.signal }); body = await res.json().catch(() => ({})); } catch {}
@@ -563,8 +564,10 @@ document.querySelectorAll('form[data-contact]').forEach((form) => {
       toast();
       return;
     }
-    if (res && res.status === 400) { say('error', 'נא למלא שם ומספר טלפון תקין.'); return; }
-    say('error', `<strong>✕ השליחה נכשלה.</strong> אפשר <a href="${waLink(data)}" target="_blank" rel="noopener">לשלוח את אותה הודעה בוואטסאפ</a> או להתקשר ל־<a href="tel:+972542420588" dir="ltr">054-242-0588</a>.`);
+    if (res && res.status === 400) { say('error', t('נא למלא שם ומספר טלפון תקין.', 'Please enter your name and a valid phone number.')); return; }
+    const link = waLink(data), tel = '<a href="tel:+972542420588" dir="ltr">054-242-0588</a>';
+    say('error', t(`<strong>✕ השליחה נכשלה.</strong> אפשר <a href="${link}" target="_blank" rel="noopener">לשלוח את אותה הודעה בוואטסאפ</a> או להתקשר ל־${tel}.`,
+      `<strong>✕ Sending failed.</strong> You can <a href="${link}" target="_blank" rel="noopener">send the same message on WhatsApp</a> or call ${tel}.`));
   });
 });
 
@@ -583,7 +586,7 @@ if (rvList && rvUi) {
   rvUi.querySelectorAll('.carousel__btn').forEach((b) => b.addEventListener('click', () => {
     const card = rvList.querySelector('.review');
     const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(rvList).columnGap || 0);
-    rvList.scrollBy({ left: (b.dataset.dir === 'next' ? -1 : 1) * step, behavior: reduce ? 'auto' : 'smooth' });
+    rvList.scrollBy({ left: (b.dataset.dir === 'next' ? -1 : 1) * (EN ? -1 : 1) * step, behavior: reduce ? 'auto' : 'smooth' });
   }));
   paint();
 }
@@ -747,7 +750,7 @@ gl_FragColor=mix(vec4(c,1.),vec4(c/max(mix(m,1.,smoothstep(.66,.8,u.y)),.35),a2)
       const walk = document.createTreeWalker(foot, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.data.trim() && !ff.contains(n) ? 1 : 2) });
       for (let n; (n = walk.nextNode());) {
         r.selectNodeContents(n);
-        for (const b of r.getClientRects()) if (b.bottom > f.top && b.top < f.bottom && b.left < f.right + 8) need = Math.max(need, f.right + 8 - b.left);
+        for (const b of r.getClientRects()) if (b.bottom > f.top && b.top < f.bottom) need = Math.max(need, EN ? b.right + 8 - f.left : f.right + 8 - b.left);
       }
       return need;
     };
@@ -771,8 +774,8 @@ gl_FragColor=mix(vec4(c,1.),vec4(c/max(mix(m,1.,smoothstep(.66,.8,u.y)),.35),a2)
       const fb = foot.querySelector('.footer-bottom');
       if (fb) {
         fb.style.marginInlineEnd = '';
-        const f = box(), b = fb.getBoundingClientRect();
-        if (f.width && f.top < b.top + 2 && f.bottom > b.top && b.left < f.right + 14) fb.style.marginInlineEnd = Math.ceil(f.right + 14 - b.left) + 'px';
+        const f = box(), b = fb.getBoundingClientRect(), over = EN ? b.right + 14 - f.left : f.right + 14 - b.left;
+        if (f.width && f.top < b.top + 2 && f.bottom > b.top && over > 0) fb.style.marginInlineEnd = Math.ceil(over) + 'px';
       }
       requestAnimationFrame(() => { busy = false; });
     };

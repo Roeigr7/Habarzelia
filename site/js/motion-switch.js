@@ -1,6 +1,7 @@
 // One switch for everything that moves by itself (WCAG 2.2.2): the opening film, the embers, the film band, the contact fire and the
 // endless CSS animations. It puts .motion-off on <html>, tells the scripts with a 'hb:motion' event and is remembered between visits.
 // Every endless animation added to the site must join it: CSS ones in the .motion-off rule of main.css, scripts by listening to the event.
+import { t } from './lang.js';
 const KEY = 'hb-motion-off';
 const html = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,7 +10,7 @@ try { if (localStorage.getItem(KEY) === '1') html.classList.add('motion-off'); }
 export const motionOff = () => html.classList.contains('motion-off');
 export const onMotion = (fn) => document.addEventListener('hb:motion', () => fn(motionOff()));
 
-const text = () => (motionOff() ? 'הפעל אנימציה' : 'השהה אנימציה');
+const text = () => (motionOff() ? t('הפעל אנימציה', 'Play animation') : t('השהה אנימציה', 'Pause animation'));
 const buttons = new Set();
 const paint = () => buttons.forEach((b) => { if (b.dataset.motion === 'icon') b.setAttribute('aria-label', text()); else b.setAttribute('aria-checked', String(motionOff())); });
 const wire = (b) => {

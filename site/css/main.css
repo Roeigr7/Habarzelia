@@ -1737,6 +1737,10 @@ button.a11y-row{cursor:pointer}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:var(--bar-h)}
 .nav-list{list-style:none;margin:0;padding:0}
 .nav-cta{min-height:44px;padding:.4em 1.1em;font-size:1rem}
+/* the language switch: beside the button on wide screens, beside the menu button on phones */
+.nav-end{display:flex;align-items:center;gap:.35rem}
+.lang{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--chalk);font:700 1.05rem/1 var(--body);text-decoration:none;transition:color .15s}
+.lang:is(:hover,:focus-visible){color:#ffc85a}.light .lang:is(:hover,:focus-visible){color:var(--chalk);text-decoration:underline;text-underline-offset:.3em}
 /* the button: three forged bars that turn into an X, a little larger than the bars */
 .menu-btn{display:none;position:relative;width:48px;height:48px;padding:0;border:0;background:none;color:var(--chalk);cursor:pointer;place-items:center}
 .menu-btn span{width:24px;height:19px;background:currentColor;-webkit-mask:var(--bars) center/100% 100% no-repeat;mask:var(--bars) center/100% 100% no-repeat;transition:transform .28s var(--ease),opacity .18s;--bars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 19'%3E%3Cpath d='M0 1.5L5.5 0h13L24 1.5L18.5 3h-13zM0 9.5L5.5 8h13L24 9.5L18.5 11h-13zM0 17.5L5.5 16h13L24 17.5L18.5 19h-13z'/%3E%3C/svg%3E")}
@@ -1755,6 +1759,7 @@ button.a11y-row{cursor:pointer}
 }
 @media (max-width:1060px){
   .menu-btn{display:grid}.nav-cta{display:none}
+  .nav-end{order:-1;margin-inline:-.7rem auto}
   /* right to left: the button on the right edge, the name in the middle, the mark on the left edge */
   .nav>nav{order:-1;margin-inline-start:-12px}
   .nav .brand span{position:absolute;left:50%;top:calc(var(--bar-h)/2);transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
@@ -1822,3 +1827,13 @@ body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
 .facts .facts__wide{grid-column:1/-1}
 /* phone: keep as many of the watching visitors in view as possible */
 @media (max-width:899px){.page-hero--crowd .hero__media img{object-position:30% 45%}}
+/* English pages (/en/). Their stylesheet is this one turned left to right by scripts/ltr.cjs; only what turning cannot do is written here */
+html[lang="en"] :is(.ico-arrow,.carousel__btn svg,.lightbox__nav svg){scale:-1 1}
+html[lang="en"] .forge-divider{transform:scaleX(-1)}
+html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),12.2vw)}
+html[lang="en"] .hero__side .lead{height:auto}
+@media (max-width:400px){html[lang="en"] .site-header .brand small{font-size:.72rem}}
+@media (min-width:1000px){html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),6.4vw)}}
+@media (min-width:1061px){html[lang="en"] .site-header :is(.brand small,.nav-cta){white-space:nowrap}}
+@media (min-width:1061px) and (max-width:1200px){html[lang="en"] .nav{gap:.5rem}html[lang="en"] .nav-list a{padding-inline:.5rem}html[lang="en"] .hero__side .lead{max-width:25rem}}
+@media (max-width:350px){html[lang="en"] .site-header .brand small{display:none}}

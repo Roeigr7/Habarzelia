@@ -105,6 +105,7 @@ document.addEventListener('click', (e) => {
 ['pointerenter', 'pointerdown', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => {
   const b = e.target.closest?.('[data-video]');
   if (!b || b.__warm) return;
+  if (e.pointerType === 'touch' && b.closest('.reviews__list')) return; // a finger there is usually swiping the row, not opening the film
   b.__warm = document.createElement('video');
   b.__warm.preload = 'auto'; b.__warm.muted = true; b.__warm.src = b.dataset.video;
   new Image().src = b.dataset.videoPoster;

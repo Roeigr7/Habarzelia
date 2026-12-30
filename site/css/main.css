@@ -1822,3 +1822,7 @@ body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
 .facts .facts__wide{grid-column:1/-1}
 /* phone: keep as many of the watching visitors in view as possible */
 @media (max-width:899px){.page-hero--crowd .hero__media img{object-position:30% 45%}}
+/* course page: filmed words of students, the review cards with a film on top */
+.review--film .video-thumb img{aspect-ratio:16/9}
+.review--film .video-thumb__play{inset-inline-start:auto;inset-inline-end:.7rem;bottom:.7rem;padding:.5rem .9rem}
+.review--film .review__text{font-size:var(--s1);line-height:1.45}

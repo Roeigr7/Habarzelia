@@ -88,6 +88,11 @@ const map = path.join(dist, 'sitemap.xml');
 const xml = fs.readFileSync(map, 'utf8');
 if (!xml.includes('/en/')) fs.writeFileSync(map, xml.replace(/( *<url><loc>https:\/\/habarzelia\.com)(\/[^<]*<\/loc>.*<\/url>)/g, '$1$2\n$1/en$2'));
 
+// every old address has an English twin too (the old site had /en/ in front of the same Hebrew names)
+const red = path.join(dist, '_redirects');
+const lines = fs.readFileSync(red, 'utf8').trim().split('\n');
+fs.writeFileSync(red, [...lines, ...lines.filter((l) => /^\/(?!en\/)\S+\s+\/\S*\s+30\d/.test(l)).map((l) => l.replace(/^(\S+\s+)\//, '$1/en/').replace(/^/, '/en'))].join('\n') + '\n');
+
 console.log(`english: ${pages.length} pages`);
 if (missing.size) {
   console.warn(`\n!!! ${missing.size} Hebrew texts have no English yet (shown in Hebrew under /en/). Add them to src/en/:`);

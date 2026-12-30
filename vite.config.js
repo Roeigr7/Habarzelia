@@ -22,7 +22,6 @@ const pages = {
   art_rivet: 'articles/rivet/index.html',
   art_iron: 'articles/iron/index.html',
   art_knife_metallurgy: 'articles/knife-metallurgy/index.html',
-  art_nail: 'articles/nail/index.html',
   notFound: '404.html',
 };
 

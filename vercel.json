@@ -226,12 +226,12 @@
     },
     {
       "source": "/post/grow-your-blog-community",
-      "destination": "/articles/nail/",
+      "destination": "/articles/",
       "permanent": true
     },
     {
       "source": "/post/grow-your-blog-community/",
-      "destination": "/articles/nail/",
+      "destination": "/articles/",
       "permanent": true
     },
     {

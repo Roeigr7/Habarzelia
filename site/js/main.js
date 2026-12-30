@@ -296,26 +296,10 @@ document.addEventListener('click', async (e) => {
   dlg.showModal();
 });
 
-/* ---------- gallery filter ---------- */
-const tabs = document.querySelector('[data-tabs]');
-if (tabs) {
-  const said = document.createElement('p'); // tells screen readers what the filter did
-  said.className = 'sr-only'; said.setAttribute('role', 'status');
-  tabs.after(said);
-  tabs.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const f = b.dataset.filter;
-    document.querySelectorAll('[data-cat]').forEach((fig) => { fig.hidden = f !== 'all' && fig.dataset.cat !== f; });
-    galleryLayout();
-    said.textContent = `מוצגות ${document.querySelectorAll('[data-cat]:not([hidden])').length} תמונות`;
-  });
-}
-
 /* ---------- gallery on phones: a varied two-column mosaic. Short and square tiles stagger left and right,
    every fifth tile runs across both columns; wide slots take landscape photos and tall slots portrait ones,
    so little is cropped. Each photo's crop point (--fp) keeps heads and the hot iron in frame ---------- */
+const shape = (f) => { const i = f.querySelector('img'); const w = +i.getAttribute('width'), h = +i.getAttribute('height'); return w > h * 1.08 ? 'land' : h > w * 1.08 ? 'port' : 'sq'; };
 function galleryLayout() {
   const box = document.querySelector('.masonry');
   if (!box) return;
@@ -323,7 +307,6 @@ function galleryLayout() {
   const SIZES = ['g-l', 'g-sq', 'g-t', 'g-w', 'g-b'];
   figs.forEach((f) => { f.classList.remove(...SIZES); f.style.order = ''; f.style.gridColumn = ''; f.style.gridRow = ''; });
   if (!matchMedia('(max-width: 759px)').matches) { galleryWide(figs.filter((f) => !f.hidden)); return; }
-  const shape = (f) => { const i = f.querySelector('img'); const w = +i.getAttribute('width'), h = +i.getAttribute('height'); return w > h * 1.08 ? 'land' : h > w * 1.08 ? 'port' : 'sq'; };
   const queue = figs.filter((f) => !f.hidden);
   // phones: two columns placed by hand, right column short / left tall, alternating, now and then one photo across both
   const SPAN = { 'g-l': 3, 'g-sq': 4, 'g-t': 5, 'g-w': 4, 'g-b': 6 };
@@ -374,7 +357,14 @@ function galleryWide(figs) {
   const sizes = figs.map((_, i) => (i < figs.length - cols * 2 && PATTERN[i % every]) || [1, 1]);
   let short = (cols - (sizes.reduce((sum, [w, h]) => sum + w * h, 0) % cols)) % cols;
   for (let i = 1; short && i < sizes.length; i += 2) if (sizes[i][0] * sizes[i][1] === 1) { sizes[i] = [2, 1]; short--; }
-  figs.forEach((f, i) => { f.style.gridColumn = `span ${sizes[i][0]}`; f.style.gridRow = `span ${sizes[i][1]}`; });
+  // wide tiles take landscape photos and tall tiles portrait ones, so no piece loses its head or legs
+  const queue = [...figs];
+  sizes.forEach(([w, h], i) => {
+    const want = w > h ? 'land' : h > w ? 'port' : null;
+    const at = want ? Math.max(0, queue.findIndex((f) => shape(f) === want)) : 0;
+    const [f] = queue.splice(at, 1);
+    f.style.order = String(i); f.style.gridColumn = `span ${w}`; f.style.gridRow = `span ${h}`;
+  });
 }
 galleryLayout();
 ['(max-width: 759px)', '(min-width: 1100px)'].forEach((q) => matchMedia(q).addEventListener?.('change', galleryLayout));

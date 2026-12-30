@@ -131,6 +131,21 @@ function startReelVideo() {
   onMotion(go);
 }
 
+/* ---------- short silent clips inside a photo grid: fetched when about to come in, play only while seen ---------- */
+document.querySelectorAll('.clip__video').forEach((v) => {
+  if (reduce || navigator.connection?.saveData) return;
+  v.muted = true; v.defaultMuted = true;
+  v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
+  let shown = false;
+  const go = () => {
+    if (!shown || motionOff()) { v.pause(); return; }
+    if (!v.src) v.src = v.dataset.src;
+    v.play().catch(() => {});
+  };
+  new IntersectionObserver(([en]) => { shown = en.isIntersecting; go(); }, { rootMargin: '120px 0px' }).observe(v);
+  onMotion(go);
+});
+
 /* ---------- FAQ: answer opens downward in step with the icon turn ---------- */
 document.querySelectorAll('.faq details').forEach((d) => {
   const sum = d.querySelector('summary');

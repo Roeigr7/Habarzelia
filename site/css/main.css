@@ -305,6 +305,10 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 @media (min-width:760px){.gallery-row{grid-template-columns:repeat(4,1fr)}}
 .gallery-row img{width:100%;aspect-ratio:1;object-fit:cover}
 .split .gallery-row{grid-template-columns:repeat(2,1fr)}
+.clip{position:relative;aspect-ratio:1;overflow:hidden}
+.clip__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.clip__video.is-playing{opacity:1}
+.gallery-row .clip .motion-ctl{bottom:.5rem;right:.5rem}
 .timeline{list-style:none;padding:0;margin:0;display:grid;gap:1.8rem;border-inline-start:2px solid var(--seam);padding-inline-start:1.6rem}
 .timeline li{position:relative}
 .timeline li::before{content:"";position:absolute;inset-inline-start:calc(-1.6rem - 6px);top:.4rem;width:10px;height:10px;background:var(--ember)}

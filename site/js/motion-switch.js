@@ -11,7 +11,7 @@ export const onMotion = (fn) => document.addEventListener('hb:motion', () => fn(
 
 const text = () => (motionOff() ? 'הפעל אנימציה' : 'השהה אנימציה');
 const buttons = new Set();
-const paint = () => buttons.forEach((b) => { if (b.dataset.motion === 'icon') b.setAttribute('aria-label', text()); else b.textContent = text(); });
+const paint = () => buttons.forEach((b) => { if (b.dataset.motion === 'icon') b.setAttribute('aria-label', text()); else b.setAttribute('aria-checked', String(motionOff())); });
 const wire = (b) => {
   buttons.add(b);
   b.addEventListener('click', () => {
@@ -23,18 +23,24 @@ const wire = (b) => {
   });
 };
 
+const ICON = '<button type="button" data-motion="icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path class="ico-pause" d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/><path class="ico-go" d="M7 4l13 8-13 8z"/></svg></button>';
+
+// the pause button sits inside every place that moves: the opening banner, the film band and the contact fire.
 // with reduced motion nothing moves by itself, so there is nothing to stop and no button
 export function initMotionSwitch() {
-  if (reduced) return;
-  const hero = document.querySelector('.hero:not(.page-hero) .hero__inner');
-  if (hero) {
+  const sw = document.querySelector('#a11y-pop [data-motion]');
+  if (reduced) { if (sw) sw.hidden = true; return; }
+  const add = (parent, cls) => {
     const bar = document.createElement('div');
-    bar.className = 'hero__film-ctl';
-    bar.innerHTML = '<button type="button" data-motion="icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path class="ico-pause" d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/><path class="ico-go" d="M7 4l13 8-13 8z"/></svg></button>';
-    hero.prepend(bar);
+    bar.className = cls;
+    bar.innerHTML = ICON;
+    parent.prepend(bar);
     wire(bar.firstChild);
-  }
-  const foot = document.querySelector('.site-footer [data-motion]');
-  if (foot && document.querySelector('.contact-fire, .hero:not(.page-hero)')) { foot.hidden = false; wire(foot); }
+  };
+  const hero = document.querySelector('.hero:not(.page-hero) .hero__inner');
+  if (hero) add(hero, 'hero__film-ctl');
+  // first in the section, so the keyboard meets it before the moving part
+  document.querySelectorAll('.reel, .contact').forEach((s) => { if (s.querySelector('.reel__video, .contact-fire')) add(s, 'motion-ctl'); });
+  if (sw) wire(sw);
   paint();
 }

@@ -1732,3 +1732,117 @@ html{scroll-padding-bottom:6.5rem}
 .privacy-pop p{margin:0}
 .privacy-pop a{color:var(--flame)}
 .privacy-pop .sent-pop__x:not(#x){position:absolute;width:44px;height:44px}
+
+/* ===== 12-30 Roei: pause buttons inside what moves, two round footer buttons, captions on request, frosted header ===== */
+.motion-ctl{position:absolute;z-index:3;bottom:1.1rem;right:max(.9rem,calc((100% - var(--wrap))/2))}
+.motion-ctl button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgb(236 231 219/.35);border-radius:50%;background:rgb(14 14 15/.55);color:#ece7db;cursor:pointer;transition:color .2s,border-color .2s}
+.motion-ctl button:hover{color:#ffb21e;border-color:#ffb21e}
+.motion-ctl svg{width:20px;height:20px}
+.foot-tools{display:flex;gap:.8rem;margin-bottom:.5rem}
+.foot-tool{display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid var(--seam);border-radius:50%;background:radial-gradient(circle at 50% 20%,var(--surf-4),var(--surf-1));color:var(--flame);cursor:pointer;transition:border-color .25s,transform .25s var(--ease)}
+.foot-tool:hover{border-color:var(--flame);transform:translateY(-2px)}
+.foot-tool svg{width:25px;height:25px}
+.foot-tool .ico-moon,.light .foot-tool .ico-sun{display:none}
+.light .foot-tool .ico-moon{display:block}
+.hero__cap{visibility:hidden}.caps-on .hero__cap{visibility:visible}
+.site-header.is-solid::before{background:rgb(28 29 31/.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+/* the accessibility panel */
+.a11y-pop{width:min(25rem,calc(100% - 2rem))}
+.a11y-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:60px;padding:.5rem 0;border:0;border-bottom:1px solid var(--seam);background:none;color:var(--chalk);font:700 var(--s0)/1.3 var(--body);text-align:start}
+button.a11y-row{cursor:pointer}
+.a11y-row[hidden]{display:none}
+.a11y-row i{position:relative;flex:none;width:48px;height:28px;border-radius:14px;border:2px solid var(--dim);transition:background-color .2s,border-color .2s}
+.a11y-row i::after{content:"";position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:transform .2s,background-color .2s}
+.a11y-row[aria-checked="true"] i{background:#f5921c;border-color:#f5921c}
+.a11y-row[aria-checked="true"] i::after{background:#16120a;transform:translateX(-20px)}
+.a11y-sizes{display:flex;gap:.4rem;align-items:center}
+.a11y-sizes button{width:44px;height:44px;padding:0;border:1px solid var(--dim);border-radius:50%;background:none;color:var(--chalk);font:700 16px/1 var(--body);cursor:pointer}
+.a11y-sizes button:nth-child(2){font-size:20px}.a11y-sizes button:nth-child(3){font-size:25px}
+.a11y-sizes button[aria-pressed="true"]{background:#f5921c;border-color:#f5921c;color:#16120a}
+.a11y-pop p{margin-top:1.1rem}
+.txt-1{font-size:112.5%}.txt-2{font-size:125%}
+.links-on a:not(.btn):not(.brand):not(.wa-float):not(.scroll-cue){text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:.2em!important}
+
+/* ===== 12-30 Roei: the light design. Class .light on <html> (js/theme.js, set before paint in head.html).
+   Same steel scale turned light: greys into whites. Orange text gets a darker iron so it reads on white.
+   Bands that ARE a photo or a film (services cards, quote band, lightbox, gallery captions) keep their dark plate and light words. ===== */
+:root.light{color-scheme:light;
+  --plate:#f3f4f5;--plate-2:#e9ebed;--plate-3:#d2d6da;--seam:#b6bcc2;
+  --chalk:#1f2225;--ash:#3b3f44;--dim:#54595f;
+  --flame:#a43f00;--whitehot:#7d3000;
+  --surf-0:#e1e4e7;--surf-1:#e8eaed;--surf-2:#eef0f2;--surf-3:#f4f5f6;--surf-4:#fbfbfc;--surf-5:#fff}
+.light :is(.reel,#services .board,.lightbox,.vdialog,.masonry,.video-thumb){--chalk:#ece7db;--ash:#c4beb2;--dim:#b9b4aa;--flame:#ffb21e;--whitehot:#fff1c9;--seam:#4a5157}
+.light .lightbox,.light .vdialog{color-scheme:dark}
+.light body{background-image:none}
+.light :is(.skip,::selection){color:#16120a}
+/* section plates */
+.light #services:not(#x){background:#eceef0}
+.light section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg,#fff,#f1f2f4)}
+.light .works:not(#x){background:linear-gradient(180deg,#e6e9ec,#eceef0)}
+.light .section.reviews:not(#x){background:#fafafb}
+.light :is(section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]):not(#x){background:#e6e8eb}
+.light .faq details:not(:last-child){border-bottom-color:var(--seam)}
+.light .faq .ico-plus{fill:#6b7077}
+.light .faq details.is-open .ico-plus,.light .faq summary:hover .ico-plus{fill:var(--flame)}
+.light .facts div{background:#fff}
+.light .facts dt{color:var(--flame)}
+.light .carousel__progress{background:rgb(31 34 37/.18)}
+.light .carousel__btn{color:#5f656b}
+.light .carousel__btn:hover{color:var(--flame)}
+.light .review__stars{color:#a85a00}
+.light .bar-cold{fill:#a3a9af}
+/* headings: the heat crosses them in darker irons */
+.light .heat{background-image:linear-gradient(to left,#a43f00 0%,#c04c04 25%,#d9650c 45%,var(--chalk) 56%,var(--chalk) 100%)}
+.light .heat[data-forged]{background-image:linear-gradient(220deg,#a43f00 calc(var(--tip) - 170px),#c04c04 calc(var(--tip) - 60px),#d9650c calc(var(--tip) - 12px),#f5821f var(--tip),var(--chalk) calc(var(--tip) + 6px),var(--chalk) 100%)}
+/* header and menu */
+.light .site-header.is-solid::before{background:rgb(250 250 251/.84)}
+.light .menu-btn span{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 19'%3E%3Cpath fill='%231f2225' d='M0 1.5L5.5 0h13L24 1.5L18.5 3h-13zM0 9.5L5.5 8h13L24 9.5L18.5 11h-13zM0 17.5L5.5 16h13L24 17.5L18.5 19h-13z'/%3E%3C/svg%3E")}
+.light .menu-btn[aria-expanded="true"] span{background:none}
+@media (min-width:1061px){.light .nav-list a:not(.btn):is(:hover,:focus-visible,[aria-current="page"]){color:var(--flame)}}
+@media (max-width:1060px){
+  .light .site-header:not(.is-solid){background-image:linear-gradient(rgb(250 250 251/.86),rgb(250 250 251/.76) 70%,rgb(250 250 251/0))}
+  .light .nav-list:not(#x){background:radial-gradient(135% 90% at 0% 106%,rgb(255 130 50/.3),rgb(255 130 50/.1) 42%,transparent 72%),#f6f7f8}
+  .light .nav-list::before{background:#f6f7f8}
+  .light .nav-list a:not(.btn){border-bottom-color:var(--plate-3)!important}
+}
+/* home banner: the photo and the film melt into a light plate, dark words on it */
+.light .hero:not(.page-hero),.light .hero:not(.page-hero) .hero__media{background:#f1f2f4}
+.light .hero:not(.page-hero)::before,.light .hero.has-film:not(.page-hero)::before{background:linear-gradient(to top,rgb(241 242 244/.97) 0%,rgb(241 242 244/.92) 34%,rgb(241 242 244/.72) 45%,rgb(241 242 244/.3) 55%,transparent 66%)}
+@media (min-width:1000px){.light .hero:not(.page-hero)::before,.light .hero.has-film:not(.page-hero)::before{background:linear-gradient(to left,rgb(241 242 244/.97) 0%,rgb(241 242 244/.92) 34%,rgb(241 242 244/.66) 45%,rgb(241 242 244/.2) 56%,transparent 66%)}}
+.light .has-film .hero__media::after{background:linear-gradient(rgb(250 250 251/.8),rgb(250 250 251/.45) 45%,transparent)}
+.light .hero__film-ctl svg{filter:drop-shadow(0 0 3px rgb(255 255 255/.9))}
+/* inner pages: photo, then the title on a light plate */
+.light .page-hero{background:#f1f2f4}
+.light .page-hero .hero__media::after{background:linear-gradient(to top,#f1f2f4 0%,rgb(241 242 244/.4) 16%,transparent 36%)}
+.light .page-hero .hero__media::before{background:linear-gradient(rgb(250 250 251/.86),rgb(250 250 251/.4) 55%,transparent)}
+.light .page-hero .wrap::before{background:linear-gradient(to left,#f5821f,#c04c04 55%,#7a2e12)}
+@media (min-width:1000px){.light .page-hero:not(.page-hero--text) .hero__media::after{background:linear-gradient(to top,rgb(241 242 244/.97) 0%,rgb(241 242 244/.9) 20%,rgb(241 242 244/.55) 34%,transparent 52%)}}
+/* contact */
+.light .section.contact:not(#x){background:linear-gradient(180deg,#f7f8f9,#eceef0)}
+.light .contact form.form:not(#x){background:rgb(255 255 255/.86)}
+.light .contact .field :is(input,select,textarea){background-color:#f6f7f8;color:#1f2225;border-color:#868c93;border-bottom-color:#5f656b}
+.light .contact .field :is(input,select,textarea):is(:hover,:focus){background-color:#fff}
+.light .contact .field :is(input,select,textarea):focus{border-color:#c04c04}
+.light .contact .field :is(input,textarea)::placeholder{color:#5d6268}
+.light .contact .field select option{background:#fff;color:#1f2225}
+.light .contact .field select::picker(select){background:#fff;border-color:#868c93;box-shadow:0 18px 40px rgb(0 0 0/.18)}
+.light .contact .field select option:is(:hover,:focus-visible){color:#1f2225}
+.light .contact .field select option:checked{color:var(--flame)}
+.light :is(.contact__or::before,.contact__or::after){background:var(--seam)}
+.light .form__status.is-ok,.light .form__status.is-ok strong{color:#14633d}
+.light :is(.form__status.is-error,.field__err,.field.is-invalid label){color:#a81e14}
+.light .form__status.is-error a{color:#a81e14}
+.light .sent-pop__box{background:#fafafb;border-color:var(--plate-3)}
+.light .privacy-pop::backdrop{background:rgb(40 43 47/.5)}
+.light .sent-pop__x:not(#x){background:#e1e4e7}
+/* sign-up bar, footer, loading screen */
+.light .cta-bar{background:rgb(250 250 251/.98);border-top-color:var(--plate-3)}
+.light .footer-bottom a,.light .site-footer .footer-bottom a.credit,.light .footer-bottom .legal-links:not(#x){color:var(--dim)}
+.light .footer-bottom .legal-links a+a{border-inline-start-color:var(--seam)}
+.light:is(.is-loading) .loader,.light .loader.is-done{background:radial-gradient(ellipse 95% 62% at 50% 112%,rgb(255 150 60/.5) 0,rgb(255 170 90/.24) 36%,transparent 90%),#f3f4f5}
+.light .loader__ring{background:conic-gradient(#8a3b1e 0,#d9650c calc(var(--p,0)*45%),#f5821f calc(var(--p,0)*80%),#ffb21e calc(var(--p,0)*100%),rgb(31 34 37/.14) calc(var(--p,0)*100% + .15%))}
+/* the live fire carries its own transparency on the light plate (main.js) */
+.light .contact-fire.is-live{background:none;mix-blend-mode:normal}
+@media (min-width:1000px){.light .hero__film-ctl button{color:#fff}.light .hero__film-ctl svg{filter:drop-shadow(0 0 2px rgb(0 0 0/.85)) drop-shadow(0 1px 5px rgb(0 0 0/.6))}.light .hero__film-ctl .slash{stroke:#fff}}
+.light .btn--ghost,.light .btn--ghost:is(:hover,:focus-visible){color:#f1ece2}
+.light .btn--ghost svg{color:#ffb21e}

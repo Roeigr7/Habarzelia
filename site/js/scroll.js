@@ -1,5 +1,6 @@
 // Scroll-driven forging. Lenis smooth scroll + GSAP ScrollTrigger.
 import { buildBar } from './forge-bars.js';
+import { isLight, onTheme } from './theme.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -33,6 +34,18 @@ function heatColor(h) {
 let lenis = null;
 function smooth() {}
 
+/* ---- title letters: resting colour, the flash of heat, and the ramp the hot letters keep (darker irons on the light design) ---- */
+const inks = () => (isLight()
+  ? { rest: '#1f2225', flash: '#f5821f', ramp: ['#8a3205', '#a83f04', '#c04c04', '#cc5606'] }
+  : { rest: '#ece7db', flash: '#fff4d6', ramp: ['#ffe2a2', '#ffb21e', '#ff9a1f', '#f5821f'] });
+// paints the letters: hot ones along the ramp, the others in the resting colour; again whenever the theme changes
+function heatLetters(tl, all, hot, at) {
+  const end = (c) => { const { rest, ramp } = inks(), i = hot.indexOf(c); return i < 0 ? rest : gsap.utils.interpolate(ramp, i / Math.max(1, hot.length - 1)); };
+  gsap.set(all, { color: inks().rest });
+  all.forEach((c, k) => tl.to(c, { keyframes: [{ color: inks().flash, duration: 0.18 }, { color: end(c), duration: 0.3 }], ease: 'power2.out' }, at(k)));
+  onTheme(() => { tl.progress(1); all.forEach((c) => { c.style.color = end(c); }); });
+}
+
 /* ---- hero title: each line is drawn up out of the dark, letters glowing then cooling ---- */
 function heroTitle() {
   const h = document.querySelector('.hero__title');
@@ -46,19 +59,15 @@ function heroTitle() {
   const tl = gsap.timeline({ onComplete: () => gsap.set(lines, { clearProps: 'clipPath' }) });
   tl.call(() => document.documentElement.classList.remove('hero-wait'), null, 0);
   const all = [...h.querySelectorAll('.ch')];
-  // the finished title holds a gradient across the letters, white-gold to ember
-  const tone = (k) => gsap.utils.interpolate(['#ffe2a2', '#ffb21e', '#ff9a1f', '#f5821f'], k);
   lines.forEach((line, i) => {
     const chars = line.querySelectorAll('.ch');
     tl.fromTo(chars,
-      { yPercent: 118, rotate: 6, opacity: 1, color: '#ece7db' },
+      { yPercent: 118, rotate: 6, opacity: 1 },
       { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.02 }, i * 0.16);
   });
   // a wave of heat runs through the letters in reading order (right → left)
-  all.forEach((c, k) => {
-    const at = 0.45 + k * 0.03;
-    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: tone(k / Math.max(1, all.length - 1)), duration: 0.3 }], ease: 'power2.out' }, at);
-  });
+  // the finished title holds a gradient across the letters
+  heatLetters(tl, all, all, (k) => 0.45 + k * 0.03);
   return split;
 }
 
@@ -72,15 +81,9 @@ function pageTitle() {
   h.classList.add('split');
   const all = [...h.querySelectorAll('.ch')];
   const hot = all.filter((c) => c.closest('.hot'));
-  const tone = (k) => gsap.utils.interpolate(['#ffe2a2', '#ffb21e', '#ff9a1f', '#f5821f'], k);
   // the title slides in with CSS; here only the heat runs through it once it has landed
   const tl = gsap.timeline({ delay: 0.2 });
-  gsap.set(all, { color: '#ece7db' });
-  all.forEach((c, k) => {
-    const i = hot.indexOf(c);
-    const end = i < 0 ? '#ece7db' : tone(i / Math.max(1, hot.length - 1));
-    tl.to(c, { keyframes: [{ color: '#fff4d6', duration: 0.18 }, { color: end, duration: 0.3 }], ease: 'power2.out' }, 0.7 + k * 0.045);
-  });
+  heatLetters(tl, all, hot, (k) => 0.7 + k * 0.045);
 }
 
 /* ---- headings fill from chalk-white to forge colour with the scroll, and empty again going up ---- */

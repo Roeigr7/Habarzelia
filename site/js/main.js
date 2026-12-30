@@ -1,8 +1,10 @@
 import { createSparks } from './sparks.js';
 import { buildBar } from './forge-bars.js';
 import { initMotionSwitch, motionOff, onMotion } from './motion-switch.js';
+import { initTheme, isLight, onTheme } from './theme.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+initTheme();
 initMotionSwitch();
 
 /* ---------- forged bars above the headings (static geometry; scroll.js heats them) ---------- */
@@ -671,12 +673,16 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 v;uniform sampler2D t;uniform sampler2D N;uniform vec4 O;uniform float A;
+varying vec2 v;uniform sampler2D t;uniform sampler2D N;uniform vec4 O;uniform float A;uniform float L;
 void main(){vec2 u=vec2(v.x,1.-v.y);float k=smoothstep(.80,.30,u.y)*A;vec2 q=vec2(u.x*18.,u.y*6.)/64.;
 float a=texture2D(N,q+vec2(0.,O.x)).r*.65+texture2D(N,q*2.+vec2(.37,O.y)).g*.35-.5;
 float b=texture2D(N,q*1.5+vec2(.61,O.z)).g*.65+texture2D(N,q*3.+vec2(.13,O.y)).r*.35-.5;
 vec3 c=texture2D(t,u+vec2(a*.032,b*.075)*k).rgb;
-gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
+c*=1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k;
+// light design: the black behind the flames becomes see-through, the coals stay solid, as a mound that gets lower towards both sides
+float m=max(c.r,max(c.g,c.b)),d=abs(u.x-.5);
+float a2=max(smoothstep(.06,.75,m),smoothstep(.70+d*.95,.82+d*1.05,u.y));
+gl_FragColor=mix(vec4(c,1.),vec4(c/max(mix(m,1.,smoothstep(.66,.8,u.y)),.35),a2),L);}`;
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
@@ -685,7 +691,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uO = gl.getUniformLocation(pr, 'O'), uA = gl.getUniformLocation(pr, 'A');
+    const uO = gl.getUniformLocation(pr, 'O'), uA = gl.getUniformLocation(pr, 'A'), uL = gl.getUniformLocation(pr, 'L');
     const noise = new Uint8Array(64 * 64 * 4);
     for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 256;
     gl.activeTexture(gl.TEXTURE1);
@@ -707,7 +713,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
       const frame = (dt) => {
         T += dt; amp = Math.min(1, amp + dt / 1.4);
         const e = amp * amp * (3 - 2 * amp);
-        gl.uniform1f(uA, e);
+        gl.uniform1f(uA, e); gl.uniform1f(uL, isLight() ? 1 : 0);
         gl.uniform4f(uO, (T * 0.009) % 1, (T * 0.018) % 1, (T * 0.014) % 1, (T * 0.006) % 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
       draw = (ms) => {
@@ -717,6 +723,7 @@ gl_FragColor=vec4(c*(1.+.12*(texture2D(N,vec2(u.x*.07,O.w)).b-.5)*k),1.);}`;
         if (ms - last > 24) { frame(Math.min(0.05, (ms - last) * 0.001)); last = ms; }
         raf = requestAnimationFrame(draw);
       };
+      onTheme(() => frame(0)); // also when the fire is paused
       window.__fireFrame = frame;
       frame(0);
       box.appendChild(cv); box.classList.add('is-live');

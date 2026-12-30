@@ -1,0 +1,52 @@
+// The two round buttons in the footer: light/dark design, and the accessibility panel (text size, film captions, marked links, stopping motion).
+// Both choices are remembered. head.html puts the classes on <html> before the first paint, so a saved choice never flashes.
+const html = document.documentElement;
+const save = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private mode: not remembered */ } };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const isLight = () => html.classList.contains('light');
+// colours that scripts write themselves (the hero letters) follow the theme by listening here
+export const onTheme = (fn) => document.addEventListener('hb:theme', fn);
+
+export function initTheme() {
+  const btn = document.querySelector('[data-theme]');
+  if (btn) {
+    const paint = () => {
+      const t = isLight() ? 'מעבר לעיצוב כהה' : 'מעבר לעיצוב בהיר';
+      btn.setAttribute('aria-label', t); btn.title = t;
+      document.querySelector('meta[name="theme-color"]').content = isLight() ? '#f3f4f5' : '#1c1d1f';
+    };
+    paint();
+    btn.addEventListener('click', () => {
+      const flip = () => {
+        html.classList.toggle('light');
+        save('hb-theme', isLight() && 'light');
+        paint();
+        document.dispatchEvent(new CustomEvent('hb:theme'));
+      };
+      if (document.startViewTransition && !still) document.startViewTransition(flip); else flip();
+    });
+  }
+
+  const open = document.querySelector('[data-a11y]');
+  const pop = document.getElementById('a11y-pop');
+  if (!open || !pop) return;
+  const sizes = [...pop.querySelectorAll('[data-size]')];
+  const flags = [...pop.querySelectorAll('[data-flag]')]; // caps: words on the opening film; links: marked links
+  const paint = () => {
+    const cur = html.classList.contains('txt-2') ? '2' : html.classList.contains('txt-1') ? '1' : '0';
+    sizes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === cur)));
+    flags.forEach((b) => b.setAttribute('aria-checked', String(html.classList.contains(`${b.dataset.flag}-on`))));
+  };
+  paint();
+  sizes.forEach((b) => b.addEventListener('click', () => {
+    html.classList.remove('txt-1', 'txt-2');
+    if (b.dataset.size !== '0') html.classList.add(`txt-${b.dataset.size}`);
+    save('hb-text', b.dataset.size !== '0' && b.dataset.size);
+    paint();
+    dispatchEvent(new Event('resize'));
+  }));
+  flags.forEach((b) => b.addEventListener('click', () => { save(`hb-${b.dataset.flag}`, html.classList.toggle(`${b.dataset.flag}-on`) && '1'); paint(); }));
+  open.addEventListener('click', () => pop.showModal());
+  pop.addEventListener('click', (e) => { if (e.target === pop || e.target.closest('[data-close]')) pop.close(); });
+}

@@ -1,8 +1,8 @@
 // The top bar and the menu. Three states, two classes on .site-header (all the looks are in the last block of main.css):
 //   clear     at the top of the page, over the picture
-//   is-away   the page moves down: the bar slides out
-//   is-black  the page moves up: the bar slides back down on a black plate; at the very top the plate slides off again
-// The floating phone moves opposite to the bar (.floats.is-out): it rises out of the WhatsApp button when the bar leaves and slips back into it when the bar returns.
+//   is-black  the page moves down: a black plate slides down behind the words, and the bar stays
+//   is-away   the page moves back up: the bar slides out; it returns when the page moves down again, or clear at the very top
+// The floating phone moves opposite to the bar (.floats.is-out): it comes out of the WhatsApp button when the bar leaves and goes back into it when the bar returns.
 const TOP = 6;    // this close to the top the bar is clear
 const NUDGE = 10; // px of steady movement in one direction before the bar answers, so a trembling finger never makes it flicker
 
@@ -20,19 +20,23 @@ export function initHeader() {
   const pos = () => Math.max(0, Math.min(scrollY, tall - innerHeight));
 
   const BAR = 76;
-  let last = 0, run = 0, away = false, gone = 0, held = 0;
+  let last = 0, run = 0, away = false, left = 0, held = 0;
   const show = () => {
-    clearTimeout(gone);
-    if (away) { away = false; bar.classList.remove('is-away'); floats?.classList.remove('is-out'); }
-    bar.classList.toggle('is-black', pos() > TOP);
+    const black = pos() > TOP;
+    if (away) {
+      // back at the very top: the plate comes off while the bar is still out of sight, so it slides in already clear
+      if (!black && performance.now() - left > 420) { bar.classList.remove('is-black'); void bar.offsetWidth; }
+      away = false;
+      bar.classList.remove('is-away');
+      floats?.classList.remove('is-out');
+    }
+    bar.classList.toggle('is-black', black);
   };
   const hide = () => {
     if (away) return;
-    away = true;
+    away = true; left = performance.now();
     bar.classList.add('is-away');
     floats?.classList.add('is-out');
-    // the plate goes on only when the bar is out of sight, ready for the way back
-    gone = setTimeout(() => bar.classList.add('is-black'), 420);
   };
   const release = () => { held = 0; last = pos(); run = 0; };
 
@@ -43,8 +47,8 @@ export function initHeader() {
     if (y <= TOP) { run = 0; show(); return; }
     if (!d) return;
     run = Math.sign(d) === Math.sign(run) ? run + d : d;
-    if (run > NUDGE && y > BAR && !isOpen()) hide();
-    else if (run < -NUDGE && away) show();
+    if (run < -NUDGE && y > BAR && !isOpen()) hide();
+    else if (run > 0 && (away ? run > NUDGE : !bar.classList.contains('is-black'))) show();
   }, { passive: true });
   // a link that glides to a section of this page lands under the bar, so the bar waits there
   document.addEventListener('hb:jump', () => { clearTimeout(held); held = setTimeout(release, 400); show(); });

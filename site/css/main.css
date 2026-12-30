@@ -1843,12 +1843,6 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
 @media (max-width:799px){.footer-bottom .legal-links:not(#x){--lg:.85rem}}
 /* a banner photo whose heads touch its top edge starts lower, below the header */
 .page-hero--drop .hero__media picture{top:3.4rem;height:calc(100% - 3.4rem);-webkit-mask-image:linear-gradient(transparent,#000 2.6rem);mask-image:linear-gradient(transparent,#000 2.6rem)}
-/* 12-30 Roei: a film's still is always its own first frame. In the banners it stands there from the first moment; the photo comes when the film is over or never plays.
-   The files are frames of the films in banner-film.js: a changed film needs new ones */
-.hero__first{background:url(/img/film-first-wide.webp) 50% 0/cover no-repeat}
-.page-hero .hero__first{background-image:url(/img/film-first-course-wide.webp);background-position:50% 30%}
-@media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-first-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-first-course-tall.webp)}}
-@media (prefers-reduced-motion:reduce){.hero__first{display:none}.has-film .hero__media picture{opacity:1}}
 /* 12-30 Roei: the button on a grid film is the visitors' films play button: dark round plate, orange sign; pause while the film runs */
 .gallery-row .gclip .motion-ctl{width:64px;height:64px}
 .gclip .motion-ctl button{width:64px;height:64px;padding:0;display:grid;place-items:center;border:1px solid rgb(236 231 219/.4);border-radius:50%;background:rgb(14 14 15/.62);color:#ffb21e;transition:background-color .2s,border-color .2s}

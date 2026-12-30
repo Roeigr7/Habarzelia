@@ -1,8 +1,7 @@
 // The opening film fills the home banner behind the title: an upright cut on upright screens (scripts/film-tall.py), a wide one elsewhere (scripts/film-wide.py).
 // The course page has a film of its own in the same way: <section class="page-hero" data-film="course"> (scripts/film-course.py).
 // It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
-// Before it starts the banner shows the film's own first frame (12-30 Roei). One button, an icon, mutes and unmutes.
-// When the film is over the banner photo comes back.
+// One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
 import { motionOff, onMotion } from './motion-switch.js';
 import { t } from './lang.js';
 
@@ -75,8 +74,6 @@ export function bannerFilm() {
   v.className = 'hero__film';
   v.muted = true; v.playsInline = true; v.preload = 'auto';
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-  // until the film runs, its first frame stands in the banner (.hero__first, on the page from the start)
-  v.style.opacity = 0;
   const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course';
   const said = course ? SAID_COURSE : SAID;
   v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
@@ -105,11 +102,11 @@ export function bannerFilm() {
   let started = false, came = false, over = false, seen = true;
   const silent = () => { v.muted = true; return v.play().catch(() => {}); };
   const loud = () => playLoud(v);
-  const show = () => { hero.classList.add('has-film'); v.style.opacity = ''; setTimeout(() => hero.querySelector('.hero__first')?.remove(), 900); bar.prepend(btn); bar.append(cap); label(); };
+  const show = () => { hero.classList.add('has-film'); bar.prepend(btn); bar.append(cap); label(); };
 
   // iPhones fetch nothing until play() is called: it runs silently under the loading screen and is rewound at the start
   const ready = new Promise((r) => { v.addEventListener('playing', r, { once: true }); v.addEventListener('error', r, { once: true }); });
-  ready.then(() => { came = !v.error; if (!came) { hero.classList.remove('has-film'); return; } if (started) show(); else v.pause(); });
+  ready.then(() => { came = !v.error; if (!came) return; if (started) show(); else v.pause(); });
   silent();
 
   // Where the browser held the sound back, the first tap or swipe on the page turns it on.
@@ -151,7 +148,6 @@ export function bannerFilm() {
     if (motionOff()) return;
     started = true;
     if (v.error) return;
-    hero.classList.add('has-film');
     if (v.currentTime > 0) v.currentTime = 0;
     if (came) show();
     if (isKeptMuted()) { stopTaps(); if (seen) silent(); } else if (seen) loud().then((ok) => { if (ok) stopTaps(); });

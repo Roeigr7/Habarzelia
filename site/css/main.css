@@ -1015,6 +1015,10 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[a
 @media (min-width:1100px){.reviews__list{grid-template-columns:none;grid-auto-columns:calc((100% - 2rem)/3)}}
 .reviews__ui[hidden]{display:none}
 .reviews__count{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em}
+/* course page: filmed words of students, the review cards with a film on top */
+.review--film .video-thumb img{aspect-ratio:16/9}
+.review--film .video-thumb__play{inset-inline-start:auto;inset-inline-end:.7rem;bottom:.7rem;padding:.5rem .9rem}
+.review--film .review__text{font-size:var(--s1);line-height:1.45}
 /* 12-21 08:35: questions centred as one column (heading and list share the same edges), with a soft mill-scale texture */
 .section:has(>.wrap>.faq)>.wrap>.section-head,.section>.wrap>.faq{max-width:900px;margin-inline:auto}
 section[aria-labelledby="faq-title"],section[aria-labelledby="ws-faq"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),var(--mottle),radial-gradient(120% 90% at 50% 0%,#23262a 0%,transparent 65%),#191b1e}
@@ -1822,7 +1826,3 @@ body.cta-on .floats{transform:translateY(calc(-1*var(--cta-h,72px)))}
 .facts .facts__wide{grid-column:1/-1}
 /* phone: keep as many of the watching visitors in view as possible */
 @media (max-width:899px){.page-hero--crowd .hero__media img{object-position:30% 45%}}
-/* course page: filmed words of students, the review cards with a film on top */
-.review--film .video-thumb img{aspect-ratio:16/9}
-.review--film .video-thumb__play{inset-inline-start:auto;inset-inline-end:.7rem;bottom:.7rem;padding:.5rem .9rem}
-.review--film .review__text{font-size:var(--s1);line-height:1.45}

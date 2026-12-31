@@ -29,9 +29,9 @@ export function initTheme() {
     });
   }
 
-  const open = document.querySelector('[data-a11y]');
+  const open = document.querySelectorAll('[data-a11y]'); // the footer button, and the one the keyboard meets at the top of the page
   const pop = document.getElementById('a11y-pop');
-  if (!open || !pop) return;
+  if (!open.length || !pop) return;
   const sizes = [...pop.querySelectorAll('[data-size]')];
   const flags = [...pop.querySelectorAll('[data-flag]')]; // caps: words on the opening film; links: marked links
   const paint = () => {
@@ -48,6 +48,6 @@ export function initTheme() {
     dispatchEvent(new Event('resize'));
   }));
   flags.forEach((b) => b.addEventListener('click', () => { save(`hb-${b.dataset.flag}`, html.classList.toggle(`${b.dataset.flag}-on`) && '1'); paint(); }));
-  open.addEventListener('click', () => pop.showModal());
+  open.forEach((b) => b.addEventListener('click', () => pop.showModal()));
   pop.addEventListener('click', (e) => { if (e.target === pop || e.target.closest('[data-close]')) pop.close(); });
 }

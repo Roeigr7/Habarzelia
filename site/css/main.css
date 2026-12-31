@@ -54,7 +54,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .wrap{width:min(100% - 2*var(--gutter),var(--wrap));margin-inline:auto}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip{position:absolute;inset-inline-start:1rem;top:-4rem;z-index:400;background:var(--brass);color:var(--plate);padding:.6rem 1rem;font-weight:700}
-.skip:focus{top:1rem}
+.skip:focus{top:1rem}button.skip{border:0;font-family:inherit;font-size:inherit;line-height:inherit;cursor:pointer}
 .lead{font-size:var(--s1);color:var(--chalk);line-height:1.5}
 .muted{color:var(--dim)}
 .link{display:inline-block;font-weight:700;color:var(--chalk);text-decoration:none;padding-block:.4rem}
@@ -304,10 +304,9 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .gclip .video-thumb img{aspect-ratio:1}
 .gclip__video{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .gclip__video.is-playing{opacity:1}
-/* 12-30 Roei: the round pause button stands in the middle instead of the play sign; anywhere else on the picture opens the film window.
-   With reduced motion there is no pause button, so the play sign stays */
-.gallery-row .gclip .motion-ctl{inset:0;margin:auto;width:44px;height:44px}
-.gclip:has(.motion-ctl) .video-thumb__play{border:0;background:none;opacity:0}
+/* 12-30 Roei: our play/pause button stands in the middle instead of the play sign; anywhere else on the picture opens the film window.
+   With reduced motion the button is not there, so the play sign stays */
+.gclip:has(.gclip__ctl) .video-thumb__play{border:0;background:none;opacity:0}
 .timeline{list-style:none;padding:0;margin:0;display:grid;gap:1.8rem;border-inline-start:2px solid var(--seam);padding-inline-start:1.6rem}
 .timeline li{position:relative}
 .timeline li::before{content:"";position:absolute;inset-inline-start:calc(-1.6rem - 6px);top:.4rem;width:10px;height:10px;background:var(--ember)}
@@ -919,7 +918,7 @@ section[aria-labelledby="about-title"]{background:var(--surf-4)}
 /* photo content sections: the deepest step, with a trace of grain */
 section[aria-labelledby="c-path"],section[aria-labelledby="l-price"],section[aria-labelledby="a-path"],section[aria-label="תמונות מהדגמות"]{background:var(--grain),var(--surf-0)}
 /* questions: dark step with a soft lift of light and the same grain */
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain),radial-gradient(130% 80% at 88% 0%,var(--surf-3) 0%,transparent 62%),var(--surf-1)}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-price"],section[aria-labelledby="l-faq"]{background:var(--grain),radial-gradient(130% 80% at 88% 0%,var(--surf-3) 0%,transparent 62%),var(--surf-1)}
 .section.contact{background-color:var(--surf-0)}
 .site-footer{background:var(--surf-1)}
 /* footer bottom on phones: two straight rows from the right edge; the floating button stays */
@@ -937,9 +936,9 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section
 section[aria-labelledby="services-title"]{background:var(--grain-2),var(--surf-3)}
 section[aria-labelledby="about-title"]{background:radial-gradient(120% 90% at 12% 0%,#3a3f45 0%,transparent 60%),var(--surf-4)}
 .section.reviews{background:var(--grain),linear-gradient(180deg,var(--surf-4),var(--surf-2))}
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-4) 0%,transparent 62%),var(--surf-1)}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-price"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-4) 0%,transparent 62%),var(--surf-1)}
 section[aria-labelledby="ws-what"],section[aria-labelledby="c-goal"],section[aria-labelledby="l-what"],section[aria-labelledby="a-story"],section[aria-labelledby="list-h"]{background:linear-gradient(180deg,var(--surf-4),var(--surf-3) 70%)}
-section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[aria-labelledby="a-craft"]{background:var(--grain-2),var(--surf-3)}
+section[aria-labelledby="ws-price"],section[aria-labelledby="a-craft"]{background:var(--grain-2),var(--surf-3)}
 .section.contact{background-color:var(--surf-1)}
 .site-footer{background:var(--surf-0)}
 /* hero back to the brighter version */
@@ -951,7 +950,7 @@ section[aria-labelledby="ws-price"],section[aria-labelledby="c-price"],section[a
 .hero:not(.page-hero) .hero__media img{filter:brightness(1.28)}
 @media (max-width:999px){.hero:not(.page-hero)::before{background:linear-gradient(to top,rgb(14 12 11/.95) 0%,rgb(14 12 11/.84) 30%,rgb(14 12 11/.2) 46%,transparent 55%)}}
 /* questions sit a touch darker than both neighbours */
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-1) 0%,transparent 62%),#191b1e}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-price"],section[aria-labelledby="l-faq"]{background:var(--grain-2),radial-gradient(130% 80% at 88% 0%,var(--surf-1) 0%,transparent 62%),#191b1e}
 /* reviews: lightest step with a soft mill-scale mottle; cards are open, marked only by hot corners like the photos */
 :root{--mottle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 -.015'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23m)'/%3E%3C/svg%3E")}
 :root{--surf-5:#373b41}
@@ -997,7 +996,7 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section
 .review--film .review__text{font-size:var(--s1);line-height:1.45}
 /* 12-21 08:35: questions centred as one column (heading and list share the same edges), with a soft mill-scale texture */
 .section:has(>.wrap>.faq)>.wrap>.section-head,.section>.wrap>.faq{max-width:900px;margin-inline:auto}
-section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]{background:var(--grain-2),var(--mottle),radial-gradient(120% 90% at 50% 0%,#23262a 0%,transparent 65%),#191b1e}
+section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-price"],section[aria-labelledby="l-faq"]{background:var(--grain-2),var(--mottle),radial-gradient(120% 90% at 50% 0%,#23262a 0%,transparent 65%),#191b1e}
 /* contact: a lighter plate, no gloom; the fields are darker wells set into it */
 .section.contact{background:var(--grain),linear-gradient(180deg,var(--surf-4),var(--surf-3))}
 .contact .field input,.contact .field select,.contact .field textarea{background-color:var(--surf-0);border-color:#6a7077;border-bottom-color:#9a9fa6}
@@ -1524,11 +1523,9 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 /* ===== 12-27 accessibility (WCAG 2.1 AA) =====
    Every endless animation on the site must stop under .motion-off (js/motion-switch.js): CSS ones join the rule below, scripts listen to 'hb:motion' */
 .motion-off .hero__glow,.motion-off .scroll-cue svg,.motion-off .hero__film-ctl *{animation-play-state:paused!important}
-/* the pause button beside the speaker, and its quiet twin in the footer */
+/* a stopped film has no sound to turn on */
+.motion-off .hero__film-ctl{visibility:hidden}
 .hero__film-ctl{display:flex;flex-direction:row;align-items:center;direction:ltr;min-height:48px;width:100%}
-.hero__film-ctl [data-motion]{width:48px}
-.hero__film-ctl [data-motion] svg{width:26px;height:26px}
-.ico-go,.motion-off .ico-pause{display:none}.motion-off .ico-go{display:block}
 /* the film's words, on a dark plate, growing upwards when they need a second line */
 .hero__cap{position:relative;flex:1;align-self:stretch;margin:0 0 0 .4rem;max-width:none;direction:rtl}
 .hero__cap span{position:absolute;right:0;bottom:.35rem;padding:.2rem .6rem;background:rgb(10 10 11/.78);color:#fff;font:400 1rem/1.4 var(--body);text-wrap:balance}
@@ -1537,10 +1534,6 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
   .hero__film-ctl{width:min(30rem,42vw)}
   .hero__cap span{right:auto;left:0}
 }
-.motion-btn{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-.motion-btn[hidden]{display:none}
-.legal-links .motion-btn{border-inline-start:1px solid #4a4e55;padding-inline-start:.85rem}
-.motion-btn:hover{color:var(--chalk)}
 .footer-bottom .legal-links:not(#x){flex-wrap:wrap;row-gap:.5rem;color:#aba69c}
 .footer-bottom a,.site-footer .footer-bottom a.credit{color:#aba69c}
 
@@ -1587,11 +1580,7 @@ html{scroll-padding-bottom:6.5rem}
 .privacy-pop a{color:var(--flame)}
 .privacy-pop .sent-pop__x:not(#x){position:absolute;width:44px;height:44px}
 
-/* ===== 12-30 Roei: pause buttons inside what moves, two round footer buttons, captions on request, frosted header ===== */
-.motion-ctl{position:absolute;z-index:3;bottom:1.1rem;right:max(.9rem,calc((100% - var(--wrap))/2))}
-.motion-ctl button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgb(236 231 219/.35);border-radius:50%;background:rgb(14 14 15/.55);color:#ece7db;cursor:pointer;transition:color .2s,border-color .2s}
-.motion-ctl button:hover{color:#ffb21e;border-color:#ffb21e}
-.motion-ctl svg{width:20px;height:20px}
+/* ===== 12-30 Roei: two round footer buttons, captions on request, frosted header ===== */
 .foot-tools{display:flex;gap:.8rem;margin-bottom:.5rem}
 .foot-tool{display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid var(--seam);border-radius:50%;background:radial-gradient(circle at 50% 20%,var(--surf-4),var(--surf-1));color:var(--flame);cursor:pointer;transition:border-color .25s,transform .25s var(--ease)}
 .foot-tool:hover{border-color:var(--flame);transform:translateY(-2px)}
@@ -1633,7 +1622,7 @@ button.a11y-row{cursor:pointer}
 .light section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg,#fff,#f1f2f4)}
 .light .works:not(#x){background:linear-gradient(180deg,#e6e9ec,#eceef0)}
 .light .section.reviews:not(#x){background:#fafafb}
-.light :is(section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-faq"],section[aria-labelledby="l-faq"]):not(#x){background:#e6e8eb}
+.light :is(section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section[aria-labelledby="c-price"],section[aria-labelledby="l-faq"]):not(#x){background:#e6e8eb}
 .light .faq details:not(:last-child){border-bottom-color:var(--seam)}
 .light .faq .ico-plus{fill:#6b7077}
 .light .faq details.is-open .ico-plus,.light .faq summary:hover .ico-plus{fill:var(--flame)}
@@ -1824,7 +1813,6 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
 .clip__video.is-playing{opacity:1}
 .clip__frame::after{content:"";position:absolute;inset:auto 0 0;height:32%;background:linear-gradient(transparent,rgb(10 9 8/.72));pointer-events:none}
 .clip__frame>.btn{position:absolute;z-index:2;bottom:1.4rem;left:50%;translate:-50% 0;white-space:nowrap}
-.clip .motion-ctl{top:1rem;bottom:auto;right:1rem}
 @media (min-width:700px){
   .clip{padding-block:var(--space-xl)}
   .clip__frame{width:auto;height:min(84svh,800px);max-height:none}
@@ -1840,9 +1828,8 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
   .clip__quote{display:block;position:relative;z-index:2;max-width:20ch;margin:0 0 var(--space-m);font-size:var(--s3);line-height:.98;color:#ece7db;text-shadow:0 0 22px rgb(255 120 40/.55)}
   .clip__quote cite:not(#x){margin-top:28px;color:var(--ash);text-shadow:none}
   .clip__frame>.btn{position:relative;bottom:auto;left:auto;translate:none}
-  .clip .motion-ctl{top:auto;bottom:1.1rem;right:max(.9rem,calc((100% - var(--wrap))/2))}
 }
-/* 12-30 Roei: the course page has a film in its banner, like the home page. The sound and pause buttons stand just above the title, on the left */
+/* 12-30 Roei: the course page has a film in its banner, like the home page. The sound button stands just above the title, on the left */
 .page-hero .hero__film{left:0;-webkit-mask-image:none;mask-image:none;object-position:50% 30%}
 .page-hero .hero__film-ctl{position:absolute;bottom:100%;left:clamp(.75rem,3vw,2rem);right:clamp(.75rem,3vw,2rem);width:auto;z-index:2;pointer-events:none}
 .page-hero .hero__film-ctl button{pointer-events:auto}
@@ -1852,16 +1839,16 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
 @media (max-width:999px){.page-hero .hero__media img[alt][src*="gallery-birds"]{object-position:92% 45%}}
 /* 12-30 Roei: the divider between the legal links sits exactly halfway */
 .footer-bottom .legal-links:not(#x){--lg:1.15rem;column-gap:var(--lg)}
-.footer-bottom .legal-links:not(#x) a+a,.footer-bottom .legal-links:not(#x) .motion-btn{padding-inline-start:var(--lg)}
+.footer-bottom .legal-links:not(#x) a+a{padding-inline-start:var(--lg)}
 @media (max-width:799px){.footer-bottom .legal-links:not(#x){--lg:.85rem}}
 /* a banner photo whose heads touch its top edge starts lower, below the header */
 .page-hero--drop .hero__media picture{top:3.4rem;height:calc(100% - 3.4rem);-webkit-mask-image:linear-gradient(transparent,#000 2.6rem);mask-image:linear-gradient(transparent,#000 2.6rem)}
 /* 12-30 Roei: the button on a grid film is the visitors' films play button: dark round plate, orange sign; pause while the film runs */
-.gallery-row .gclip .motion-ctl{width:64px;height:64px}
-.gclip .motion-ctl button{width:64px;height:64px;padding:0;display:grid;place-items:center;border:1px solid rgb(236 231 219/.4);border-radius:50%;background:rgb(14 14 15/.62);color:#ffb21e;transition:background-color .2s,border-color .2s}
-.gclip .motion-ctl button svg{width:1.9rem;height:1.9rem}
-.gclip .motion-ctl .ico-go{translate:1.5px 0}
-:where(html:not(.is-touch)) .gclip .motion-ctl button:hover,.gclip .motion-ctl button:focus-visible{background:rgb(14 14 15/.82);border-color:#ffb21e;color:#ffb21e}
+.gclip__ctl{position:absolute;z-index:3;inset:0;margin:auto;width:64px;height:64px}
+.gclip__ctl button{width:64px;height:64px;padding:0;display:grid;place-items:center;border:1px solid rgb(236 231 219/.4);border-radius:50%;background:rgb(14 14 15/.62);color:#ffb21e;transition:background-color .2s,border-color .2s}
+.gclip__ctl button svg{width:1.9rem;height:1.9rem}
+.gclip__ctl .ico-go{translate:1.5px 0}
+:where(html:not(.is-touch)) .gclip__ctl button:hover,.gclip__ctl button:focus-visible{background:rgb(14 14 15/.82);border-color:#ffb21e;color:#ffb21e}
 .gclip:not(.is-running) .ico-pause{display:none}
 .gclip:not(.is-running) .ico-go{display:block}
 .gclip.is-running .ico-pause{display:block}

@@ -79,7 +79,7 @@ export function bannerFilm() {
   v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
   hero.querySelector('.hero__media').append(v);
 
-  // the bar with the pause button is already there (motion-switch.js); the sound button and the captions join it while the film runs
+  // the empty bar is already there (motion-switch.js); the sound button and the captions join it while the film runs
   const bar = hero.querySelector('.hero__film-ctl');
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -133,7 +133,7 @@ export function bannerFilm() {
   const swipe = firstSwipe(() => started && came && seen && v.muted && !motionOff());
   TAPS.forEach((ev) => addEventListener(ev, tap, true));
 
-  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); btn.remove(); cap.remove(); if (course) bar.remove(); }); // there nothing else moves, so the pause button leaves too
+  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); btn.remove(); cap.remove(); if (course) bar.remove(); });
   v.addEventListener('volumechange', label);
   btn.addEventListener('click', () => { stopTaps(); if (v.muted) loud(); else v.muted = true; keepMuted(v.muted); });
   // rests while the banner is off the screen
@@ -144,7 +144,7 @@ export function bannerFilm() {
   }, { threshold: 0.15 }).observe(hero);
 
   const start = () => {
-    // stopped by the visitor on an earlier visit: the photo stays, and the film starts if they press play
+    // stopped by the visitor on an earlier visit: the photo stays, and the film starts if they switch motion back on
     if (motionOff()) return;
     started = true;
     if (v.error) return;

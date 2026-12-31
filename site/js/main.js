@@ -179,33 +179,38 @@ function startClipVideo() {
 
 /* ---------- short silent clips inside a photo grid: fetched when about to come in, start from the first frame each time the visitor
    reaches them and rest while they are off the screen. .is-running drives the sign on the button (play or pause) ---------- */
+const CLIP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" stroke-linecap="square"><path class="ico-pause" d="M7 5h2.6v14H7zM14.4 5H17v14h-2.6z"/><g class="ico-go"><path d="M7 4.5 19 12 7 19.5Z"/><circle cx="10.4" cy="12" r="1.5" fill="currentColor" stroke="none"/></g></svg>';
 document.querySelectorAll('.gclip__video').forEach((v) => {
   if (reduce || navigator.connection?.saveData) return;
   const box = v.closest('.gclip');
+  // our play/pause button (12-30 Roei), in the look of the visitors' films: it moves this clip only
+  const ctl = document.createElement('div');
+  ctl.className = 'gclip__ctl';
+  ctl.innerHTML = `<button type="button">${CLIP_ICON}</button>`;
+  box.prepend(ctl);
+  const btn = ctl.firstChild;
+  const sign = (on) => { box.classList.toggle('is-running', on); btn.setAttribute('aria-label', on ? t('השהיית הסרטון', 'Pause the film') : t('הפעלת הסרטון', 'Play the film')); };
+  sign(false);
   v.muted = true; v.defaultMuted = true; v.loop = true;
-  v.addEventListener('playing', () => { v.classList.add('is-playing'); box.classList.add('is-running'); });
-  v.addEventListener('pause', () => box.classList.remove('is-running'));
-  let shown = false;
+  v.addEventListener('playing', () => { v.classList.add('is-playing'); sign(true); });
+  v.addEventListener('pause', () => sign(false));
+  let shown = false, asked = null; // asked: what the visitor pressed here (true = play), stronger than the switch in the accessibility menu
+  const wanted = () => asked ?? !motionOff();
   const load = () => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } };
   const go = () => {
-    if (!shown || motionOff()) { v.pause(); return; }
+    if (!shown || !wanted()) { v.pause(); return; }
     load();
     v.play().catch(() => {});
   };
-  new IntersectionObserver(([en], io) => { if (en.isIntersecting && !motionOff()) { load(); io.disconnect(); } }, { rootMargin: '60% 0px' }).observe(v);
+  new IntersectionObserver(([en], io) => { if (en.isIntersecting && wanted()) { load(); io.disconnect(); } }, { rootMargin: '60% 0px' }).observe(v);
   // it runs from the moment its edge comes in, so nobody sees it standing still
   new IntersectionObserver(([en]) => {
     shown = en.isIntersecting;
     if (!shown && v.currentTime) v.currentTime = 0; // gone from the screen: the next visit starts from the beginning
     go();
   }).observe(box);
-  // the browser held the clip back (a battery saver, for example): the button starts it instead of switching all motion off
-  box.addEventListener('click', (e) => {
-    if (!e.target.closest('[data-motion]') || motionOff() || !v.paused) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    load(); v.play().catch(() => {});
-  }, true);
-  onMotion(go);
+  btn.addEventListener('click', () => { asked = v.paused; go(); });
+  onMotion(() => { asked = null; go(); });
 });
 
 /* ---------- FAQ: answer opens downward in step with the icon turn ---------- */
@@ -250,9 +255,9 @@ document.querySelectorAll('.slide__img').forEach((el) => {
   el.dataset.caption = cap;
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
 });
-// every other content photo opens large as well
+// every other content photo opens large as well, except inside [data-still] (12-31 Roei: the home about photo)
 document.querySelectorAll('main picture img').forEach((img) => {
-  if (img.closest('.hero__media, .clip, .gclip, [data-full], .slide__img, .video-thumb, a, button')) return;
+  if (img.closest('.hero__media, .clip, .gclip, [data-full], .slide__img, .video-thumb, [data-still], a, button')) return;
   const pic = img.closest('picture');
   const cap = img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt || '';
   pic.classList.add('zoomable');
@@ -287,10 +292,10 @@ const warm = (el) => {
 ['pointerenter', 'pointerdown', 'focusin', 'touchstart'].forEach((ev) => document.addEventListener(ev, (e) => {
   const el = e.target.closest?.(ZOOM); if (el) warm(el);
 }, { passive: true, capture: true }));
-// photos in the same group (gallery grid, works carousel, or the page) that are on show, in order
+// 12-31 Roei: only the photos of the same section (or gallery grid, or works carousel) that are on show, in order
 const groupOf = (btn) => {
-  const box = btn.closest('.masonry, .carousel__track') || document.querySelector('main');
-  return [...box.querySelectorAll(ZOOM)].filter((el) => el.offsetParent !== null && !el.closest('[hidden]'));
+  const box = btn.closest('.masonry, .carousel__track') || btn.closest('section, article, main');
+  return [...box.querySelectorAll(ZOOM)].filter((el) => el.offsetParent !== null && !el.closest('[hidden], [aria-hidden]')); // the endless carousel holds each photo three times: its copies are hidden from assistive tech;
 };
 const metaOf = (el) => {
   const ti = el.querySelector('img');
@@ -300,14 +305,15 @@ document.addEventListener('click', async (e) => {
   const btn = e.target.closest(ZOOM);
   if (!btn || btn.closest('dialog')) return;
   const list = groupOf(btn);
-  let at = Math.max(0, list.indexOf(btn));
+  let at = list.indexOf(btn);
+  if (at < 0) at = Math.max(0, list.findIndex((el) => fullOf(el) === fullOf(btn))); // a copy in the carousel
   // never open on an empty frame: wait briefly for the big file, else show the sharp thumbnail already on screen
   await Promise.race([warm(btn), new Promise((r) => setTimeout(r, 350))]);
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
   dlg.setAttribute('aria-label', t('תמונה מוגדלת', 'Enlarged photo'));
   const many = list.length > 1;
-  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="${t('סגירה', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>${many ? `<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button><button class="lightbox__nav lightbox__nav--next" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<img alt=""><p aria-live="polite"></p>${many ? '<span class="lightbox__count" aria-live="polite"></span>' : ''}`;
+  dlg.innerHTML = `<button class="lightbox__close" type="button" aria-label="${t('סגירה', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button>${many ? `<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="${t('התמונה הקודמת', 'Previous photo')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button><button class="lightbox__nav lightbox__nav--next" type="button" aria-label="${t('התמונה הבאה', 'Next photo')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}<img alt=""><p aria-live="polite"></p>${many ? '<span class="lightbox__count" aria-live="polite"></span>' : ''}`;
   const img = dlg.querySelector('img');
   const cap = dlg.querySelector('p');
   const count = dlg.querySelector('.lightbox__count');

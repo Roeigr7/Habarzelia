@@ -79,6 +79,12 @@ function htmlPartials() {
         out = out.replace(/<!--\s*include:([\w-]+)\s*-->/g, (_, n) =>
           fs.readFileSync(resolve(root, 'partials', `${n}.html`), 'utf8')
         );
+        // 12-31 Roei: no floating phone button on the home page, only WhatsApp
+        if (ctx.path === '/index.html') {
+          const n = out.length;
+          out = out.replace(/<a class="float float--tel"[\s\S]*?<\/a>\n/, '');
+          if (out.length === n) throw new Error('Home page: the floating phone button was not found');
+        }
         if (services[ctx.path]) out = forService(out, services[ctx.path]);
         out = out.replace(/<pic\s([^>]*)>/g, (_, a) => picture(a));
         out = out.replaceAll('%LOGO_PATH%', logoPath);

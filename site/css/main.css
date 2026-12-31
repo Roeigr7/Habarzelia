@@ -1890,3 +1890,6 @@ html[lang="en"] .hero__side .lead{height:auto}
 .page-hero .hero__first{background-image:url(/img/film-start-course-wide.webp);background-position:50% 30%}
 @media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-start-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-start-course-tall.webp)}}
 @media (prefers-reduced-motion:reduce){.hero__first{display:none}.has-film .hero__media picture{opacity:1}}
+/* workshop and course banners: the title stays on one line, and wraps only when it does not fit */
+.page-hero h1.one-line{max-width:none}
+.page-hero h1.one-line .heat{display:inline}

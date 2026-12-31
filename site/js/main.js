@@ -20,17 +20,22 @@ window.__barsReady = (async () => {
   for (let i = 0; i < svgs.length; i++) { await pause(); buildBar(svgs[i], rects[i]); }
 })();
 
-/* ---------- below-the-fold photos: each one is fetched only when it is about one screen away ---------- */
+/* ---------- below-the-fold photos: each one is fetched only when it is about two screens ahead (one behind) ---------- */
 const introOver = new Promise((r) => { window.__introOver = r; });
+// a gallery tile is covered by its photo, so ask for a file that fits the tile (a tall tile with a wide photo needs more than its own width)
+const fitTile = (pic, r) => {
+  const im = pic.querySelector('img'), w = Math.ceil(Math.max(r.width, r.height * im.getAttribute('width') / im.getAttribute('height')));
+  if (w) pic.querySelectorAll('source').forEach((s) => { s.sizes = `${w}px`; });
+};
 const wake = (box) => box.querySelectorAll('source[data-srcset], img[data-src]').forEach((el) => {
   if (el.dataset.srcset) { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); }
-  if (el.dataset.src) { el.src = el.dataset.src; el.removeAttribute('data-src'); }
+  if (el.dataset.src) { if (box.matches('picture')) el.loading = 'eager'; el.src = el.dataset.src; el.removeAttribute('data-src'); }
 });
 {
   // a sideways strip wakes as one piece, so a swipe never meets an empty photo
   const units = new Set([...document.querySelectorAll('picture')].filter((p) => p.querySelector('[data-src]')).map((p) => p.closest('.carousel__track, .board') || p));
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); wake(e.target); } }), { rootMargin: '100% 0px' });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); if (e.target.closest('.masonry')) fitTile(e.target, e.boundingClientRect); wake(e.target); } }), { rootMargin: '100% 0px 200% 0px' });
     // after the first screen has loaded and painted, or at once when the visitor starts scrolling
     let on = false;
     const go = () => { if (on) return; on = true; units.forEach((u) => io.observe(u)); };

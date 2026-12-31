@@ -1421,7 +1421,7 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 .timeline li::before,.timeline li:not(#x)::before{background:#f5921c;transform:rotate(45deg);width:9px;height:9px}
 
 /* 12-22 performance (Roei): no live filters over things that move. The hero photo's brightness is baked into
-   its files (amnon-anvil4d for wide screens, 4m up to 999px); endless animations rest when their section is off screen */
+   its files (amnon-anvil5d for wide screens, 5m up to 999px); endless animations rest when their section is off screen */
 .hero:not(.page-hero) .hero__media img,.hero:not(.page-hero) .hero__media img:not(#x){filter:none}
 .is-off .hero__glow,.is-off .scroll-cue svg,.is-off .contact-fire *{animation-play-state:paused}
 /* the opening film and the clip stand on their own first frame until they play */

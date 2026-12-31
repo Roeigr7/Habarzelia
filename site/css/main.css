@@ -1701,16 +1701,22 @@ html[lang="en"] .hero__side .lead{height:auto}
 @media (min-width:1061px) and (max-width:1200px){html[lang="en"] .nav{gap:.5rem}html[lang="en"] .nav-list a{padding-inline:.5rem}html[lang="en"] .hero__side .lead{max-width:25rem}}
 @media (max-width:350px){html[lang="en"] .site-header .brand small{display:none}}
 
-/* ===== 12-30 Roei: header, menu, floating buttons and bottom sign-up panel, written from scratch. This block is the ONLY place that styles them.
-   Bar (js/header.js): clear over the top of the page; the bar slides out while the page moves down, and returns on a black plate as soon as the page moves back up.
-   Only transforms move: no blur, no colour fades, nothing that swaps in one frame. */
-:root{--bar-time:.46s;--bar-move:var(--bar-time) cubic-bezier(.22,.8,.3,1);--bar-h:4.75rem;--bar-bg:#0b0b0c;--menu-ink:236 231 219;--menu-line:rgb(236 231 219/.13)}
+/* ===== MYNAVBAR (12-31 Roei): menu bar, bottom panel and floating buttons on one clock. This block is the ONLY place that styles them; js/nav.js decides when.
+   Phones: reading down the bar leaves upwards and in the same frame the panel rises, WhatsApp riding on it; going up it is the other way round.
+   Computers: the bar stays, the plate comes down as soon as the page moves; no panel. Only transform moves. */
+:root{
+  --nv-time:460ms;--nv-ease:cubic-bezier(.4,0,.2,1);   /* the only clock for these parts */
+  --nv-header:76px;--nv-panel:67px;                     /* nav.js measures both and corrects them */
+  --nv-gap:16px;--nv-edge:0px;
+  --nv-safe:env(safe-area-inset-bottom,0px);--nv-rest:max(var(--nv-gap),var(--nv-safe));
+  --bar-h:4.75rem;--bar-bg:#0b0b0c;--menu-ink:236 231 219;--menu-line:rgb(236 231 219/.13)}
+@media (min-width:761px){:root{--nv-time:380ms}}
 .light{--bar-bg:#fbfbfc;--menu-ink:31 34 37;--menu-line:rgb(31 34 37/.16)}
-.site-header{position:fixed;inset:0 0 auto;z-index:100;will-change:transform;transition:transform var(--bar-move)}
-.site-header::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bar-bg);transform:translateY(-101%);transition:transform var(--bar-move);pointer-events:none}
-.site-header.is-black::before{transform:none}
-.site-header.is-away{transform:translateY(-101%)}
-.site-header.is-away::before{transition:none}
+.site-header{position:fixed;inset:0 0 auto;z-index:100;will-change:transform}
+[data-nv=sheet]{position:absolute;inset:0;z-index:-2;background:var(--bar-bg);transform:translateY(calc(-1*(var(--nv-header) + 2px)));pointer-events:none}
+.nv-solid [data-nv=sheet],body:has(.page-hero--text) [data-nv=sheet]{transform:none}   /* a page with no photo: the plate is there from the start */
+.nv-live :is([data-nv=header],[data-nv=panel],[data-nv=float],[data-nv=sheet]){transition:transform var(--nv-time) var(--nv-ease),visibility var(--nv-time)}
+@media (max-width:760px){.nv-out [data-nv=header]{transform:translateY(calc(-100% - 12px))}}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:var(--bar-h)}
 .nav-list{list-style:none;margin:0;padding:0}
 .nav-cta{min-height:44px;padding:.4em 1.1em;font-size:1rem}
@@ -1750,8 +1756,8 @@ html[lang="en"] .hero__side .lead{height:auto}
       radial-gradient(85% 34% at 96% 24%,rgb(150 160 172/.13),rgb(150 160 172/.05) 55%,transparent),
       radial-gradient(75% 30% at 6% 50%,rgb(168 160 150/.085),transparent),
       linear-gradient(180deg,#141517,#0e0f10 60%,#0c0c0d);
-    clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .3s cubic-bezier(.3,.7,.3,1),visibility 0s .3s}
-  .nav-list.is-open{clip-path:inset(0);visibility:visible;transition:clip-path .34s cubic-bezier(.22,.8,.3,1)}
+    clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path var(--nv-time) var(--nv-ease),visibility var(--nv-time)}
+  .nav-list.is-open{clip-path:inset(0);visibility:visible}
   .nav-list li{flex:1 1 0;min-height:0;display:flex}
   .nav-list li:not(.nav-list-cta){border-bottom:1px solid var(--menu-line)}
   .nav-list a:not(.btn){position:relative;flex:1;display:flex;align-items:center;color:var(--chalk);font:700 min(5.3dvh,3rem)/1 var(--display);text-decoration:none;transition:color .2s,padding .25s var(--ease)}
@@ -1771,38 +1777,44 @@ html[lang="en"] .hero__side .lead{height:auto}
   .nav-list .nav-list-cta{flex:1 0 100%;padding-top:10px}
   .nav-list a:not(.btn){font-size:min(8.5dvh,2.4rem)}
 }
-/* floating buttons, bottom left on every page: phone above WhatsApp */
-.floats{position:fixed;left:1rem;bottom:1rem;z-index:90;display:grid;gap:var(--gap)}
+/* floating buttons: WhatsApp is always there. The phone stands above it on computers (not on the home page); on phones it is in the panel */
+.floats{position:fixed;inset-inline-end:var(--nv-gap);bottom:var(--nv-rest);z-index:80;display:grid;gap:.7rem;pointer-events:none}
 .float{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#fff;box-shadow:0 8px 20px -8px rgb(0 0 0/.6);transition:background-color .3s}
 .float svg{width:30px;height:30px}
 .float--wa{background:#27825e}.float--wa:is(:hover,:focus-visible){color:#fff;background:#237654}
 .float--tel,.float--tel:is(:hover,:focus-visible){background:#f5921c;color:#16120a}.float--tel:hover{background:#ffa733}
 .float--tel svg{width:27px;height:27px}
-/* both are on the screen whenever the bottom panel is not; while it is up they sink out of sight, on the same clock (header.js) */
-.floats{pointer-events:none;--gap:.7rem;transition:transform var(--bar-move),visibility 0s}.float{pointer-events:auto}
-.floats.is-down{transform:translateY(calc(100% + 1.5rem));visibility:hidden;transition:transform var(--bar-move),visibility 0s var(--bar-time)}
-@media (max-width:899px){.floats{left:.85rem;bottom:1rem;--gap:.6rem}.float{width:48px;height:48px}.float svg{width:25px;height:25px}.float--tel svg{width:23px;height:23px}}
-@media (max-height:480px){.floats{left:.5rem;bottom:.5rem}.floats.is-down{transform:none;visibility:visible}}
+.float{pointer-events:auto}
+@media (max-width:899px){.float{width:48px;height:48px}.float svg{width:25px;height:25px}.float--tel svg{width:23px;height:23px}}
+@media (max-width:760px){.float--tel{display:none}}
 @media (max-height:300px){.floats{display:none}} /* both are in the menu and the contact section too */
-@media (prefers-reduced-motion:reduce){.site-header,.site-header::before,.nav-list,.floats,.cta-bar{transition:none!important}}
-/* bottom sign-up panel, on every page but the home page. It takes turns with the bar and never shares the screen with it: it rises as the bar
-   leaves and sinks as the bar returns, on the bar's own clock (--bar-move). header.js alone decides, for both */
-.cta-bar{position:fixed;inset:auto 0 0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem max(var(--gutter),calc((100% - var(--wrap))/2));background:var(--bar-bg);border-top:1px solid #2c2e31;will-change:transform;transition:transform var(--bar-move),visibility 0s}
-.cta-bar:not(.is-on){transform:translateY(105%);visibility:hidden;transition:transform var(--bar-move),visibility 0s var(--bar-time)}
+/* bottom panel, phones only, every page */
+.cta-bar{display:none}
+@media (max-width:760px){
+  .cta-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:center;gap:.6rem;padding:.6rem var(--gutter) calc(.6rem + var(--nv-safe));background:var(--bar-bg);border-top:1px solid #2c2e31;transform:translateY(calc(100% + 12px));visibility:hidden}
+  .nv-panel .cta-bar{transform:none;visibility:visible}
+  /* the button rides on the panel: same clock, never touching */
+  .nv-panel .floats{transform:translateY(calc(var(--nv-rest) - var(--nv-gap) - var(--nv-edge) - var(--nv-panel)))}
+  /* the footer's last line is never covered */
+  .site-footer[data-nv=end]{padding-bottom:calc(var(--nv-panel) + 48px + 2*var(--nv-gap))}
+}
 .cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9a1f 30%,#ffe2a2 50%,#ff9a1f 70%,transparent)}
-.cta-bar p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.6rem;min-width:0;max-width:none;line-height:1.25}
-.cta-bar strong{font:700 var(--s2)/1 var(--display);color:var(--chalk);letter-spacing:.01em}
-.cta-bar .cta-sub{font-size:var(--s0);color:var(--ash)}
-.cta-bar .btn{flex:none;min-height:46px}
+.cta-bar p{margin:0;margin-inline-end:auto;min-width:0;line-height:1.1}
+.cta-bar strong{font:700 var(--s1)/1 var(--display);color:var(--chalk);letter-spacing:.01em}
+.cta-bar .cta-sub{display:none}
+.cta-bar .btn{flex:none;min-height:46px;padding-inline:1.2em}
+.cta-bar .cta-tel{width:48px;padding:0}
 .light .cta-bar{border-top-color:var(--plate-3)}
-@media (max-width:999px){.cta-bar .cta-sub{display:none}}
-@media (max-width:599px){.cta-bar{padding:.6rem var(--gutter)}.cta-bar strong{font-size:var(--s1)}.cta-bar .btn{padding-inline:1.2em}}
-@media (max-height:480px){.cta-bar{display:none}}
-body:has(.hero__title) .cta-bar{display:none}
-body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
+/* an open menu or the keyboard: the lower parts leave downwards */
+.nv-lock .floats{transform:translateY(calc(100% + var(--nv-rest) + 12px));visibility:hidden}
+/* a very low window: no panel, so nothing to ride on */
+@media (max-height:480px){.cta-bar{display:none}.nv-panel .floats{transform:none}}
+@media (prefers-reduced-motion:reduce){.nv-live [data-nv],.nav-list{transition:none!important}}
+.motion-off [data-nv],.motion-off .nav-list{transition:none!important}
+@media print{.cta-bar,.floats{display:none}}
 /* inner pages, wide screens: the photo runs up behind the clear bar, as on the home page */
 @media (min-width:1000px){.page-hero:not(.page-hero--text) .hero__media,.page-hero:not(.page-hero--text) .hero__media:not(#x){inset:0}}
-/* phones: the opening words keep clear of the two floating buttons */
+/* phones: the opening words keep clear of the floating button */
 @media (max-width:899px){.page-hero:not(.page-hero--text) .lead{padding-inline-end:3rem}}
 /* the words of the clear bar read over any photo: the shade belongs to the photo (it scrolls away with it), and the words are in the strongest ink.
    Measured on the pixels behind them: at least 4.5:1 on every page, dark and light */
@@ -1810,7 +1822,7 @@ body:has(dialog[open]) .cta-bar{transform:translateY(105%);visibility:hidden}
 .hero:not(.page-hero) .hero__media::after,.page-hero .hero__media::before{content:"";position:absolute;inset:0 0 auto;height:11rem;z-index:1;pointer-events:none}
 .hero:not(.page-hero) .hero__media:not(#x)::after,.page-hero .hero__media:not(#x)::before{background:linear-gradient(rgb(var(--veil)/.74) 0,rgb(var(--veil)/.7) 4rem,rgb(var(--veil)/.42) 6.4rem,rgb(var(--veil)/.14) 8.8rem,transparent)}
 .nav .brand small{color:var(--chalk)}
-@media (min-width:1061px){.nav-list a{color:var(--chalk)}.light .site-header:not(.is-black) .nav-list a:is(:hover,:focus-visible,[aria-current="page"]){color:var(--chalk)}}
+@media (min-width:1061px){.nav-list a{color:var(--chalk)}.light:not(.nv-solid) .site-header .nav-list a:is(:hover,:focus-visible,[aria-current="page"]){color:var(--chalk)}}
 @media (max-width:999px){.light .hero:not(.page-hero):not(#x)::before{background:linear-gradient(to top,rgb(241 242 244/.97) 0%,rgb(241 242 244/.93) 36%,rgb(241 242 244/.82) 46%,rgb(241 242 244/.34) 56%,transparent 67%)}}
 /* lecture price: both lines in one size */
 .price-tag--even{display:block;font-size:var(--s2);line-height:1.15;margin-block:0 .35em}

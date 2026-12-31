@@ -1247,7 +1247,8 @@ section[aria-labelledby="about-title"]:not(#x){background:linear-gradient(180deg
 /* 19:20 Roei: steps 1-5 removed; the big centred quote over a faint film is back */
 
 /* 19:24 Roei (first sheet): About = 7 ember glow from below, reviews = 4 dark bronze */
-section[aria-labelledby="about-title"]:not(#x){background:radial-gradient(75% 60% at 50% 100%,#3b2519 0%,rgb(59 37 25/0) 78%),#1a1a1c}
+/* 12-31: the soft mill-scale plate of "חפץ שעשיתם במו ידיכם" on /workshops/ */
+section[aria-labelledby="about-title"]:not(#x){background:var(--grain-2),var(--mottle),radial-gradient(120% 90% at 50% 0%,#23262a 0%,transparent 65%),#191b1e}
 .section.reviews:not(#x){background:radial-gradient(90% 85% at 92% 0%,#382d23 0%,rgb(56 45 35/0) 62%),#231e18}
 
 /* 19:49 Roei: light SVG flames (no sparks) rising with the scroll at the bottom of the services section.

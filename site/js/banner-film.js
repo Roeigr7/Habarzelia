@@ -1,7 +1,8 @@
 // The opening film fills the home banner behind the title: an upright cut on upright screens (scripts/film-tall.py), a wide one elsewhere (scripts/film-wide.py).
 // The course page has a film of its own in the same way: <section class="page-hero" data-film="course"> (scripts/film-course.py).
 // It starts with sound where the browser allows it. Where it doesn't, it starts silent and the first tap or swipe turns the sound on.
-// One button, an icon, mutes and unmutes. When the film is over the banner photo comes back.
+// Until it runs, the banner shows the film's own first frame (.hero__first; 12-31 Roei), never another picture.
+// One button, an icon, mutes and unmutes. When the film is over, or can never play here, the banner photo stands there.
 import { motionOff, onMotion } from './motion-switch.js';
 import { t } from './lang.js';
 
@@ -68,7 +69,7 @@ const playLoud = (v) => {
 export function bannerFilm() {
   const hero = document.querySelector('.hero:not(.page-hero), .page-hero[data-film]');
   if (!hero) return null;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return null;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) { hero.classList.remove('has-film'); return null; }
 
   const v = document.createElement('video');
   v.className = 'hero__film';
@@ -77,7 +78,14 @@ export function bannerFilm() {
   const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course';
   const said = course ? SAID_COURSE : SAID;
   v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
-  hero.querySelector('.hero__media').append(v);
+  // the film lies under its first frame, which goes only when a new frame of the running film is on the screen: nothing changes for the eye
+  const still = hero.querySelector('.hero__first');
+  still.before(v);
+  const uncover = () => {
+    if (!v.requestVideoFrameCallback) { const on = () => { if (v.paused || v.seeking || !v.currentTime) return; v.removeEventListener('timeupdate', on); still.remove(); }; v.addEventListener('timeupdate', on); return; }
+    const look = () => { if (v.paused || v.seeking) v.requestVideoFrameCallback(look); else still.remove(); };
+    v.requestVideoFrameCallback(look);
+  };
 
   // the empty bar is already there (motion-switch.js); the sound button and the captions join it while the film runs
   const bar = hero.querySelector('.hero__film-ctl');
@@ -102,11 +110,11 @@ export function bannerFilm() {
   let started = false, came = false, over = false, seen = true;
   const silent = () => { v.muted = true; return v.play().catch(() => {}); };
   const loud = () => playLoud(v);
-  const show = () => { hero.classList.add('has-film'); bar.prepend(btn); bar.append(cap); label(); };
+  const show = () => { uncover(); bar.prepend(btn); bar.append(cap); label(); };
 
   // iPhones fetch nothing until play() is called: it runs silently under the loading screen and is rewound at the start
   const ready = new Promise((r) => { v.addEventListener('playing', r, { once: true }); v.addEventListener('error', r, { once: true }); });
-  ready.then(() => { came = !v.error; if (!came) return; if (started) show(); else v.pause(); });
+  ready.then(() => { came = !v.error; if (!came) { hero.classList.remove('has-film'); return; } if (started) show(); else v.pause(); });
   silent();
 
   // Where the browser held the sound back, the first tap or swipe on the page turns it on.
@@ -147,7 +155,7 @@ export function bannerFilm() {
   }, { threshold: 0.15 }).observe(hero);
 
   const start = () => {
-    // stopped by the visitor on an earlier visit: the photo stays, and the film starts if they switch motion back on
+    // stopped by the visitor on an earlier visit: its first frame stays, and the film starts if they switch motion back on
     if (motionOff()) return;
     started = true;
     if (v.error) return;

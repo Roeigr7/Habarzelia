@@ -1881,3 +1881,10 @@ html[lang="en"] .hero__side .lead{height:auto}
 .gclip:not(.is-running) .ico-go{display:block}
 .gclip.is-running .ico-pause{display:block}
 .gclip.is-running .ico-go{display:none}
+
+/* 12-31 Roei: the still before a film is that film's own first frame. In the banners it lies over the film, at the same size and crop, until the film runs
+   (banner-film.js); the photo shows when the film is over or can never play. Made by scripts/film-stills.cjs: a changed film needs new files */
+.hero__first{background:url(/img/film-start-wide.webp) 50% 0/cover no-repeat;transition:none}
+.page-hero .hero__first{background-image:url(/img/film-start-course-wide.webp);background-position:50% 30%}
+@media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-start-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-start-course-tall.webp)}}
+@media (prefers-reduced-motion:reduce){.hero__first{display:none}.has-film .hero__media picture{opacity:1}}

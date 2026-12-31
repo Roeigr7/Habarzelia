@@ -13,8 +13,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="אמנון גרינשפן, נפח אומן, ליד הסדן בברזליה">
 <link rel="preload" as="image" type="image/webp" href="/img/hammer-hot-460.webp" fetchpriority="high">
-<link rel="preload" as="image" type="image/avif" media="(max-width:999px)" imagesrcset="/img/amnon-anvil5m-480.avif 480w, /img/amnon-anvil5m-960.avif 960w, /img/amnon-anvil5m-1600.avif 1600w" imagesizes="100vh" fetchpriority="high">
-<link rel="preload" as="image" type="image/avif" media="(min-width:999.02px)" imagesrcset="/img/amnon-anvil5d-480.avif 480w, /img/amnon-anvil5d-960.avif 960w, /img/amnon-anvil5d-1600.avif 1600w, /img/amnon-anvil5d-2230.avif 2230w" imagesizes="62vw" fetchpriority="high">
+<link rel="preload" as="image" media="(prefers-reduced-motion:no-preference) and (max-aspect-ratio:4/5)" href="/img/film-start-tall.webp" fetchpriority="high">
+<link rel="preload" as="image" media="(prefers-reduced-motion:no-preference) and (min-aspect-ratio:4/5)" href="/img/film-start-wide.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(prefers-reduced-motion:reduce) and (max-width:999px)" imagesrcset="/img/amnon-anvil5m-480.avif 480w, /img/amnon-anvil5m-960.avif 960w, /img/amnon-anvil5m-1600.avif 1600w" imagesizes="100vh" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(prefers-reduced-motion:reduce) and (min-width:999.02px)" imagesrcset="/img/amnon-anvil5d-480.avif 480w, /img/amnon-anvil5d-960.avif 960w, /img/amnon-anvil5d-1600.avif 1600w, /img/amnon-anvil5d-2230.avif 2230w" imagesizes="62vw" fetchpriority="high">
 <script>
 (function(){try{
 var d=document.documentElement,r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(r)return;
@@ -52,9 +54,10 @@ d.classList.add('hero-wait');setTimeout(function(){d.classList.remove('hero-wait
 <!-- include:header -->
 
 <main id="main" tabindex="-1">
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero has-film" aria-labelledby="hero-title">
     <div class="hero__media">
-      <picture><source media="(max-width:999px)" type="image/avif" srcset="/img/amnon-anvil5m-480.avif 480w, /img/amnon-anvil5m-960.avif 960w, /img/amnon-anvil5m-1600.avif 1600w" sizes="100vh"><source type="image/avif" srcset="/img/amnon-anvil5d-480.avif 480w, /img/amnon-anvil5d-960.avif 960w, /img/amnon-anvil5d-1600.avif 1600w, /img/amnon-anvil5d-2230.avif 2230w" sizes="62vw"><source media="(max-width:999px)" type="image/webp" srcset="/img/amnon-anvil5m-480.webp 480w, /img/amnon-anvil5m-960.webp 960w, /img/amnon-anvil5m-1600.webp 1600w" sizes="100vh"><source type="image/webp" srcset="/img/amnon-anvil5d-480.webp 480w, /img/amnon-anvil5d-960.webp 960w, /img/amnon-anvil5d-1600.webp 1600w, /img/amnon-anvil5d-2230.webp 2230w" sizes="62vw"><img src="/img/amnon-anvil5d-2230.webp" width="2230" height="2337" alt="הנפח אמנון גרינשפן עובד עם ברזל לוהט על הסדן בנפחייה בקיבוץ רוחמה" fetchpriority="high" decoding="async"></picture>
+      <picture><source media="(max-width:999px)" type="image/avif" data-srcset="/img/amnon-anvil5m-480.avif 480w, /img/amnon-anvil5m-960.avif 960w, /img/amnon-anvil5m-1600.avif 1600w" sizes="100vh"><source type="image/avif" data-srcset="/img/amnon-anvil5d-480.avif 480w, /img/amnon-anvil5d-960.avif 960w, /img/amnon-anvil5d-1600.avif 1600w, /img/amnon-anvil5d-2230.avif 2230w" sizes="62vw"><source media="(max-width:999px)" type="image/webp" data-srcset="/img/amnon-anvil5m-480.webp 480w, /img/amnon-anvil5m-960.webp 960w, /img/amnon-anvil5m-1600.webp 1600w" sizes="100vh"><source type="image/webp" data-srcset="/img/amnon-anvil5d-480.webp 480w, /img/amnon-anvil5d-960.webp 960w, /img/amnon-anvil5d-1600.webp 1600w, /img/amnon-anvil5d-2230.webp 2230w" sizes="62vw"><img data-src="/img/amnon-anvil5d-2230.webp" width="2230" height="2337" alt="הנפח אמנון גרינשפן עובד עם ברזל לוהט על הסדן בנפחייה בקיבוץ רוחמה" decoding="async"></picture>
+      <div class="hero__film hero__first" aria-hidden="true"></div>
     </div>
     <div class="wrap hero__inner">
       <h1 id="hero-title" class="hero__title"><span class="line">בית ספר</span> <span class="line">לנפחות</span><span class="sr-only"> בהברזליה, קיבוץ רוחמה</span></h1>
@@ -115,10 +118,10 @@ d.classList.add('hero-wait');setTimeout(function(){d.classList.remove('hero-wait
 
   <section class="clip" aria-label="סרטון מהנפחייה">
     <div class="clip__frame">
-      <picture class="clip__still" aria-hidden="true"><source media="(min-width:1000px)" type="image/avif" data-srcset="/img/promo-band-first-1600.avif"><source media="(min-width:1000px)" type="image/webp" data-srcset="/img/promo-band-first-1600.webp"><source type="image/avif" data-srcset="/img/clip-first-576.avif"><source type="image/webp" data-srcset="/img/clip-first-576.webp"><img data-src="/img/clip-first-576.webp" width="576" height="1024" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="clip__still" aria-hidden="true"><source media="(min-width:1000px)" type="image/avif" data-srcset="/img/promo-band-start-1920.avif"><source media="(min-width:1000px)" type="image/webp" data-srcset="/img/promo-band-start-1920.webp"><source type="image/avif" data-srcset="/img/clip-start-576.avif"><source type="image/webp" data-srcset="/img/clip-start-576.webp"><img data-src="/img/clip-start-576.webp" width="576" height="1024" alt="" loading="lazy" decoding="async"></picture>
       <video class="clip__video" aria-hidden="true" tabindex="-1" muted loop playsinline preload="none" data-src="/video/clip-576-1.mp4" data-src-wide="/video/promo-band-1920-1.mp4"></video>
       <blockquote class="clip__quote">"אני אוהב לתפוס רגעים מהטבע ולהפיח בהם חיים חדשים דרך מתכת ואש"<cite>אמנון גרינשפן, נפח אומן</cite></blockquote>
-      <button class="btn btn--forge" type="button" data-video="/video/clip-576-1.mp4" data-video-poster="/img/clip-first-576.webp" data-video-title="סרטון מהנפחייה"><!-- include:icon-play -->לצפייה עם קול</button>
+      <button class="btn btn--forge" type="button" data-video="/video/clip-576-1.mp4" data-video-poster="/img/clip-start-576.webp" data-video-title="סרטון מהנפחייה"><!-- include:icon-play -->לצפייה עם קול</button>
     </div>
   </section>
 

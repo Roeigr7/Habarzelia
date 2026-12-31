@@ -1,5 +1,5 @@
 // Loading screen of the home page: the hammer strikes (CSS) while the ring closes around it.
-// The ring follows what is really arriving: fonts, the banner photo, the page itself, the animation code and the film.
+// The ring follows what is really arriving: fonts, the first frame of the film, the page itself, the animation code and the film.
 const MIN = 500; // from the first paint: one strike is seen; after that it ends the moment the site has loaded
 const MAX = 4500; // a slow network never holds the visitor longer than this
 
@@ -10,10 +10,9 @@ export function runLoader({ film, video }) {
   if (!html.classList.contains('is-loading')) { el.remove(); return Promise.resolve(); }
   const ring = el.querySelector('.loader__ring');
   const sparks = ringSparks(el.querySelector('.loader__sparks'));
-  const photo = document.querySelector('.hero__media img');
   const parts = [
     [15, document.fonts.ready],
-    [25, photo.decode().catch(() => {})],
+    [25, firstFrame()],
     [25, new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })))],
     [15, import('./scroll.js')],
     ...(film ? [[20, film]] : []),
@@ -64,6 +63,14 @@ export function runLoader({ film, video }) {
     };
     requestAnimationFrame(tick);
   });
+}
+
+// the banner opens on its film's first frame (.hero__first, a CSS background): wait until that file can be painted
+function firstFrame() {
+  const el = document.querySelector('.hero__first'), url = el && /url\("?([^")]+)/.exec(getComputedStyle(el).backgroundImage);
+  const im = new Image();
+  im.src = url ? url[1] : '';
+  return im.decode().catch(() => {});
 }
 
 // a few sparks thrown off the hot end of the ring as it moves

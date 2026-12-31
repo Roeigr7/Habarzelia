@@ -372,7 +372,7 @@ function galleryLayout() {
   // phones: two columns placed by hand, right column short / left tall, alternating, now and then one photo across both
   const SPAN = { 'g-l': 3, 'g-sq': 4, 'g-t': 5, 'g-w': 4, 'g-b': 6 };
   const PATTERN = ['g-t', 'g-sq', 'g-sq', 'g-l', 'g-w', 'g-t', 'g-sq', 'g-t', 'g-l', 'g-b'];
-  const fits = { 'g-l': ['land'], 'g-w': ['land'], 'g-b': ['land', 'sq'], 'g-t': ['port', 'sq'] };
+  const fits = { 'g-l': ['land'], 'g-w': ['land'], 'g-b': ['land'], 'g-t': ['port', 'sq'] };
   const h = [1, 1]; // next free row in column 1 (right) and 2 (left)
   const last = [null, null];
   const put = (f, cls, col, row, span) => { f.classList.add(cls); f.dataset.span = span; f.style.gridColumn = col; f.style.gridRow = row + ' / span ' + span; };
@@ -387,12 +387,15 @@ function galleryLayout() {
     f.style.gridRow = (h[lo] - +f.dataset.span) + ' / span ' + span; f.dataset.span = span; h[lo] += d;
   };
   let k = 0, n = 0;
+  let wideBefore = false;
   while (queue.length) {
-    const slot = PATTERN[k % PATTERN.length];
+    // the page runs newest first, so a photo only moves a few places to find a tile of its shape
+    const slot = queue[0].dataset.tile === 'wide' && !wideBefore ? 'g-w' : PATTERN[k % PATTERN.length];
     const want = fits[slot];
     // the pieces that are whole only in a wide tile (data-tile) get it first
-    let at = slot === 'g-w' ? queue.findIndex((f) => f.dataset.tile === 'wide') : -1;
-    if (at < 0) at = want ? queue.slice(0, 6).findIndex((f) => want.includes(shape(f)) && f.dataset.tile !== 'wide') : 0;
+    const whole = { 'g-w': 'wide', 'g-t': 'tall' }[slot];
+    let at = whole ? queue.slice(0, 6).findIndex((f) => f.dataset.tile === whole) : -1;
+    if (at < 0) at = want ? queue.slice(0, 6).findIndex((f) => want.includes(shape(f)) && f.dataset.tile !== 'wide') : Math.max(0, queue.slice(0, 6).findIndex((f) => !f.dataset.tile));
     if (at < 0) at = queue.slice(0, 6).findIndex((f) => want.includes(shape(f)));
     let cls = slot;
     if (at < 0) { at = 0; cls = slot === 'g-t' ? 'g-sq' : null; }
@@ -400,6 +403,7 @@ function galleryLayout() {
     if (!cls) continue;
     const [f] = queue.splice(at, 1);
     f.style.order = String(n++);
+    wideBefore = cls === 'g-w';
     if (cls === 'g-w' || cls === 'g-b') {
       even();
       put(f, cls, '1 / span 2', h[0], SPAN[cls]); h[0] = h[1] = h[0] + SPAN[cls]; last[0] = last[1] = null;
@@ -418,20 +422,31 @@ function galleryWide(figs) {
     ? { 0: [2, 2], 3: [1, 2], 5: [2, 1], 7: [2, 2], 9: [1, 2], 10: [2, 1] }
     : { 0: [2, 2], 3: [1, 2], 6: [2, 2], 8: [2, 1] };
   const every = cols === 6 ? 12 : 10;
-  const sizes = figs.map((_, i) => (i < figs.length - cols * 2 && PATTERN[i % every]) || [1, 1]);
-  let short = (cols - (sizes.reduce((sum, [w, h]) => sum + w * h, 0) % cols)) % cols;
-  for (let i = 1; short && i < sizes.length; i += 2) if (sizes[i][0] * sizes[i][1] === 1) { sizes[i] = [2, 1]; short--; }
-  // wide tiles take landscape photos and tall tiles portrait ones, so no piece loses its head or legs
-  const queue = [...figs];
-  sizes.forEach(([w, h], i) => {
-    const want = w > h ? 'land' : h > w ? 'port' : null;
-    const own = want === 'land' ? 'wide' : 'tall';
-    let at = want ? queue.findIndex((f) => f.dataset.tile === own) : queue.findIndex((f) => f.dataset.tile !== 'wide');
-    if (at < 0 && want) at = queue.findIndex((f) => shape(f) === want);
-    at = Math.max(0, at);
+  // the page runs newest first: each tile takes the next photo that suits its shape from the coming few,
+  // and becomes a single tile when none does, so no piece loses its head or legs
+  const NEAR = 5, free = figs.length - cols * 2;
+  const queue = [...figs], tiles = [];
+  while (queue.length) {
+    const i = tiles.length;
+    let [w, h] = (i < free && PATTERN[i % every]) || [1, 1];
+    // a photo that is whole only in a wide or tall tile gets one when its turn comes, never two in a row
+    const own = queue[0].dataset.tile;
+    if (own && i < free && w === h && !tiles[i - 1]?.own) [w, h] = own === 'wide' ? [2, 1] : [1, 2];
+    const near = queue.slice(0, NEAR);
+    const pick = (tile, side) => { const own = near.findIndex((f) => f.dataset.tile === tile); return own >= 0 ? own : near.findIndex((f) => shape(f) === side && !f.dataset.tile); };
+    let at = w > h ? pick('wide', 'land') : h > w ? pick('tall', 'port') : near.findIndex((f) => !f.dataset.tile);
+    if (at < 0) { at = 0; if (w !== h) w = h = 1; }
     const [f] = queue.splice(at, 1);
-    f.style.order = String(i); f.style.gridColumn = `span ${w}`; f.style.gridRow = `span ${h}`;
-  });
+    if (f.dataset.tile && w === h && i < free) [w, h] = f.dataset.tile === 'wide' ? [2, 1] : [1, 2];
+    tiles.push({ f, w, h, own: f.dataset.tile });
+  }
+  // a few singles before the last rows grow along their own shape so the last row ends full
+  let short = (cols - (tiles.reduce((sum, t) => sum + t.w * t.h, 0) % cols)) % cols;
+  for (let i = 1; short && i < free; i++) {
+    const t = tiles[i], side = shape(t.f);
+    if (t.w * t.h === 1 && side !== 'sq') { if (side === 'land') t.w = 2; else t.h = 2; short--; i += 2; }
+  }
+  tiles.forEach(({ f, w, h }, i) => { f.style.order = String(i); f.style.gridColumn = `span ${w}`; f.style.gridRow = `span ${h}`; });
 }
 galleryLayout();
 ['(max-width: 759px)', '(min-width: 1100px)'].forEach((q) => matchMedia(q).addEventListener?.('change', galleryLayout));

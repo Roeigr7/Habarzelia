@@ -1702,7 +1702,7 @@ html[lang="en"] .hero__side .lead{height:auto}
 @media (max-width:350px){html[lang="en"] .site-header .brand small{display:none}}
 
 /* ===== MYNAVBAR (12-31 Roei): menu bar, bottom panel and floating buttons on one clock. This block is the ONLY place that styles them; js/nav.js decides when.
-   Phones: reading down the bar leaves upwards and in the same frame the panel rises, WhatsApp riding on it; going up it is the other way round.
+   Phones: reading down the bar leaves upwards and in the same frame the panel rises, with WhatsApp and phone in it; going up it is the other way round.
    Computers: the bar stays, the plate comes down as soon as the page moves; no panel. Only transform moves. */
 :root{
   --nv-time:460ms;--nv-ease:cubic-bezier(.4,0,.2,1);   /* the only clock for these parts */
@@ -1787,35 +1787,38 @@ html[lang="en"] .hero__side .lead{height:auto}
 .float{pointer-events:auto}
 @media (max-width:899px){.float{width:48px;height:48px}.float svg{width:25px;height:25px}.float--tel svg{width:23px;height:23px}}
 @media (max-width:760px){.float--tel{display:none}}
+/* phones: WhatsApp is a button inside the panel, nothing floats (12-31 Roei) */
+@media (max-width:760px) and (min-height:481px){.floats{display:none}}
 @media (max-height:300px){.floats{display:none}} /* both are in the menu and the contact section too */
 /* bottom panel, phones only, every page */
 .cta-bar{display:none}
 @media (max-width:760px){
-  .cta-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:center;gap:.6rem;padding:.6rem var(--gutter) calc(.6rem + var(--nv-safe));background:var(--bar-bg);border-top:1px solid #2c2e31;transform:translateY(calc(100% + 12px));visibility:hidden}
+  .cta-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:center;gap:.5rem;padding:.6rem var(--gutter) calc(.6rem + var(--nv-safe));background:var(--bar-bg);border-top:1px solid #2c2e31;transform:translateY(calc(100% + 12px));visibility:hidden}
   .nv-panel .cta-bar{transform:none;visibility:visible}
-  /* the button rides on the panel: same clock, never touching */
-  .nv-panel .floats{transform:translateY(calc(var(--nv-rest) - var(--nv-gap) - var(--nv-edge) - var(--nv-panel)))}
   /* the footer's last line is never covered */
-  .site-footer[data-nv=end]{padding-bottom:calc(var(--nv-panel) + 48px + 2*var(--nv-gap))}
+  .site-footer[data-nv=end]{padding-bottom:calc(var(--nv-panel) + var(--nv-gap))}
 }
 .cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9a1f 30%,#ffe2a2 50%,#ff9a1f 70%,transparent)}
 .cta-bar p{margin:0;margin-inline-end:auto;min-width:0;line-height:1.1}
-.cta-bar strong{font:700 var(--s1)/1 var(--display);color:var(--chalk);letter-spacing:.01em}
+.cta-bar strong{display:block;font:700 min(var(--s1),5.1vw)/1 var(--display);color:var(--chalk);letter-spacing:.01em}
 .cta-bar .cta-sub{display:none}
-.cta-bar .btn{flex:none;min-height:46px;padding-inline:1.2em}
-.cta-bar .cta-tel{width:48px;padding:0}
+.cta-bar .btn{flex:none;min-height:46px;padding-inline:min(1.2em,4.2vw)}
+.cta-bar .cta-tel{width:48px;padding:0}.cta-bar .cta-tel svg{width:23px;height:23px}
+:is(.txt-1,.txt-2) .cta-bar p{display:none}   /* large text and very narrow phones: the buttons need the whole width */
+@media (max-width:340px){.cta-bar p{display:none}}
+:is(.txt-1,.txt-2) .cta-bar [data-cta-go]{flex:1}@media (max-width:340px){.cta-bar [data-cta-go]:not(#x){flex:1}}
 .light .cta-bar{border-top-color:var(--plate-3)}
 /* an open menu or the keyboard: the lower parts leave downwards */
 .nv-lock .floats{transform:translateY(calc(100% + var(--nv-rest) + 12px));visibility:hidden}
-/* a very low window: no panel, so nothing to ride on */
-@media (max-height:480px){.cta-bar{display:none}.nv-panel .floats{transform:none}}
+/* a very low window: no panel, so WhatsApp floats there */
+@media (max-height:480px){.cta-bar{display:none}}
 @media (prefers-reduced-motion:reduce){.nv-live [data-nv],.nav-list{transition:none!important}}
 .motion-off [data-nv],.motion-off .nav-list{transition:none!important}
 @media print{.cta-bar,.floats{display:none}}
 /* inner pages, wide screens: the photo runs up behind the clear bar, as on the home page */
 @media (min-width:1000px){.page-hero:not(.page-hero--text) .hero__media,.page-hero:not(.page-hero--text) .hero__media:not(#x){inset:0}}
-/* phones: the opening words keep clear of the floating button */
-@media (max-width:899px){.page-hero:not(.page-hero--text) .lead{padding-inline-end:3rem}}
+/* tablets: the opening words keep clear of the floating buttons */
+@media (min-width:761px) and (max-width:899px){.page-hero:not(.page-hero--text) .lead{padding-inline-end:3rem}}
 /* the words of the clear bar read over any photo: the shade belongs to the photo (it scrolls away with it), and the words are in the strongest ink.
    Measured on the pixels behind them: at least 4.5:1 on every page, dark and light */
 :root{--veil:10 10 11}.light{--veil:250 250 251}

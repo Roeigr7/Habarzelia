@@ -1,5 +1,5 @@
 // MYNAVBAR: decides when the bars move. How they move is in the last block of main.css.
-// Phones: reading down the bar leaves and the panel rises in its place with WhatsApp riding on it; on the way up the bar is back and the panel leaves.
+// Phones: reading down the bar leaves and the panel rises in its place; on the way up the bar is back and the panel leaves.
 // Computers: the bar stays, and the plate comes down as soon as the page moves.
 // This site's bar has the same letters over the photo and on the plate, so one row is enough: the sheet is the plate alone, behind the row.
 export function startNav({ step = 6 } = {}) {

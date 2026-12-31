@@ -1028,7 +1028,9 @@ section[aria-labelledby="faq-title"],section[aria-labelledby="ws-items"],section
   linear-gradient(to bottom,rgb(46 43 41) 0%,rgb(46 43 41) calc(100% - 82vw),rgb(46 43 41/.9) calc(100% - 72vw),rgb(46 43 41/.7) calc(100% - 60vw),rgb(46 43 41/.45) calc(100% - 46vw),rgb(46 43 41/.2) calc(100% - 30vw),rgb(46 43 41/.05) calc(100% - 12vw),rgb(46 43 41/0) 100%),
   image-set(url(/img/contact-forge-900.avif) type("image/avif"),url(/img/contact-forge-900.webp) type("image/webp")) 50% 100%/100% auto no-repeat,rgb(46 43 41)}}
 /* 12-21 08:45 gallery: even air around every photo and at the sides, still almost the full screen width */
-.wrap:has(>.masonry){--g:clamp(8px,1.15vw,28px);width:100%;max-width:none;box-sizing:border-box;padding-inline:var(--g)}
+/* the gap above the gallery photos equals the gap at their sides */
+.section:has(>.wrap>.masonry){--g:clamp(8px,1.15vw,28px);padding-top:var(--g)}
+.wrap:has(>.masonry){width:100%;max-width:none;box-sizing:border-box;padding-inline:var(--g)}
 .wrap:has(>.masonry) .tabs{padding-inline:calc(var(--gutter) - var(--g))}
 .masonry{gap:var(--g);grid-auto-rows:calc((100vw - 3*var(--g))/2)}
 @media (min-width:760px){.masonry{grid-auto-rows:calc((100vw - 5*var(--g))/4)}}

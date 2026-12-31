@@ -140,7 +140,10 @@ export function bannerFilm() {
   new IntersectionObserver(([en]) => {
     seen = en.isIntersecting;
     if (!started || over || motionOff()) return;
-    if (seen) v.play().catch((e) => { if (e.name === 'NotAllowedError') silent(); }); else v.pause();
+    if (!seen) { v.pause(); return; }
+    // back at the banner after a tap elsewhere on the page: the browser may allow the sound by now
+    if (v.muted && !isKeptMuted() && navigator.userActivation && navigator.userActivation.hasBeenActive) loud().then((ok) => { if (ok) stopTaps(); });
+    else v.play().catch((e) => { if (e.name === 'NotAllowedError') silent(); });
   }, { threshold: 0.15 }).observe(hero);
 
   const start = () => {

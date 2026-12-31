@@ -259,7 +259,8 @@ document.querySelectorAll('.slide__img').forEach((el) => {
 document.querySelectorAll('main picture img').forEach((img) => {
   if (img.closest('.hero__media, .clip, .gclip, [data-full], .slide__img, .video-thumb, [data-still], a, button')) return;
   const pic = img.closest('picture');
-  const cap = img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || img.alt || '';
+  // 12-31 Roei: short general titles (cap="" on <pic>), never the descriptive alt text
+  const cap = pic.dataset.caption || img.closest('figure')?.querySelector('figcaption')?.textContent.trim() || '';
   pic.classList.add('zoomable');
   // the button role sits on the img: <picture> may not carry a role
   img.setAttribute('role', 'button'); img.tabIndex = 0;

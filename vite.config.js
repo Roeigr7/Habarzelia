@@ -59,12 +59,13 @@ function picture(attrs) {
   const cls = get('class');
   const imgCls = get('imgclass');
   const fp = get('fp'); // crop point: which part of the photo stays in view when its frame has another shape
+  const cap = get('cap'); // the short title under the enlarged photo; the alt text stays descriptive
   const big = widths[widths.length - 1];
   const h = Math.round((meta.h / meta.w) * realW(big));
   // below-the-fold photos carry their sources in data-* until the page has loaded (main.js swaps them in),
   // so on a slow phone they never compete with the first screen for bandwidth
   const ss = eager ? 'srcset' : 'data-srcset', sr = eager ? 'src' : 'data-src';
-  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" ${ss}="${set('avif')}" sizes="${sizes}"><source type="image/webp" ${ss}="${set('webp')}" sizes="${sizes}"><img ${sr}="/img/${name}-${big}.webp" width="${realW(big)}" height="${h}" alt="${get('alt') || ''}"${fp ? ` style="--fp:${fp}"` : ''}${imgCls ? ` class="${imgCls}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}${eager ? ' decoding="async"' : ''}></picture>`;
+  return `<picture${cls ? ` class="${cls}"` : ''}${cap ? ` data-caption="${cap}"` : ''}><source type="image/avif" ${ss}="${set('avif')}" sizes="${sizes}"><source type="image/webp" ${ss}="${set('webp')}" sizes="${sizes}"><img ${sr}="/img/${name}-${big}.webp" width="${realW(big)}" height="${h}" alt="${get('alt') || ''}"${fp ? ` style="--fp:${fp}"` : ''}${imgCls ? ` class="${imgCls}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}${eager ? ' decoding="async"' : ''}></picture>`;
 }
 
 function htmlPartials() {

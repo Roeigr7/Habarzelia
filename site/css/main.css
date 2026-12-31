@@ -279,7 +279,6 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 .lightbox{border:0;padding:0;background:transparent;max-width:min(94vw,1400px);max-height:92vh;color:var(--chalk)}
 .lightbox::backdrop{background:rgb(10 9 8/.92)}
 .lightbox img{max-height:84vh;width:auto;margin-inline:auto}
-.lightbox p{text-align:center;margin:.6rem auto 0}
 .lightbox__close,.vdialog__close{position:fixed;top:1rem;inset-inline-end:1rem;width:48px;height:48px;border:1px solid var(--seam);background:var(--plate-2);color:var(--chalk);font-size:1.6rem;cursor:pointer;line-height:1;display:grid;place-items:center}
 
 /* Facts / pricing on inner pages */
@@ -473,7 +472,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
  linear-gradient(var(--c),var(--c)) 100% 100%/30px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 30px;background-repeat:no-repeat}
 .slide__img{cursor:zoom-in}
 .slide__img:focus-visible{outline:2px solid var(--flame);outline-offset:3px}
-.lightbox p{text-align:center;margin:.8rem 0 0;font:700 var(--s1) var(--display);color:var(--chalk)}
+.lightbox p{text-align:center;max-width:none;margin:.8rem 0 0;font:700 var(--s1) var(--display);color:var(--chalk)}
 .site-footer a.credit{position:relative;color:inherit;text-decoration:none;transition:color .25s}
 .site-footer a.credit::after{content:"";position:absolute;inset-inline:0;bottom:-3px;height:2px;background:linear-gradient(90deg,var(--ember),var(--flame));transform:scaleX(0);transform-origin:100% 50%;transition:transform .3s var(--ease)}
 .site-footer a.credit:hover,.site-footer a.credit:focus-visible{color:var(--flame)}
@@ -588,6 +587,7 @@ html.steps-snap{scroll-snap-type:y mandatory}
 .lightbox__nav--next svg{transform:scaleX(-1)}
 .lightbox__nav--prev{right:max(.75rem,2vw)}
 .lightbox__nav:hover,.lightbox__nav:focus-visible{color:var(--flame);border-color:var(--flame);outline:none}
+.lightbox p:empty{display:none}
 .lightbox__count{display:block;text-align:center;margin-top:.25rem;font-size:var(--s-1);color:var(--dim)}
 @media (max-width:599px){.lightbox__nav{top:auto;bottom:1rem;margin-top:0}}
 /* contact ways: each link only as wide as its own content */

@@ -115,6 +115,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 .hero__inner{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem 3rem;align-items:end}
 @media (min-width:1000px){.hero{align-items:center}.hero__inner{justify-items:start}.hero__inner>*{width:min(100%,31rem)}}
 .hero__title{margin:0;font-size:var(--s4);line-height:.9;white-space:nowrap}
+/* "מרכז ללימוד נפחות" stays on one line on the narrowest phones */
+@media (max-width:389px){html[lang="he"] .hero__title{font-size:min(var(--s4),15.5vw)}}
 .hero__title .line{display:block;white-space:nowrap}
 @media (min-width:1000px){.hero__inner>.hero__title{width:auto}}
 .hero-wait .hero__title{opacity:0!important}
@@ -1696,6 +1698,7 @@ button.a11y-row{cursor:pointer}
 html[lang="en"] :is(.ico-arrow,.carousel__btn svg,.lightbox__nav svg){scale:-1 1}
 html[lang="en"] .forge-divider{transform:scaleX(-1)}
 html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),12.2vw)}
+@media (max-width:999px){html[lang="en"] .hero:not(.page-hero) .hero__title .line{display:block}}
 html[lang="en"] .hero__side .lead{height:auto}
 @media (max-width:400px){html[lang="en"] .site-header .brand small{font-size:.72rem}}
 @media (min-width:1000px){html[lang="en"] .hero__title{font-size:min(calc(var(--s4)*.84),6.4vw)}}

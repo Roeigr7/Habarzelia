@@ -139,7 +139,7 @@ c_body=f'''
   <section class="section section--iron" aria-labelledby="c-path">
     <div class="wrap split">
       <div>
-        <h2 id="c-path">8 מפגשים, 32 שעות</h2>
+        <h2 id="c-path">8 מפגשים של 4 שעות</h2>
         <ol class="timeline">
           <li><h3>מפגשים 1 עד 7</h3><p>לומדים את טכניקות החישול ואת האלמנטים המרכזיים בנפחות. בכל מפגש יוצרים מוצר מוגמר ולוקחים אותו הביתה.</p></li>
           <li><h3>מפגש 8</h3><p>פרויקט אישי לבחירתכם, שבו מיישמים את כל מה שלמדתם.</p></li>
@@ -162,7 +162,7 @@ c_body=f'''
         <div class="btn-row"><a class="btn btn--wa" href="{wa('היי אמנון, אשמח לפרטים על קורס הנפחות')}">{WAICON}לפרטים והרשמה</a></div>
       </div>
       <dl class="facts">
-        <div><dt>היקף</dt><dd>32 שעות, 8 מפגשים של 4 שעות</dd></div>
+        <div><dt>היקף</dt><dd>8 מפגשים של 4 שעות</dd></div>
         <div><dt>תלמידים</dt><dd>עד 8 בקבוצה, עמדת עבודה לכל אחד</dd></div>
         <div><dt>גיל</dt><dd>נשים וגברים מגיל 14 ומעלה</dd></div>
         <div><dt>כוח פיזי</dt><dd>לא מהווה מגבלה</dd></div>
@@ -171,7 +171,7 @@ c_body=f'''
   </section>
 '''
 page('/course/','קורס נפחות | 8 מפגשים בקיבוץ רוחמה | הברזליה',
- 'קורס נפחות: 32 שעות ב-8 מפגשים, עד 8 תלמידים, עמדת עבודה לכל אחד. מגיל 14 ומעלה, כוח פיזי לא מהווה מגבלה. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
+ 'קורס נפחות: 8 מפגשים של 4 שעות, עד 8 תלמידים, עמדת עבודה לכל אחד. מגיל 14 ומעלה, כוח פיזי לא מהווה מגבלה. 3,500 ₪. הברזליה, קיבוץ רוחמה.',
  'קורס <span class="heat">נפחות</span>','קורס','8 מפגשים של 4 שעות, עד 8 תלמידים בקבוצה ועמדת עבודה לכל אחד.',
  'course-11','אמנון גרינשפן מחשל בנפחייה מול מפוחת הפחמים','' + c_body,'קורס נפחות',
  schema={"@context":"https://schema.org","@type":"Course","name":"קורס נפחות","description":"ידע בסיסי בנפחות קלאסית עם כלי נפחות מסורתיים: תיאוריה, מטלורגיה של הברזל ותרגול מעשי.","inLanguage":"he","provider":{"@type":"Organization","name":"הברזליה","url":"https://habarzelia.com/"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"ILS","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"onsite","courseWorkload":"PT32H","location":{"@type":"Place","name":"הברזליה","address":{"@type":"PostalAddress","addressLocality":"קיבוץ רוחמה","addressCountry":"IL"}}}})

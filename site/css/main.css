@@ -1835,7 +1835,8 @@ html[lang="en"] .hero__side .lead{height:auto}
 /* lecture price: both lines in one size */
 .price-tag--even{display:block;font-size:var(--s2);line-height:1.15;margin-block:0 .35em}
 /* phone: keep as many of the watching visitors in view as possible */
-@media (max-width:899px){.page-hero--crowd .hero__media img{object-position:30% 45%}}
+.page-hero--crowd .hero__media img{object-position:50% 72%}
+@media (max-width:899px){.page-hero--crowd .hero__media img{object-position:62% 50%}}
 
 /* the upright workshop film (home): the whole picture at its own shape, on a dark blurred frame of itself; full width on phones */
 .clip{position:relative;display:grid;justify-items:center;overflow:hidden;background:#0f1011 url(/img/clip-back.webp) center/cover no-repeat}

@@ -39,15 +39,17 @@ export function initTheme() {
     sizes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === cur)));
     flags.forEach((b) => b.setAttribute('aria-checked', String(html.classList.contains(`${b.dataset.flag}-on`))));
   };
+  const changed = () => document.dispatchEvent(new CustomEvent('hb:a11y')); // the pause buttons on the films follow (motion-switch.js)
   paint();
   sizes.forEach((b) => b.addEventListener('click', () => {
     html.classList.remove('txt-1', 'txt-2');
     if (b.dataset.size !== '0') html.classList.add(`txt-${b.dataset.size}`);
     save('hb-text', b.dataset.size !== '0' && b.dataset.size);
     paint();
+    changed();
     dispatchEvent(new Event('resize'));
   }));
-  flags.forEach((b) => b.addEventListener('click', () => { save(`hb-${b.dataset.flag}`, html.classList.toggle(`${b.dataset.flag}-on`) && '1'); paint(); }));
+  flags.forEach((b) => b.addEventListener('click', () => { save(`hb-${b.dataset.flag}`, html.classList.toggle(`${b.dataset.flag}-on`) && '1'); paint(); changed(); }));
   open.forEach((b) => b.addEventListener('click', () => pop.showModal()));
   pop.addEventListener('click', (e) => { if (e.target === pop || e.target.closest('[data-close]')) pop.close(); });
 }

@@ -1,7 +1,7 @@
 // The still that stands before a film is always that film's own first frame (12-31 Roei). It is taken from Chromium, not from ffmpeg,
 // so its colours are the ones the film has on the page and the change from still to film cannot be seen.
 // A changed film needs a new still under a new name (files are cached for good).
-// Usage: npm i --no-save playwright && node scripts/film-stills.cjs
+// Usage: npm i --no-save playwright && node scripts/film-stills.cjs [start of a film's name, to do only that one]
 const { chromium } = require('playwright'), sharp = require('sharp'), http = require('http'), fs = require('fs'), path = require('path');
 const pub = path.join(__dirname, '..', 'public');
 // film: [still, quality, widths (none = one file at the film's own size), also avif]
@@ -10,6 +10,7 @@ const FILMS = {
   'course-banner-tall-1': ['film-start-course-tall', 82], 'course-banner-wide-1': ['film-start-course-wide', 82],
   'clip-720-1': ['clip-start-720', 82, null, true],
   'workshop-forging-1': ['ws-forging-start', 82, [480], true], 'workshop-forging-full-1': ['ws-forging-full-start', 82],
+  'lecture-strike-1': ['lecture-strike-start', 82, [480, 960], true], 'lecture-film-1': ['lecture-film-start', 82],
   'course-say-1': ['course-say-1-start', 82, [480, 848], true], 'course-say-2': ['course-say-2-start', 82, [480, 848], true], 'course-say-3': ['course-say-3-start', 82, [480, 848], true],
 };
 (async () => {
@@ -23,6 +24,7 @@ const FILMS = {
   const br = await chromium.launch(), page = await br.newPage();
   await page.goto('http://localhost:8199/');
   for (const [film, [still, quality, widths, avif]] of Object.entries(FILMS)) {
+    if (process.argv[2] && !film.startsWith(process.argv[2])) continue;
     const url = await page.evaluate(async (src) => {
       const v = document.createElement('video');
       v.muted = true; v.preload = 'auto'; v.src = src;

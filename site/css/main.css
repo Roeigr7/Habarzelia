@@ -302,10 +302,13 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 /* lectures page: two landscape photos, one above the other, so nobody is cropped out */
 .split .gallery-row--duo{grid-template-columns:1fr}
 .gallery-row--duo img{aspect-ratio:3/2}
+/* the film stands over the two photos; on computers they share the row below it */
+@media (min-width:900px){.split .gallery-row--film{grid-template-columns:1fr 1fr}.gallery-row--film .gclip{grid-column:1/-1}}
 .gclip{position:relative;aspect-ratio:1;overflow:hidden}
 .gclip .video-thumb{height:100%;border-radius:0}
 .gclip .video-thumb:focus-visible{outline-offset:-3px}
 .gclip .video-thumb img{aspect-ratio:1}
+.gallery-row--film .gclip,.gallery-row--film .gclip .video-thumb img{aspect-ratio:3/2}
 .gclip__video{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .gclip__video.is-playing{opacity:1}
 /* 12-30 Roei: our play/pause button stands in the middle instead of the play sign; anywhere else on the picture opens the film window.

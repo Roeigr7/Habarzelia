@@ -299,6 +299,9 @@ blockquote cite{display:block;margin-top:.7rem;font:400 var(--s-1) var(--body);c
 @media (min-width:760px){.gallery-row{grid-template-columns:repeat(4,1fr)}}
 .gallery-row img{width:100%;aspect-ratio:1;object-fit:cover}
 .split .gallery-row{grid-template-columns:repeat(2,1fr)}
+/* lectures page: two landscape photos, one above the other, so nobody is cropped out */
+.split .gallery-row--duo{grid-template-columns:1fr}
+.gallery-row--duo img{aspect-ratio:3/2}
 .gclip{position:relative;aspect-ratio:1;overflow:hidden}
 .gclip .video-thumb{height:100%;border-radius:0}
 .gclip .video-thumb:focus-visible{outline-offset:-3px}

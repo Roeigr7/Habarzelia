@@ -1867,7 +1867,7 @@ html[lang="en"] .hero__side .lead{height:auto}
 .page-hero .hero__film-ctl{position:absolute;bottom:100%;left:clamp(.75rem,3vw,2rem);right:clamp(.75rem,3vw,2rem);width:auto;z-index:2;pointer-events:none}
 .page-hero .hero__film-ctl button{pointer-events:auto}
 /* 12-30 Roei: every cropped photo keeps heads and pieces whole. --fp is the photo's own crop point (fp="..." on <pic>) */
-.gallery-row img,.slide__img img{object-position:var(--fp,50% 50%)}
+.gallery-row img,#services .board .board__img img,.slide__img img{object-position:var(--fp,50% 50%)}
 .page-hero .hero__media img[style*="--fp"]{object-position:var(--fp)}
 @media (max-width:999px){.page-hero .hero__media img[alt][src*="gallery-birds"]{object-position:92% 45%}}
 /* 12-30 Roei: the divider between the legal links sits exactly halfway */

@@ -172,42 +172,6 @@ function startClipVideo() {
   onMotion(go);
 }
 
-/* ---------- short silent clips inside a photo grid: fetched when about to come in, start from the first frame each time the visitor
-   reaches them and rest while they are off the screen. .is-running drives the sign on the button (play or pause) ---------- */
-const CLIP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" stroke-linecap="square"><path class="ico-pause" d="M7 5h2.6v14H7zM14.4 5H17v14h-2.6z"/><g class="ico-go"><path d="M7 4.5 19 12 7 19.5Z"/><circle cx="10.4" cy="12" r="1.5" fill="currentColor" stroke="none"/></g></svg>';
-document.querySelectorAll('.gclip__video').forEach((v) => {
-  if (reduce || navigator.connection?.saveData) return;
-  const box = v.closest('.gclip');
-  // our play/pause button (12-30 Roei), in the look of the visitors' films: it moves this clip only
-  const ctl = document.createElement('div');
-  ctl.className = 'gclip__ctl';
-  ctl.innerHTML = `<button type="button">${CLIP_ICON}</button>`;
-  box.prepend(ctl);
-  const btn = ctl.firstChild;
-  const sign = (on) => { box.classList.toggle('is-running', on); btn.setAttribute('aria-label', on ? t('השהיית הסרטון', 'Pause the film') : t('הפעלת הסרטון', 'Play the film')); };
-  sign(false);
-  v.muted = true; v.defaultMuted = true; v.loop = true;
-  v.addEventListener('playing', () => { v.classList.add('is-playing'); sign(true); });
-  v.addEventListener('pause', () => sign(false));
-  let shown = false, asked = null; // asked: what the visitor pressed here (true = play), stronger than the switch in the accessibility menu
-  const wanted = () => asked ?? !motionOff();
-  const load = () => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } };
-  const go = () => {
-    if (!shown || !wanted()) { v.pause(); return; }
-    load();
-    v.play().catch(() => {});
-  };
-  new IntersectionObserver(([en], io) => { if (en.isIntersecting && wanted()) { load(); io.disconnect(); } }, { rootMargin: '60% 0px' }).observe(v);
-  // it runs from the moment its edge comes in, so nobody sees it standing still
-  new IntersectionObserver(([en]) => {
-    shown = en.isIntersecting;
-    if (!shown && v.currentTime) v.currentTime = 0; // gone from the screen: the next visit starts from the beginning
-    go();
-  }).observe(box);
-  btn.addEventListener('click', () => { asked = v.paused; go(); });
-  onMotion(() => { asked = null; go(); });
-});
-
 /* ---------- FAQ: answer opens downward in step with the icon turn ---------- */
 document.querySelectorAll('.faq details').forEach((d) => {
   const sum = d.querySelector('summary');

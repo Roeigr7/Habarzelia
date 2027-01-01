@@ -1893,3 +1893,16 @@ html[lang="en"] .hero__side .lead{height:auto}
 /* workshop and course banners: the title stays on one line, and wraps only when it does not fit */
 .page-hero h1.one-line{max-width:none}
 .page-hero h1.one-line .heat{display:inline}
+
+/* 2027-01-01 Roei: the banner's speaker floats with the scroll, a small gap below the top of the screen (or below the menu bar while it shows),
+   until the banner ends. The rail's length is set in banner-film.js. clip and not hidden: hidden would hold the sticky button back */
+.hero,.page-hero{overflow:clip}
+.hero__film-ctl{z-index:3}
+.hero__snd{position:relative;flex:none;width:72px;height:56px}
+.hero__rail{position:absolute;inset:0 0 auto;pointer-events:none}
+.hero__rail button{position:sticky;top:calc(var(--nv-header) + 14px);pointer-events:auto;transition:top var(--nv-time) var(--nv-ease)}
+@media (max-width:760px){.nv-out .hero__rail button{top:calc(14px + env(safe-area-inset-top,0px))}}
+@media (max-width:999px){
+  .hero__rail button::before{content:"";position:absolute;z-index:-1;inset:-14px -22px;background:radial-gradient(closest-side,rgb(var(--veil)/.94) 45%,rgb(var(--veil)/.7) 68%,transparent);opacity:0;transition:opacity .25s}
+  .is-away .hero__rail button::before{opacity:1}
+}

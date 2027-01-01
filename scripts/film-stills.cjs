@@ -10,6 +10,7 @@ const FILMS = {
   'course-banner-tall-1': ['film-start-course-tall', 82], 'course-banner-wide-1': ['film-start-course-wide', 82],
   'clip-720-1': ['clip-start-720', 82, null, true],
   'workshop-forging-1': ['ws-forging-start', 82, [480], true], 'workshop-forging-full-1': ['ws-forging-full-start', 82],
+  'workshop-grinding-1': ['ws-grinding-start', 82, [480, 720], true], 'workshop-grinding-full-1': ['ws-grinding-full-start', 82],
   'lecture-strike-1': ['lecture-strike-start', 82, [480, 960], true], 'lecture-film-1': ['lecture-film-start', 82],
   'course-say-1': ['course-say-1-start', 82, [480, 848], true], 'course-say-2': ['course-say-2-start', 82, [480, 848], true], 'course-say-3': ['course-say-3-start', 82, [480, 848], true],
 };

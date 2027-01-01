@@ -127,7 +127,7 @@ document.addEventListener('click', (e) => {
   const dlg = document.createElement('dialog');
   dlg.className = 'vdialog';
   dlg.setAttribute('aria-label', b.dataset.videoTitle || t('סרטון', 'Film'));
-  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="${t('סגירה', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img class="vdialog__fill" alt="" aria-hidden="true" src="${b.dataset.videoPoster}"><video class="vdialog__main" src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="${b.dataset.videoPoster}">${EN && b.dataset.video.includes('story-848') ? '<track kind="captions" srclang="en" label="English" src="/video/story-en-1.vtt" default>' : b.dataset.video.includes('promo-wide') ? `<track kind="captions" srclang="${EN ? 'en' : 'he'}" label="${EN ? 'English' : 'עברית'}" src="/video/promo-${EN ? 'en' : 'he'}-1.vtt"${EN ? ' default' : ''}>` : ''}</video>`;
+  dlg.innerHTML = `<button class="vdialog__close" type="button" aria-label="${t('סגירה', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19"/><rect x="10.4" y="10.4" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg></button><img class="vdialog__fill" alt="" aria-hidden="true" src="${b.dataset.videoPoster}"><video class="vdialog__main" src="${innerWidth >= 900 && !(navigator.connection && navigator.connection.saveData) ? b.dataset.video.replace("-720", "-1080") : b.dataset.video}" controls autoplay playsinline poster="${b.dataset.videoPoster}">${EN && b.dataset.video.includes('story-848') ? '<track kind="captions" srclang="en" label="English" src="/video/story-en-1.vtt" default>' : ''}</video>`;
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('.vdialog__close')) dlg.close(); });
@@ -148,20 +148,12 @@ document.addEventListener('click', (e) => {
 }, { passive: true, capture: true }));
 
 /* ---------- hero background video: loads after the page is idle ---------- */
-// computers get the opening film's working shots, wide, behind the quote; phones and tablets the upright workshop film
+// the upright workshop film of phones and tablets; computers show a photo beside the quote there, and never fetch the film
 const wide = matchMedia('(min-width:1000px)');
 function startClipVideo() {
   const v = document.querySelector('.clip__video');
   if (!v) return;
-  // the button opens the film of this screen, with sound
-  const b = v.parentElement.querySelector('[data-video]');
-  const own = { video: b.dataset.video, videoPoster: b.dataset.videoPoster };
-  const fitButton = () => {
-    Object.assign(b.dataset, wide.matches ? { video: `/video/promo-wide-${innerWidth >= 1100 && !navigator.connection?.saveData ? 1920 : 1280}-1.mp4`, videoPoster: '/img/film-start-wide.webp' } : own);
-    b.__warm = null;
-  };
-  fitButton();
-  wide.addEventListener('change', fitButton);
+  if (wide.matches) { wide.addEventListener('change', startClipVideo, { once: true }); return; }
   if (reduce) return;
   if (navigator.connection && navigator.connection.saveData) return;
   // silent background loop: loaded as soon as the page is up, playing before the section scrolls in
@@ -173,9 +165,7 @@ function startClipVideo() {
   const near = new IntersectionObserver(([en]) => {
     if (!en.isIntersecting) return;
     near.disconnect();
-    const load = () => { v.src = wide.matches ? v.dataset.srcWide : v.dataset.src; go(); }; // setting the source cancels a play() asked for earlier
-    load();
-    wide.addEventListener('change', load);
+    v.src = v.dataset.src; go(); // setting the source cancels a play() asked for earlier
   }, { rootMargin: '60% 0px' });
   introOver.then(() => near.observe(v));
   new IntersectionObserver(([en]) => { shown = en.isIntersecting; go(); }, { rootMargin: '80px 0px' }).observe(v);

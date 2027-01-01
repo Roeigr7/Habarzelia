@@ -92,6 +92,14 @@ export function bannerFilm() {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.innerHTML = ICON;
+  // the button floats near the top of the screen while the banner scrolls by, and leaves with its end: it is sticky inside a rail
+  // that runs from the button's own place down to the end of the banner (CSS can't know that length)
+  const spot = document.createElement('div'), rail = document.createElement('div');
+  spot.className = 'hero__snd'; rail.className = 'hero__rail';
+  rail.append(btn); spot.append(rail);
+  const lay = new ResizeObserver(() => { if (spot.isConnected) rail.style.height = Math.max(56, Math.floor(hero.getBoundingClientRect().bottom - spot.getBoundingClientRect().top - 12)) + 'px'; });
+  // once it has left its own place, a soft shade comes up behind it (phones: it passes over the lines of text)
+  const away = new IntersectionObserver(([en]) => spot.classList.toggle('is-away', !en.isIntersecting && en.boundingClientRect.top < 100), { rootMargin: '-14px 0px 0px', threshold: 1 });
   const cap = document.createElement('p');
   cap.className = 'hero__cap';
   cap.setAttribute('aria-hidden', 'true'); // the same words are heard in the film
@@ -110,7 +118,7 @@ export function bannerFilm() {
   let started = false, came = false, over = false, seen = true;
   const silent = () => { v.muted = true; return v.play().catch(() => {}); };
   const loud = () => playLoud(v);
-  const show = () => { uncover(); bar.prepend(btn); bar.append(cap); label(); };
+  const show = () => { uncover(); bar.prepend(spot); bar.append(cap); label(); [hero, bar.parentElement].forEach((el) => lay.observe(el)); away.observe(spot); };
 
   // iPhones fetch nothing until play() is called: it runs silently under the loading screen and is rewound at the start
   const ready = new Promise((r) => { v.addEventListener('playing', r, { once: true }); v.addEventListener('error', r, { once: true }); });
@@ -141,7 +149,7 @@ export function bannerFilm() {
   const swipe = firstSwipe(() => started && came && seen && v.muted && !motionOff());
   TAPS.forEach((ev) => addEventListener(ev, tap, true));
 
-  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); btn.remove(); cap.remove(); if (course) bar.remove(); });
+  v.addEventListener('ended', () => { over = true; stopTaps(); hero.classList.remove('has-film'); lay.disconnect(); away.disconnect(); spot.remove(); cap.remove(); if (course) bar.remove(); });
   v.addEventListener('volumechange', label);
   btn.addEventListener('click', () => { stopTaps(); if (v.muted) loud(); else v.muted = true; keepMuted(v.muted); });
   // rests while the banner is off the screen

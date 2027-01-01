@@ -122,7 +122,7 @@ c_body=f'''
   <section class="section" aria-labelledby="c-goal">
     <div class="wrap split">
       <div>
-        <h2 id="c-goal" class="heat">רזי הנפחות המסורתית</h2>
+        <h2 id="c-goal" class="heat">להכות בברזל בעודו חם</h2>
         <p>הקורס מקנה ידע בסיסי בנפחות קלאסית, בעבודה עם כלי נפחות מסורתיים. מעבר להנאה ולהרחבת האופקים, בסיומו תוכלו לבצע פרויקטי נפחות באופן עצמאי, אצלי בנפחייה או בנפחייה אחרת.</p>
         <h3>מה לומדים</h3>
         <ul class="checks">

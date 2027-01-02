@@ -1774,7 +1774,7 @@ html[lang="en"] .hero__side .lead{height:auto}
   .cta-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:center;gap:.5rem;padding:8px var(--gutter) calc(8px + var(--nv-safe));background:var(--bar-bg);border-top:1px solid #2c2e31;transform:translateY(calc(100% + 12px));visibility:hidden}
   .nv-panel .cta-bar{transform:none;visibility:visible}
   /* inner pages: the bar is there from the start, so the photo gives up its height and the opening words end above it */
-  .page-hero:not(.page-hero--text) .hero__media{min-height:calc(52svh + 4.75rem - var(--nv-panel) - 1rem)}
+  .page-hero:not(.page-hero--text) .hero__media{min-height:calc(46svh + 4.75rem - var(--nv-panel) - 1rem)}
   .page-hero:not(.page-hero--text){padding-bottom:var(--nv-panel)}
   /* the footer's last line is never covered */
   .site-footer[data-nv=end]{padding-bottom:calc(var(--nv-panel) + var(--nv-gap))}

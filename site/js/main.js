@@ -481,16 +481,16 @@ motion();
 function jumpTop(el) {
   const r = el.getBoundingClientRect();
   const y = r.top + scrollY;
-  const room = innerHeight - 76;
-  if (el.id === 'contact' && r.height < room) return Math.max(0, Math.min(y - 76 - (room - r.height) / 2, document.documentElement.scrollHeight - innerHeight));
+  const hb = document.querySelector('.site-header')?.offsetHeight ?? 76; // the bar is always shown on arrival
+  const room = innerHeight - hb;
+  if (el.id === 'contact' && r.height < room) return Math.max(0, Math.min(y - hb - (room - r.height) / 2, document.documentElement.scrollHeight - innerHeight));
   // taller than the screen (phones): its seam bar stays whole just under the header
   // phones: the sword tip of the seam bar sits 1px under the header
   if (el.id === 'contact') {
     const seam = el.querySelector('.is-seam');
-    const hb = document.querySelector('.site-header')?.offsetHeight ?? 76; // the bar is always shown on arrival
     if (seam) return Math.max(0, seam.getBoundingClientRect().top + scrollY + seam.getBoundingClientRect().height * 0.275 - hb - 1);
   }
-  return Math.max(0, y - 76);
+  return Math.max(0, y - hb);
 }
 // the keyboard and the screen reader go where the page went
 function focusOn(el) {
@@ -500,7 +500,7 @@ function focusOn(el) {
 }
 if (location.hash === '#contact') addEventListener('load', () => setTimeout(() => {
   const el = document.getElementById('contact');
-  if (el) { document.documentElement.classList.remove('steps-snap'); document.dispatchEvent(new CustomEvent('hb:jump')); window.scrollTo({ top: jumpTop(el), behavior: 'auto' }); focusOn(el); }
+  if (el) { document.documentElement.classList.remove('steps-snap'); const top = jumpTop(el); document.dispatchEvent(new CustomEvent('hb:jump', { detail: top })); window.scrollTo({ top, behavior: 'auto' }); focusOn(el); }
 }, 350));
 document.addEventListener('click', (e) => {
   const a = e.target.closest(`a[href^="#"], a[href^="${HOME}#"]`);
@@ -518,7 +518,7 @@ document.addEventListener('click', (e) => {
   const top = jumpTop(el);
   let t = 0;
   const done = () => { clearTimeout(t); window.__hbJumping = false; };
-  document.dispatchEvent(new CustomEvent('hb:jump')); // the bar stays in place for the whole glide (header.js)
+  document.dispatchEvent(new CustomEvent('hb:jump', { detail: top })); // the bar stays in place for the whole glide (header.js)
   window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   focusOn(el);
   t = setTimeout(done, 2000);

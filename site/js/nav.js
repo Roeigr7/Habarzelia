@@ -9,7 +9,7 @@ export function startNav({ pinned = 100, up = 12, down = 6, plate = 40, reveal =
   const header = find('header'), panel = find('panel');
   const burger = document.querySelector('[data-nv-menu]');
   const wait = document.querySelector('main > section')?.querySelector('.btn') ? reveal : 0;
-  let hidden = false, solid = false, ready = !wait, edge = 0, max = 0, raf = 0, jump = 0, shift = -1e3, menu = false, typing = false;
+  let hidden = false, solid = false, ready = !wait, edge = 0, max = 0, raf = 0, jump = 0, goal = 0, shift = -1e3, menu = false, typing = false;
   const y = () => Math.min(Math.max(scrollY, 0), max); // the iPhone's bounce at both ends doesn't count
 
   const paint = () => {
@@ -28,7 +28,7 @@ export function startNav({ pinned = 100, up = 12, down = 6, plate = 40, reveal =
     const held = focus?.matches(':focus-visible') && (header?.contains(focus) || panel?.contains(focus));
     // the page changed its own height (an answer closed, a photo arrived) and the browser moved it: nobody scrolled
     const shifted = performance.now() - shift < 120;
-    if (jump) { clearTimeout(jump); jump = setTimeout(land, 180); }
+    if (jump && Math.abs(now - goal) < 2) land(); // arrived
     if (now < pinned) { hidden = false; edge = now; }
     else if (jump || shifted || menu || typing || held || (window.visualViewport?.scale ?? 1) > 1.01) edge = now;
     else if (!hidden) { edge = Math.min(edge, now); if (now - edge > down) { hidden = true; edge = now; } }
@@ -36,7 +36,7 @@ export function startNav({ pinned = 100, up = 12, down = 6, plate = 40, reveal =
     paint();
   };
   const kick = () => { raf ||= requestAnimationFrame(read); };
-  const land = () => { jump = 0; edge = y(); };
+  const land = () => { clearTimeout(jump); jump = 0; edge = y(); };
 
   let tall = 0;
   const measure = () => { max = Math.max(0, root.scrollHeight - innerHeight); };
@@ -60,7 +60,9 @@ export function startNav({ pinned = 100, up = 12, down = 6, plate = 40, reveal =
   on(document, 'focusout', (e) => { if (typing && !field(e.relatedTarget)) { typing = false; edge = y(); paint(); } });
   if (burger) new MutationObserver(() => { menu = burger.getAttribute('aria-expanded') === 'true'; edge = y(); paint(); }).observe(burger, { attributes: true, attributeFilter: ['aria-expanded'] });
   // a link that glides to a section of this page lands it right under the bar, so the bar is there for the whole glide
-  on(document, 'hb:jump', () => { clearTimeout(jump); jump = setTimeout(land, 400); hidden = false; paint(); });
+  // it ends on arrival, when the visitor takes over, or after 2.5s: pauses between scroll events say nothing on a slow phone
+  on(document, 'hb:jump', (e) => { clearTimeout(jump); goal = Math.min(e.detail, max); jump = setTimeout(land, 2500); hidden = false; paint(); });
+  ['wheel', 'touchmove', 'keydown'].forEach((t) => on(window, t, () => { if (jump) land(); }));
   on(window, 'scroll', kick);
   on(window, 'resize', () => { measure(); kick(); });
 

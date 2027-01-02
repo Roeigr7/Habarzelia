@@ -22,7 +22,7 @@ var d=document.documentElement,inside=false;if(matchMedia('(prefers-reduced-moti
 try{inside=!!document.referrer&&new URL(document.referrer).host===location.host}catch(e){}
 var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
 if(inside||nav.type==='back_forward')return;
-d.classList.remove('hold');d.classList.add('is-loading');setTimeout(function(){d.classList.remove('is-loading')},9500);
+d.classList.remove('hold');d.classList.add('is-loading');window.__bail=setTimeout(function(){d.classList.remove('is-loading')},9500);
 }catch(e){}})();
 </script>
 <script type="application/ld+json">

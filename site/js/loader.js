@@ -10,6 +10,9 @@ export function runLoader({ film, video }) {
   const html = document.documentElement;
   if (!el) return Promise.resolve();
   if (!html.classList.contains('is-loading')) { el.remove(); return Promise.resolve(); }
+  // the page's own way out is for when this code never comes; from here on the time limit below decides
+  clearTimeout(window.__bail);
+  el.style.animation = 'none';
   const ring = el.querySelector('.loader__ring');
   const sparks = ringSparks(el.querySelector('.loader__sparks'));
   const parts = [

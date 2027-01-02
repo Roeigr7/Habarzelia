@@ -1671,25 +1671,27 @@ html[lang="en"] .hero__side .lead{height:auto}
 @media (min-width:1061px) and (max-width:1200px){html[lang="en"] .nav{gap:.5rem}html[lang="en"] .nav-list a{padding-inline:.5rem}html[lang="en"] .hero__side .lead{max-width:25rem}}
 @media (max-width:350px){html[lang="en"] .site-header .brand small{display:none}}
 
-/* ===== MYNAVBAR (12-31 Roei): menu bar, bottom panel and floating buttons on one clock. This block is the ONLY place that styles them; js/nav.js decides when.
-   Phones: reading down the bar leaves upwards and in the same frame the panel rises, with WhatsApp and phone in it; going up it is the other way round.
-   Computers: the bar stays, the plate comes down as soon as the page moves; no panel. Only transform moves. */
+/* ===== MYNAVBAR (12-31 Roei): menu bar, bottom panel and floating buttons on one clock (rules: Roei's skill mynavbar, version of 2027-01-02). This block is the ONLY place that styles them; js/nav.js decides when.
+   Every screen: the bar leaves on the way down and is back on the way up; its plate comes down once the page moves.
+   Phones: the panel, with WhatsApp and phone in it, stays at the bottom. Only transform moves. */
 :root{
-  --nv-time:460ms;--nv-ease:cubic-bezier(.4,0,.2,1);   /* the only clock for these parts */
+  --nv-time:250ms;--nv-ease:cubic-bezier(.16,1,.3,1);   /* the only clock for these parts */
   --nv-header:76px;--nv-panel:67px;                     /* nav.js measures both and corrects them */
   --nv-gap:16px;--nv-edge:0px;
   --nv-safe:env(safe-area-inset-bottom,0px);--nv-rest:max(var(--nv-gap),var(--nv-safe));
   --bar-h:4.75rem;--bar-bg:#0b0b0c;--menu-ink:236 231 219;--menu-line:rgb(236 231 219/.13)}
-@media (min-width:761px){:root{--nv-time:380ms}}
+@media (max-width:760px){:root{--bar-h:4rem;--nv-header:64px}}
 .light{--bar-bg:#fbfbfc;--menu-ink:31 34 37;--menu-line:rgb(31 34 37/.16)}
 .site-header{position:fixed;inset:0 0 auto;z-index:100;will-change:transform}
 [data-nv=sheet]{position:absolute;inset:0;z-index:-2;background:var(--bar-bg);transform:translateY(calc(-1*(var(--nv-header) + 2px)));pointer-events:none}
 .nv-solid [data-nv=sheet],body:has(.page-hero--text) [data-nv=sheet]{transform:none}   /* a page with no photo: the plate is there from the start */
 .nv-live :is([data-nv=header],[data-nv=panel],[data-nv=float],[data-nv=sheet]){transition:transform var(--nv-time) var(--nv-ease),visibility var(--nv-time)}
-@media (max-width:760px){.nv-out [data-nv=header]{transform:translateY(calc(-100% - 12px))}}
+.nv-out [data-nv=header]{transform:translateY(calc(-100% - 12px))}
+.nv-menu{overflow:hidden}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:var(--bar-h)}
 .nav-list{list-style:none;margin:0;padding:0}
 .nav-cta{min-height:44px;padding:.4em 1.1em;font-size:1rem}
+:is(.nav-cta,.cta-bar .btn,.nav-list-cta .btn){transition:color .15s,transform .15s var(--nv-ease)}
 /* the language switch: beside the button on wide screens, beside the menu button on phones */
 .nav-end{display:flex;align-items:center;gap:.35rem}
 .lang{display:grid;place-items:center;min-width:44px;min-height:44px}
@@ -1726,8 +1728,8 @@ html[lang="en"] .hero__side .lead{height:auto}
       radial-gradient(85% 34% at 96% 24%,rgb(150 160 172/.13),rgb(150 160 172/.05) 55%,transparent),
       radial-gradient(75% 30% at 6% 50%,rgb(168 160 150/.085),transparent),
       linear-gradient(180deg,#141517,#0e0f10 60%,#0c0c0d);
-    clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path var(--nv-time) var(--nv-ease),visibility var(--nv-time)}
-  .nav-list.is-open{clip-path:inset(0);visibility:visible}
+    transform:translateY(-100%);visibility:hidden;transition:transform var(--nv-time) var(--nv-ease),visibility var(--nv-time)}
+  .nav-list.is-open{transform:none;visibility:visible}
   .nav-list li{flex:1 1 0;min-height:0;display:flex}
   .nav-list li:not(.nav-list-cta){border-bottom:1px solid var(--menu-line)}
   .nav-list a:not(.btn){position:relative;flex:1;display:flex;align-items:center;color:var(--chalk);font:700 min(5.3dvh,3rem)/1 var(--display);text-decoration:none;transition:color .2s,padding .25s var(--ease)}
@@ -1735,8 +1737,9 @@ html[lang="en"] .hero__side .lead{height:auto}
   .nav-list a:not(.btn)[aria-current="page"]{color:var(--flame);padding-inline-start:2.6rem}
   .nav-list a:not(.btn)[aria-current="page"]::before{transform:none}
   @media (hover:hover){.nav-list a:not(.btn):hover{color:var(--flame);padding-inline-start:2.6rem}.nav-list a:not(.btn):hover::before{transform:none}}
-  .nav-list .nav-list-cta{flex:none;gap:.8rem;padding-top:min(2.4dvh,1.2rem)}
-  .nav-list-cta .btn{flex:1 1 0;min-height:52px;padding-inline:.6em}
+  .nav-list .nav-list-cta{flex:none;flex-wrap:wrap;gap:.7rem;padding-top:min(2.4dvh,1.2rem)}
+  .nav-list-cta .btn{flex:1 1 0;min-height:50px;padding-inline:.6em}
+  .nav-list-cta .btn:first-child{flex-basis:100%}
   .light .nav-list{background:radial-gradient(90% 72% at 4% 104%,rgb(255 140 60/.36),rgb(255 140 60/.16) 38%,rgb(255 140 60/.05) 66%,transparent 92%),
       radial-gradient(85% 34% at 96% 24%,rgb(120 130 142/.13),transparent),radial-gradient(75% 30% at 6% 50%,#fff,transparent),linear-gradient(180deg,#f8f9fa,#eff1f3)}
 }
@@ -1744,6 +1747,7 @@ html[lang="en"] .hero__side .lead{height:auto}
 @media (max-width:1060px) and (max-height:480px){
   .nav-list{flex-flow:row wrap;column-gap:2.5rem;padding-top:var(--bar-h);padding-bottom:.6rem}
   .nav-list li:not(.nav-list-cta){flex:1 1 calc(50% - 1.25rem);height:calc((100% - 64px)/4)}
+  .nav-list-cta .btn:first-child{flex-basis:0}
   .nav-list .nav-list-cta{flex:1 0 100%;padding-top:10px}
   .nav-list a:not(.btn){font-size:min(8.5dvh,2.4rem)}
 }
@@ -1763,20 +1767,16 @@ html[lang="en"] .hero__side .lead{height:auto}
 /* bottom panel, phones only, every page */
 .cta-bar{display:none}
 @media (max-width:760px){
-  .cta-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:center;gap:.5rem;padding:.6rem var(--gutter) calc(.6rem + var(--nv-safe));background:var(--bar-bg);border-top:1px solid #2c2e31;transform:translateY(calc(100% + 12px));visibility:hidden}
-  .nv-panel .cta-bar{transform:none;visibility:visible}
+  .cta-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:center;gap:.5rem;padding:.6rem var(--gutter) calc(.6rem + var(--nv-safe));background:var(--bar-bg);border-top:1px solid #2c2e31}
+  .nv-down .cta-bar,html:not(.nv-live) body:has(:is(.hero,.page-hero) .btn) .cta-bar{transform:translateY(calc(100% + 12px));visibility:hidden}
   /* the footer's last line is never covered */
   .site-footer[data-nv=end]{padding-bottom:calc(var(--nv-panel) + var(--nv-gap))}
 }
 .cta-bar::before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(to left,transparent,#ff9a1f 30%,#ffe2a2 50%,#ff9a1f 70%,transparent)}
-.cta-bar p{margin:0;margin-inline-end:auto;min-width:0;line-height:1.1}
-.cta-bar strong{display:block;font:700 min(var(--s1),5.1vw)/1 var(--display);color:var(--chalk);letter-spacing:.01em}
-.cta-bar .cta-sub{display:none}
-.cta-bar .btn{flex:none;min-height:46px;padding-inline:min(1.2em,4.2vw)}
-.cta-bar .cta-tel{width:48px;padding:0}.cta-bar .cta-tel svg{width:23px;height:23px}
-:is(.txt-1,.txt-2) .cta-bar p{display:none}   /* large text and very narrow phones: the buttons need the whole width */
-@media (max-width:340px){.cta-bar p{display:none}}
-:is(.txt-1,.txt-2) .cta-bar [data-cta-go]{flex:1}@media (max-width:340px){.cta-bar [data-cta-go]:not(#x){flex:1}}
+/* the main button takes about 60% of the row, phone and WhatsApp share the rest */
+.cta-bar .btn{flex:1 1 0;min-width:0;min-height:48px;padding:0}
+.cta-bar [data-cta-go]{flex:3 1 0;padding-inline:.5em}
+.cta-bar .cta-tel svg{width:23px;height:23px}
 .light .cta-bar{border-top-color:var(--plate-3)}
 /* an open menu or the keyboard: the lower parts leave downwards */
 .nv-lock .floats{transform:translateY(calc(100% + var(--nv-rest) + 12px));visibility:hidden}
@@ -1864,7 +1864,7 @@ html[lang="en"] .hero__side .lead{height:auto}
 .hero__snd{position:relative;flex:none;width:72px;height:56px}
 .hero__rail{position:absolute;inset:0 0 auto;pointer-events:none}
 .hero__rail button{position:sticky;top:calc(var(--nv-header) + 14px);pointer-events:auto;transition:top var(--nv-time) var(--nv-ease)}
-@media (max-width:760px){.nv-out .hero__rail button{top:calc(14px + env(safe-area-inset-top,0px))}}
+.nv-out .hero__rail button{top:calc(14px + env(safe-area-inset-top,0px))}
 @media (max-width:999px){
   .hero__rail button::before{content:"";position:absolute;z-index:-1;inset:-14px -22px;background:radial-gradient(closest-side,rgb(var(--veil)/.94) 45%,rgb(var(--veil)/.7) 68%,transparent);opacity:0;transition:opacity .25s}
   .is-away .hero__rail button::before{opacity:1}

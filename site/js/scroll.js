@@ -262,7 +262,7 @@ function contactLanding() {
   };
   const land = (smooth) => {
     const to = target();
-    document.dispatchEvent(new CustomEvent('hb:jump')); // the bar stays in place for the whole glide (header.js)
+    document.dispatchEvent(new CustomEvent('hb:jump', { detail: to })); // the bar stays in place for the whole glide (header.js)
     window.scrollTo({ top: to, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   };
   document.addEventListener('click', (e) => {

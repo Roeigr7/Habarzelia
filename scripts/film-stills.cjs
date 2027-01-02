@@ -6,7 +6,7 @@ const { chromium } = require('playwright'), sharp = require('sharp'), http = req
 const pub = path.join(__dirname, '..', 'public');
 // film: [still, quality, widths (none = one file at the film's own size), also avif]
 const FILMS = {
-  'promo-tall-1': ['film-start-tall', 78], 'promo-wide-1920-1': ['film-start-wide', 76],
+  'promo-tall-2': ['film-start-tall', 78], 'promo-wide-1920-2': ['film-start-wide', 76],
   'course-banner-tall-1': ['film-start-course-tall', 82], 'course-banner-wide-1': ['film-start-course-wide', 82],
   'clip-720-1': ['clip-start-720', 82, null, true],
   'workshop-forging-1': ['ws-forging-start', 82, [480], true], 'workshop-forging-full-1': ['ws-forging-full-start', 82],

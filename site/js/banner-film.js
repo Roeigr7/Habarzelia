@@ -89,7 +89,7 @@ export function bannerFilm() {
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
   const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course';
   const said = course ? SAID_COURSE : SAID;
-  v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
+  v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-2.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-2.mp4' : '/video/promo-wide-1280-2.mp4';
   // the film lies under its first frame, which melts away (.is-melting in main.css) once the running film is on the screen:
   // a frame or two lost at the start, or colours that differ a little between browsers, never show as a jump
   const still = hero.querySelector('.hero__first');

@@ -33,7 +33,7 @@ const wake = (box) => box.querySelectorAll('source[data-srcset], img[data-src]')
 });
 {
   // a sideways strip wakes as one piece, so a swipe never meets an empty photo
-  const units = new Set([...document.querySelectorAll('picture')].filter((p) => p.querySelector('[data-src]')).map((p) => p.closest('.carousel__track, .board') || p));
+  const units = new Set([...document.querySelectorAll('picture')].filter((p) => p.querySelector('[data-src]')).map((p) => p.closest('.carousel__track, .board, .reviews__list') || p));
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); if (e.target.closest('.masonry')) fitTile(e.target, e.boundingClientRect); wake(e.target); } }), { rootMargin: '100% 0px 200% 0px' });
     // after the first screen has loaded and painted, or at once when the visitor starts scrolling
@@ -805,6 +805,9 @@ gl_FragColor=mix(vec4(c,1.),vec4(c/max(mix(m,1.,smoothstep(.66,.8,u.y)),.35),a2)
       grid.style.paddingInlineEnd = '';
       let pad = 0;
       for (let k = 0; k < 4; k++) { const n = overlap(); if (n <= 0.5) break; pad += Math.ceil(n); grid.style.paddingInlineEnd = pad + 'px'; }
+      // very large text on a small phone: there is no room for both, so the flower steps aside and the text keeps its place
+      rail.style.visibility = '';
+      if (grid.scrollWidth > grid.clientWidth + 1 || overlap() > 0.5) { grid.style.paddingInlineEnd = ''; rail.style.visibility = 'hidden'; }
       // the divider line above the legal links stops a little before the flower
       const fb = foot.querySelector('.footer-bottom');
       if (fb) {

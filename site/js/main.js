@@ -424,9 +424,15 @@ else addEventListener('load', startClipVideo, { once: true });
 /* ---------- motion: intro, embers, scroll-driven forging ---------- */
 async function motion() {
   await window.__shown; // home and course: everything that moves comes after the first screen is up (scripts/first-paint.cjs)
-  // the site opens at once on the banner. Its picture is the film's first frame, carried by the page itself; the film comes in under it
+  // Entering the site, the loading screen stands until the film can run, and the film starts as it leaves. Otherwise the page opens at once on the film's
+  // first frame, carried by the page itself, and the film comes in under it. If any part fails to arrive, the site opens all the same
+  const loading = document.documentElement.classList.contains('is-loading');
   const opening = document.querySelector('.hero.has-film, .page-hero[data-film]')
-    ? import('./banner-film.js').then(({ bannerFilm }) => bannerFilm()?.start()).catch(() => {})
+    ? Promise.all([import('./banner-film.js'), loading && import('./loader.js')]).then(async ([{ bannerFilm }, loader]) => {
+      const film = bannerFilm();
+      if (loader) await loader.runLoader({ video: film && film.video, film: film && film.ready });
+      film?.start();
+    }).catch(() => document.documentElement.classList.remove('is-loading'))
     : Promise.resolve();
   opening.then(window.__introOver);
   if (reduce) return;
@@ -440,6 +446,7 @@ async function motion() {
   }
   const hero = document.querySelector('.hero:not(.page-hero)');
   const engine = import('./scroll.js'); // asked for before the embers
+  if (loading) await opening; // nothing moves behind the loading screen
   if (hero) {
     const go = () => import('./hero-embers.js').then((x) => x.startHeroEmbers(hero));
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300);

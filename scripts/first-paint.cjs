@@ -11,6 +11,8 @@ module.exports = function firstPaint(html, dist) {
   const course = html.includes('data-film="course"') ? 'course-' : 'amnon-', en = /<html[^>]*lang="en"/.test(html);
 
   must(`/img/film-start-${course}tall.webp`, data(`img/film-start-${course}tall.webp`, 'image/webp'));
+  // the hammer of the loading screen (home), so that screen too shows up whole
+  if (html.includes('data-loader')) must('/img/hammer-hot-460.webp', data('img/hammer-hot-460.webp', 'image/webp'));
   const fonts = en ? ['karantina-latin-700', 'assistant-latin-400', 'assistant-latin-700'] : ['karantina-hebrew-700', 'assistant-hebrew-400', 'assistant-hebrew-700', 'assistant-latin-400'];
   for (const f of fonts) {
     html = html.replace(new RegExp(`<link rel="preload" href="/fonts/${f}-normal\\.woff2"[^>]*>\\s*`), '');
@@ -20,10 +22,11 @@ module.exports = function firstPaint(html, dist) {
   const text = en ? 'Ab1' : 'אב';
   // the whole first screen is in the page by now; the letters and the picture only have to be unpacked (a wide screen may still wait for its picture,
   // 4 seconds at the very most). Without this script, or if it fails, the page shows by itself (.hold in main.css)
+  // behind the loading screen the film is asked for at once. Without that screen
   // the film is asked for the moment the first screen is up, before any of the site's code is here; banner-film.js takes it from there.
   // iPhones fetch nothing until play() is called, so it is called at once: muted, and banner-film.js holds the film until it is ready
   const film = `try{var f=d.querySelector('[data-film-tall]').dataset,v=d.createElement('video');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){v.muted=true;v.playsInline=true;v.preload='auto';v.src=matchMedia('(max-aspect-ratio:4/5)').matches?f.filmTall:innerWidth>=1100&&f.filmLarge||f.filmWide;v.onplaying=function(){v.pause()};v.play().catch(function(){});window.__film=v}}catch(e){}`;
-  const show = `(function(d){var h=d.documentElement,shown;window.__shown=new Promise(function(r){shown=r});function go(){if(!h.classList.contains('hold'))return;h.classList.add('fonts-ok','hold-end');h.classList.remove('hold');${film}requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('hold-end');shown()})})}try{var u=/url\\("?([^")]+)/.exec(getComputedStyle(d.querySelector('.hero__first')).backgroundImage),i=new Image();i.src=u[1];Promise.all([i.decode().catch(function(){})].concat(['700 1em Karantina','400 1em Assistant','700 1em Assistant'].map(function(f){return d.fonts.load(f,'${text}')}),${en ? '[]' : `[d.fonts.load('400 1em Assistant','25')]`})).then(go,go);setTimeout(go,4000)}catch(e){go()}})(document)`;
+  const show = `(function(d){var h=d.documentElement,shown;window.__shown=new Promise(function(r){shown=r});function film(){${film}}var wait=h.classList.contains('is-loading'),done;if(wait){film();d.fonts.load('700 1em Karantina','${text}').then(function(){h.classList.add('fonts-ok')})}function go(){if(done)return;done=1;h.classList.add('fonts-ok','hold-end');h.classList.remove('hold');if(!wait)film();requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('hold-end');shown()})})}try{var u=/url\\("?([^")]+)/.exec(getComputedStyle(d.querySelector('.hero__first')).backgroundImage),i=new Image();i.src=u[1];Promise.all([i.decode().catch(function(){})].concat(['700 1em Karantina','400 1em Assistant','700 1em Assistant'].map(function(f){return d.fonts.load(f,'${text}')}),${en ? '[]' : `[d.fonts.load('400 1em Assistant','25')]`})).then(go,go);setTimeout(go,4000)}catch(e){go()}})(document)`;
   after('</section>', html.indexOf('hero__first"'), `<script>${show}</script>`);
   after('<head>', 0, "<script>document.documentElement.classList.add('hold')</script>");
   return html;

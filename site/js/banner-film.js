@@ -90,12 +90,14 @@ export function bannerFilm() {
   const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course';
   const said = course ? SAID_COURSE : SAID;
   v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-1.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-1.mp4' : '/video/promo-wide-1280-1.mp4';
-  // the film lies under its first frame, which goes only when a new frame of the running film is on the screen: nothing changes for the eye
+  // the film lies under its first frame, which melts away (.is-melting in main.css) once the running film is on the screen:
+  // a frame or two lost at the start, or colours that differ a little between browsers, never show as a jump
   const still = hero.querySelector('.hero__first');
   still.before(v);
+  const melt = () => { still.classList.add('is-melting'); setTimeout(() => still.remove(), 600); };
   const uncover = () => {
-    if (!v.requestVideoFrameCallback) { const on = () => { if (v.paused || v.seeking || !v.currentTime) return; v.removeEventListener('timeupdate', on); still.remove(); }; v.addEventListener('timeupdate', on); return; }
-    const look = () => { if (v.paused || v.seeking) v.requestVideoFrameCallback(look); else still.remove(); };
+    if (!v.requestVideoFrameCallback) { const on = () => { if (v.paused || v.seeking || !v.currentTime) return; v.removeEventListener('timeupdate', on); melt(); }; v.addEventListener('timeupdate', on); return; }
+    const look = () => { if (v.paused || v.seeking) v.requestVideoFrameCallback(look); else melt(); };
     v.requestVideoFrameCallback(look);
   };
 
@@ -132,9 +134,19 @@ export function bannerFilm() {
   const loud = () => playLoud(v);
   const show = () => { uncover(); bar.prepend(spot); bar.append(cap); label(); [hero, bar.parentElement].forEach((el) => lay.observe(el)); away.observe(spot); };
 
-  // iPhones fetch nothing until play() is called: it is started silently at once
-  const ready = new Promise((r) => { v.addEventListener('playing', r, { once: true }); v.addEventListener('error', r, { once: true }); });
-  ready.then(() => { came = !v.error; if (!came) { photoInstead(hero); return; } if (started) show(); else v.pause(); });
+  // The film starts only when the browser reckons it can run to its end without stopping (on a slow network the first frame simply stays until then).
+  // If the browser stops fetching before it says so, what has come is enough.
+  let settle;
+  const ready = new Promise((r) => {
+    let idle = 0;
+    const wait = () => { clearTimeout(idle); idle = setTimeout(() => { if (v.readyState >= 3) r(); else wait(); }, 4000); };
+    ['canplaythrough', 'error'].forEach((ev) => v.addEventListener(ev, () => { clearTimeout(idle); r(); }, { once: true }));
+    v.addEventListener('progress', wait);
+    settle = () => { clearTimeout(idle); v.removeEventListener('progress', wait); };
+  });
+  ready.then(() => { settle(); came = !v.error; if (!came) photoInstead(hero); });
+  // iPhones fetch nothing until play() is called: it is started silently at once, and held at its first frame until it is ready
+  v.addEventListener('playing', () => { if (!started) v.pause(); });
   silent();
 
   // Where the browser held the sound back, the first tap or swipe on the page turns it on.
@@ -144,10 +156,12 @@ export function bannerFilm() {
   let busy = false;
   const stopTaps = () => { TAPS.forEach((ev) => removeEventListener(ev, tap, true)); swipe.off(); };
   function tap(e) {
-    if (busy || !started || !seen || v.error) return;
+    if (busy || !seen || v.error) return;
     if (!swipe.moved() && e.target.closest && e.target.closest('a[href], .hero__film-ctl')) return;
     if (motionOff()) return;
     if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    // the film is still on its way: the tap is kept as permission for its sound (iPhones grant it only to a film told to play inside the tap itself)
+    if (!started) { if (isKeptMuted()) return; v.muted = false; v.play().catch(() => {}); v.pause(); v.muted = true; silent(); return; }
     if (!v.muted) { stopTaps(); return; }
     busy = true;
     loud().then((ok) => {
@@ -174,13 +188,13 @@ export function bannerFilm() {
     else v.play().catch((e) => { if (e.name === 'NotAllowedError') silent(); });
   }, { threshold: 0.15 }).observe(hero);
 
-  const start = () => {
+  const start = async () => {
+    await ready;
     // stopped by the visitor on an earlier visit: its first frame stays, and the film starts if they switch motion back on
-    if (motionOff()) return;
+    if (motionOff() || started || !came) return;
     started = true;
-    if (v.error) return;
     if (v.currentTime > 0) v.currentTime = 0;
-    if (came) show();
+    show();
     if (isKeptMuted()) { stopTaps(); if (seen) silent(); } else if (seen) loud().then((ok) => { if (ok) stopTaps(); });
   };
   onMotion((off) => {

@@ -1860,6 +1860,7 @@ html[lang="en"] .hero__side .lead{height:auto}
 @keyframes hold-off{to{visibility:visible}}
 /* and nothing fades or slides in when it does */
 .hold-end *,.hold-end ::before,.hold-end ::after{transition:none!important}
+.hero__film.hero__first.is-melting{opacity:0;transition:opacity .5s linear}
 .hero__first{background:url(/img/film-start-wide.webp) 50% 0/cover no-repeat;transition:none}
 .page-hero .hero__first{background-image:url(/img/film-start-course-wide.webp);background-position:50% 30%}
 @media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-start-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-start-course-tall.webp)}}

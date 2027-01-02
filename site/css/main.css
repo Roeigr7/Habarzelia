@@ -1873,10 +1873,10 @@ html[lang="en"] .hero__film-ctl{flex-direction:row-reverse}
 @keyframes hold-off{to{visibility:visible}}
 /* and nothing fades or slides in when it does */
 .hold-end *,.hold-end ::before,.hold-end ::after{transition:none!important}
-.hero__film.hero__first.is-melting{opacity:0;transition:opacity .5s linear}
-.hero__first{background:url(/img/film-start-wide.webp) 50% 0/cover no-repeat;transition:none}
+.hero__film.hero__first.is-melting{opacity:0;transition:opacity .12s linear}
+.hero__first{background:url(/img/film-start-amnon-wide.webp) 50% 0/cover no-repeat;transition:none}
 .page-hero .hero__first{background-image:url(/img/film-start-course-wide.webp);background-position:50% 30%}
-@media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-start-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-start-course-tall.webp)}}
+@media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-start-amnon-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-start-course-tall.webp)}}
 /* workshop and course banners: the title stays on one line, and wraps only when it does not fit */
 .page-hero h1.one-line{max-width:none}
 .page-hero h1.one-line .heat{display:inline}

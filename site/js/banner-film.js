@@ -6,25 +6,25 @@
 import { motionOff, onMotion } from './motion-switch.js';
 import { t } from './lang.js';
 
-// the words spoken in the film, from the captions of the original (media/promo-1080.mp4): [from this second, text]
+// the words spoken in the film, from the captions of the original (media/promo-1080.mp4), less the 1.44 s cut off its start: [from this second, text]
 const SAID = [
-  [1.4, t('בא לכם לשבור קצת את השגרה', 'Feel like breaking the routine a little?')],
-  [4, t('ללכלך קצת את הידיים', 'Getting your hands a little dirty')],
-  [4.95, t('ולעשות משהו שהוא ייחודי והוא רק שלכם?', 'and making something unique that is yours alone?')],
-  [7.95, t('אם כן, סדנאות הנפחות והקורסים שלנו הם בדיוק בשבילכם', 'If so, our blacksmithing workshops and courses are made for you')],
-  [11.95, ''],
-  [13.4, t('בנפחיית הברזליה אנחנו לומדים איך לחשל בברזל בעודו חם', 'At the HaBarzelia smithy we learn to strike the iron while it is hot')],
-  [16.95, t('ולהפוך את הברזל לחפץ אומנותי או חפץ שימושי', 'and turn it into a work of art or something useful')],
-  [20.4, t('שתוכלו לקחת אותו לביתכם כמזכרת מעצימה', 'that you can take home as an empowering keepsake')],
-  [23.95, t('למרות שאני חי את עולם הנפחות יותר מ-25 שנה', 'Although I have lived in the world of blacksmithing for over 25 years')],
-  [27.4, t('אני מתרגש כל פעם מחדש', 'I am moved every time anew')],
-  [29.45, t('לחשוף אנשים', 'to introduce people')],
-  [30.4, t('למלאכה עתיקה ומרתקת זו', 'to this ancient and fascinating craft')],
-  [32.95, ''],
-  [38.95, t('אז למה אתם מחכים?', 'So what are you waiting for?')],
-  [40.4, t('היכנסו לאתר', 'Visit the site')],
-  [41.45, t('הירשמו', 'Sign up')],
-  [42.95, t('ובואו לחוויה בלתי נשכחת', 'and come for an unforgettable experience')],
+  [0, t('בא לכם לשבור קצת את השגרה', 'Feel like breaking the routine a little?')],
+  [2.56, t('ללכלך קצת את הידיים', 'Getting your hands a little dirty')],
+  [3.51, t('ולעשות משהו שהוא ייחודי והוא רק שלכם?', 'and making something unique that is yours alone?')],
+  [6.51, t('אם כן, סדנאות הנפחות והקורסים שלנו הם בדיוק בשבילכם', 'If so, our blacksmithing workshops and courses are made for you')],
+  [10.51, ''],
+  [11.96, t('בנפחיית הברזליה אנחנו לומדים איך לחשל בברזל בעודו חם', 'At the HaBarzelia smithy we learn to strike the iron while it is hot')],
+  [15.51, t('ולהפוך את הברזל לחפץ אומנותי או חפץ שימושי', 'and turn it into a work of art or something useful')],
+  [18.96, t('שתוכלו לקחת אותו לביתכם כמזכרת מעצימה', 'that you can take home as an empowering keepsake')],
+  [22.51, t('למרות שאני חי את עולם הנפחות יותר מ-25 שנה', 'Although I have lived in the world of blacksmithing for over 25 years')],
+  [25.96, t('אני מתרגש כל פעם מחדש', 'I am moved every time anew')],
+  [28.01, t('לחשוף אנשים', 'to introduce people')],
+  [28.96, t('למלאכה עתיקה ומרתקת זו', 'to this ancient and fascinating craft')],
+  [31.51, ''],
+  [37.51, t('אז למה אתם מחכים?', 'So what are you waiting for?')],
+  [38.96, t('היכנסו לאתר', 'Visit the site')],
+  [40.01, t('הירשמו', 'Sign up')],
+  [41.51, t('ובואו לחוויה בלתי נשכחת', 'and come for an unforgettable experience')],
 ];
 
 // the student's words in the course film, from the captions burned into the original
@@ -83,21 +83,25 @@ export function bannerFilm() {
   if (!hero) return null;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) { photoInstead(hero); return null; }
 
-  const v = document.createElement('video');
+  // the element was made, and its film asked for, as soon as the first screen was up (scripts/first-paint.cjs)
+  const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course', said = course ? SAID_COURSE : SAID;
+  const early = window.__film, v = early || document.createElement('video');
   v.className = 'hero__film';
-  v.muted = true; v.playsInline = true; v.preload = 'auto';
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-  const upright = matchMedia('(max-aspect-ratio:4/5)').matches, course = hero.dataset.film === 'course';
-  const said = course ? SAID_COURSE : SAID;
-  v.src = course ? `/video/course-banner-${upright ? 'tall' : 'wide'}-1.mp4` : upright ? '/video/promo-tall-2.mp4' : innerWidth >= 1100 ? '/video/promo-wide-1920-2.mp4' : '/video/promo-wide-1280-2.mp4';
-  // the film lies under its first frame, which melts away (.is-melting in main.css) once the running film is on the screen:
-  // a frame or two lost at the start, or colours that differ a little between browsers, never show as a jump
+  if (!early) {
+    const { filmTall, filmWide, filmLarge } = hero.dataset;
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.src = upright ? filmTall : (innerWidth >= 1100 && filmLarge) || filmWide;
+  }
+  // the film lies under its first frame, which goes as soon as the running film is on the screen. Where the film got ahead by then, the still
+  // melts away quickly (.is-melting in main.css); a slow melt would show the man twice, because the camera soon moves
   const still = hero.querySelector('.hero__first');
   still.before(v);
-  const melt = () => { still.classList.add('is-melting'); setTimeout(() => still.remove(), 600); };
+  const melt = () => { still.classList.add('is-melting'); setTimeout(() => still.remove(), 200); };
   const uncover = () => {
     if (!v.requestVideoFrameCallback) { const on = () => { if (v.paused || v.seeking || !v.currentTime) return; v.removeEventListener('timeupdate', on); melt(); }; v.addEventListener('timeupdate', on); return; }
-    const look = () => { if (v.paused || v.seeking) v.requestVideoFrameCallback(look); else melt(); };
+    // within the first frames the two are one picture, so the still just goes
+    const look = (now, { mediaTime }) => { if (v.paused || v.seeking) v.requestVideoFrameCallback(look); else if (mediaTime <= 0.16) still.remove(); else melt(); };
     v.requestVideoFrameCallback(look);
   };
 
@@ -136,18 +140,19 @@ export function bannerFilm() {
 
   // The film starts only when the browser reckons it can run to its end without stopping (on a slow network the first frame simply stays until then).
   // If the browser stops fetching before it says so, what has come is enough.
-  let settle;
+  let settle = () => {};
   const ready = new Promise((r) => {
     let idle = 0;
     const wait = () => { clearTimeout(idle); idle = setTimeout(() => { if (v.readyState >= 3) r(); else wait(); }, 4000); };
+    if (v.readyState === 4 || v.error) { r(); return; }
     ['canplaythrough', 'error'].forEach((ev) => v.addEventListener(ev, () => { clearTimeout(idle); r(); }, { once: true }));
-    v.addEventListener('progress', wait);
+    v.addEventListener('progress', wait); wait();
     settle = () => { clearTimeout(idle); v.removeEventListener('progress', wait); };
   });
   ready.then(() => { settle(); came = !v.error; if (!came) photoInstead(hero); });
   // iPhones fetch nothing until play() is called: it is started silently at once, and held at its first frame until it is ready
-  v.addEventListener('playing', () => { if (!started) v.pause(); });
-  silent();
+  v.onplaying = () => { if (!started) v.pause(); };
+  if (!early) silent(); else if (!v.paused && v.readyState >= 3) v.pause();
 
   // Where the browser held the sound back, the first tap or swipe on the page turns it on.
   // Links are left out for taps: they lead away from the film. The sound button has its own handler.
@@ -193,7 +198,7 @@ export function bannerFilm() {
     // stopped by the visitor on an earlier visit: its first frame stays, and the film starts if they switch motion back on
     if (motionOff() || started || !came) return;
     started = true;
-    if (v.currentTime > 0) v.currentTime = 0;
+    if (v.currentTime > 0.2) v.currentTime = 0; // a frame or two in is as good as the start, and winding back costs time
     show();
     if (isKeptMuted()) { stopTaps(); if (seen) silent(); } else if (seen) loud().then((ok) => { if (ok) stopTaps(); });
   };

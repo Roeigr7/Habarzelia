@@ -39,7 +39,15 @@ const wake = (box) => box.querySelectorAll('source[data-srcset], img[data-src]')
     // after the first screen has loaded and painted, or at once when the visitor starts scrolling
     let on = false;
     const go = () => { if (on) return; on = true; units.forEach((u) => io.observe(u)); };
-    const soon = () => (window.requestIdleCallback ? requestIdleCallback(() => setTimeout(go, 300), { timeout: 1200 }) : setTimeout(go, 600));
+    // the film of the banner goes first, until it is 8 seconds ahead of itself (8 seconds of waiting at most):
+    // on a slow phone the photos below would hold it back or stop it in the middle
+    const v = window.__film, film = !v ? Promise.resolve() : new Promise((r) => {
+      const look = () => { const b = v.buffered, end = b.length ? b.end(b.length - 1) : 0; if (end - v.currentTime >= 8 || end >= v.duration - 0.5) r(); };
+      ['progress', 'canplaythrough'].forEach((ev) => v.addEventListener(ev, look));
+      ['error', 'suspend'].forEach((ev) => v.addEventListener(ev, r, { once: true }));
+      setTimeout(r, 8000); look();
+    });
+    const soon = () => film.then(() => window.requestIdleCallback ? requestIdleCallback(() => setTimeout(go, 300), { timeout: 1200 }) : setTimeout(go, 600));
     if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
     addEventListener('scroll', go, { once: true, passive: true });
   } else units.forEach(wake);

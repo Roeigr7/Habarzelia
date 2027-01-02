@@ -119,7 +119,6 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media (max-width:389px){html[lang="he"] .hero__title{font-size:min(var(--s4),15.5vw)}}
 .hero__title .line{display:block;white-space:nowrap}
 @media (min-width:1000px){.hero__inner>.hero__title{width:auto}}
-.hero-wait .hero__title{opacity:0!important}
 .hero__title .ch{display:inline-block;will-change:transform}
 /* the lead reserves exactly its own line count (no font-swap shift), and the space under it
    equals the space between title and lead */
@@ -1432,40 +1431,6 @@ a img,button img{transition:scale .22s cubic-bezier(.2,.8,.2,1),filter .22s ease
 .hero:not(.page-hero) .hero__media img,.hero:not(.page-hero) .hero__media img:not(#x){filter:none}
 .is-off .hero__glow,.is-off .scroll-cue svg,.is-off .contact-fire *{animation-play-state:paused}
 /* the opening film and the clip stand on their own first frame until they play */
-/* 12-22 Roei: loading screen of the home page. Black that warms into a little orange towards the bottom, like light from a forge,
-   the same on both sides. The logo with its name; under it the popup's hammer inside a ring that heats up as it closes,
-   with two hairline arcs circling it and a thin ripple on every strike */
-.loader{display:none}
-.is-loading .loader,.loader.is-done{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(ellipse 95% 62% at 50% 112%,rgb(245 130 31/.42) 0,rgb(200 84 24/.27) 32%,rgb(138 59 30/.13) 62%,transparent 100%),#0a0a0b}
-/* if the script never comes, the screen lets go by itself */
-.is-loading .loader{animation:loader-bail .4s linear 9s forwards}
-@keyframes loader-bail{to{opacity:0;visibility:hidden}}
-.loader.is-done{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
-.is-loading body{overflow:hidden}
-/* nothing to scroll here, so a swipe ends as a plain touch and counts as permission for the film's sound */
-.loader{touch-action:none}
-.is-loading .hero:not(.page-hero) .hero__media img{animation:none}
-.loader__dial{position:relative;top:clamp(1.5rem,5svh,3rem);width:min(56vw,35svh,310px);aspect-ratio:1}
-.loader__ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#8a3b1e 0,#f5821f calc(var(--p,0)*45%),#ffb21e calc(var(--p,0)*80%),#fff1c9 calc(var(--p,0)*100%),rgb(236 231 219/.1) calc(var(--p,0)*100% + .15%));-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent)}
-.loader__sparks{position:absolute;inset:-20%;width:140%;height:140%;pointer-events:none}
-.loader__brand{position:absolute;left:50%;bottom:calc(100% + clamp(2.4rem,7svh,4rem));transform:translateX(-50%);display:flex;align-items:center;gap:.7rem;color:var(--chalk)}
-.loader__brand svg{width:clamp(62px,9.5svh,88px);flex:none}
-.loader__brand b{font:700 clamp(2.5rem,6.4svh,3.7rem)/.9 var(--display);white-space:nowrap;opacity:0;transition:opacity .25s ease}
-.fonts-ok .loader__brand b{opacity:1}
-.loader__orbit{position:absolute;inset:-7.5%;border-radius:50%;background:conic-gradient(transparent 0 8%,rgb(255 178 30/.75) 38%,transparent 38.3% 58%,rgb(245 130 31/.4) 80%,transparent 80.3%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.4px) calc(100% - .5px),transparent);mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.4px) calc(100% - .5px),transparent);animation:loader-orbit 3.6s linear infinite}
-.loader__orbit--2{inset:-14%;background:conic-gradient(transparent 0 30%,rgb(245 130 31/.5) 30.3%,transparent 62%);animation-duration:5.4s;animation-direction:reverse}
-@keyframes loader-orbit{to{transform:rotate(360deg)}}
-.loader__wave{position:absolute;inset:0;border-radius:50%;border:1px solid var(--flame);opacity:0;animation:loader-wave 1.2s linear infinite}
-@keyframes loader-wave{0%,29%{opacity:0;transform:none}31%{opacity:.6;transform:none;animation-timing-function:ease-out}88%,100%{opacity:0;transform:scale(1.42)}}
-.loader__hammer{position:absolute;left:21%;top:20%;width:60%}
-.loader__hammer img{display:block;width:100%;height:auto;transform-origin:8% 92%;animation:loader-strike 1.2s infinite}
-.loader__hammer i{position:absolute;left:88%;top:46%;width:3px;height:3px;border-radius:50%;background:#ffd27a;opacity:0;animation:loader-spark 1.2s linear infinite}
-.loader__hammer i:nth-of-type(1){--dx:46px;--dy:-34px}
-.loader__hammer i:nth-of-type(2){--dx:58px;--dy:-6px}
-.loader__hammer i:nth-of-type(3){--dx:48px;--dy:28px}
-.loader__hammer i:nth-of-type(4){--dx:20px;--dy:-48px}
-@keyframes loader-strike{0%{transform:rotate(-24deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}30%{transform:rotate(3deg);animation-timing-function:ease-out}40%{transform:rotate(-2.5deg)}50%{transform:none;animation-timing-function:cubic-bezier(.4,0,.3,1)}92%,100%{transform:rotate(-24deg)}}
-@keyframes loader-spark{0%,29%{opacity:0;transform:none}31%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.2,.7,.3,1)}78%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
 /* 12-22 Roei: the opening film fills the whole banner behind the title, on every screen (it replaced the full-screen popup) */
 .hero__film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .7s ease;pointer-events:none}
 .has-film .hero__film{opacity:1}
@@ -1685,11 +1650,9 @@ button.a11y-row{cursor:pointer}
 .light .sent-pop__box{background:#fafafb;border-color:var(--plate-3)}
 .light .privacy-pop::backdrop{background:rgb(40 43 47/.5)}
 .light .sent-pop__x:not(#x){background:#e1e4e7}
-/* sign-up bar, footer, loading screen */
+/* sign-up bar, footer */
 .light .footer-bottom a,.light .site-footer .footer-bottom a.credit,.light .footer-bottom .legal-links:not(#x){color:var(--dim)}
 .light .footer-bottom .legal-links a+a{border-inline-start-color:var(--seam)}
-.light:is(.is-loading) .loader,.light .loader.is-done{background:radial-gradient(ellipse 95% 62% at 50% 112%,rgb(255 150 60/.5) 0,rgb(255 170 90/.24) 36%,transparent 90%),#f3f4f5}
-.light .loader__ring{background:conic-gradient(#8a3b1e 0,#d9650c calc(var(--p,0)*45%),#f5821f calc(var(--p,0)*80%),#ffb21e calc(var(--p,0)*100%),rgb(31 34 37/.14) calc(var(--p,0)*100% + .15%))}
 /* the live fire carries its own transparency on the light plate (main.js) */
 .light .contact-fire.is-live{background:none;mix-blend-mode:normal}
 @media (min-width:1000px){.light .hero__film-ctl button{color:#fff}.light .hero__film-ctl svg{filter:drop-shadow(0 0 2px rgb(0 0 0/.85)) drop-shadow(0 1px 5px rgb(0 0 0/.6))}.light .hero__film-ctl .slash{stroke:#fff}}
@@ -1882,10 +1845,14 @@ html[lang="en"] .hero__side .lead{height:auto}
 
 /* 12-31 Roei: the still before a film is that film's own first frame. In the banners it lies over the film, at the same size and crop, until the film runs
    (banner-film.js); the photo shows when the film is over or can never play. Made by scripts/film-stills.cjs: a changed film needs new files */
+/* home and course: the page shows only once its whole first screen is here (scripts/first-paint.cjs); if the script fails, it shows by itself */
+.hold body{visibility:hidden;animation:hold-off 0s 6s forwards}
+@keyframes hold-off{to{visibility:visible}}
+/* and nothing fades or slides in when it does */
+.hold-end *,.hold-end ::before,.hold-end ::after{transition:none!important}
 .hero__first{background:url(/img/film-start-wide.webp) 50% 0/cover no-repeat;transition:none}
 .page-hero .hero__first{background-image:url(/img/film-start-course-wide.webp);background-position:50% 30%}
 @media (max-aspect-ratio:4/5){.hero__first{background-image:url(/img/film-start-tall.webp)}.page-hero .hero__first{background-image:url(/img/film-start-course-tall.webp)}}
-@media (prefers-reduced-motion:reduce){.hero__first{display:none}.has-film .hero__media picture{opacity:1}}
 /* workshop and course banners: the title stays on one line, and wraps only when it does not fit */
 .page-hero h1.one-line{max-width:none}
 .page-hero h1.one-line .heat{display:inline}

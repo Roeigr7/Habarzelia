@@ -66,10 +66,22 @@ const playLoud = (v) => {
   }).then(() => !v.muted && !v.paused);
 };
 
+// No film here: the banner photo takes over, but only once it has arrived; until then the first frame stays
+const photoInstead = (hero) => {
+  const pic = hero.querySelector('.hero__media picture'), img = pic.querySelector('img');
+  // the photo is painted under the first frame, and only then is the frame taken away: no dark moment between the two
+  const go = async () => {
+    await img.decode().catch(() => {});
+    pic.style.cssText = 'opacity:1;transition:none';
+    requestAnimationFrame(() => requestAnimationFrame(() => { hero.classList.remove('has-film'); hero.querySelector('.hero__first')?.remove(); }));
+  };
+  if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+};
+
 export function bannerFilm() {
   const hero = document.querySelector('.hero:not(.page-hero), .page-hero[data-film]');
   if (!hero) return null;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) { hero.classList.remove('has-film'); return null; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) { photoInstead(hero); return null; }
 
   const v = document.createElement('video');
   v.className = 'hero__film';
@@ -120,9 +132,9 @@ export function bannerFilm() {
   const loud = () => playLoud(v);
   const show = () => { uncover(); bar.prepend(spot); bar.append(cap); label(); [hero, bar.parentElement].forEach((el) => lay.observe(el)); away.observe(spot); };
 
-  // iPhones fetch nothing until play() is called: it runs silently under the loading screen and is rewound at the start
+  // iPhones fetch nothing until play() is called: it is started silently at once
   const ready = new Promise((r) => { v.addEventListener('playing', r, { once: true }); v.addEventListener('error', r, { once: true }); });
-  ready.then(() => { came = !v.error; if (!came) { hero.classList.remove('has-film'); return; } if (started) show(); else v.pause(); });
+  ready.then(() => { came = !v.error; if (!came) { photoInstead(hero); return; } if (started) show(); else v.pause(); });
   silent();
 
   // Where the browser held the sound back, the first tap or swipe on the page turns it on.

@@ -46,7 +46,7 @@ function heatLetters(tl, all, hot, at) {
   onTheme(() => { tl.progress(1); all.forEach((c) => { c.style.color = end(c); }); });
 }
 
-/* ---- hero title: each line is drawn up out of the dark, letters glowing then cooling ---- */
+/* ---- hero title: it stands there from the first paint; once this code is here, heat runs through its letters ---- */
 function heroTitle() {
   const h = document.querySelector('.hero__title');
   if (!h) return;
@@ -55,19 +55,11 @@ function heroTitle() {
   h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
   const split = SplitText.create(lines, { type: 'chars', charsClass: 'ch', aria: 'none' });
   lines.forEach((l) => l.setAttribute('aria-hidden', 'true'));
-  gsap.set(lines, { clipPath: 'inset(-40% -8% -6% -8%)' });
-  const tl = gsap.timeline({ onComplete: () => gsap.set(lines, { clearProps: 'clipPath' }) });
-  tl.call(() => document.documentElement.classList.remove('hero-wait'), null, 0);
+  const tl = gsap.timeline();
   const all = [...h.querySelectorAll('.ch')];
-  lines.forEach((line, i) => {
-    const chars = line.querySelectorAll('.ch');
-    tl.fromTo(chars,
-      { yPercent: 118, rotate: 6, opacity: 1 },
-      { yPercent: 0, rotate: 0, duration: 0.4, ease: 'power3.out', stagger: 0.02 }, i * 0.16);
-  });
   // a wave of heat runs through the letters in reading order (right → left)
   // the finished title holds a gradient across the letters
-  heatLetters(tl, all, all, (k) => 0.45 + k * 0.03);
+  heatLetters(tl, all, all, (k) => 0.1 + k * 0.03);
   return split;
 }
 

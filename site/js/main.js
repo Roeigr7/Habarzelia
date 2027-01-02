@@ -415,21 +415,12 @@ else addEventListener('load', startClipVideo, { once: true });
 
 /* ---------- motion: intro, embers, scroll-driven forging ---------- */
 async function motion() {
-  // if any part of the opening fails to arrive, the site opens at once instead of waiting behind the loading screen
-  try {
-    if (document.querySelector('[data-loader]')) {
-      const [{ runLoader }, { bannerFilm }] = await Promise.all([import('./loader.js'), import('./banner-film.js')]);
-      const film = bannerFilm();
-      await runLoader({ video: film && film.video, film: film && film.ready });
-      if (film) film.start();
-    } else if (document.querySelector('.page-hero[data-film]')) {
-      // an inner page with a film: its first frame is up at once and the film starts as soon as it comes in
-      import('./banner-film.js').then(({ bannerFilm }) => bannerFilm()?.start()).catch(() => {});
-    }
-  } catch (e) {
-    document.documentElement.classList.remove('is-loading', 'hero-wait');
-  }
-  window.__introOver();
+  await window.__shown; // home and course: everything that moves comes after the first screen is up (scripts/first-paint.cjs)
+  // the site opens at once on the banner. Its picture is the film's first frame, carried by the page itself; the film comes in under it
+  const opening = document.querySelector('.hero.has-film, .page-hero[data-film]')
+    ? import('./banner-film.js').then(({ bannerFilm }) => bannerFilm()?.start()).catch(() => {})
+    : Promise.resolve();
+  opening.then(window.__introOver);
   if (reduce) return;
   // Inner pages have nothing animated above the fold: load the scroll engine on first interaction.
   if (!document.querySelector('.hero__title, .page-hero h1')) {
@@ -440,11 +431,12 @@ async function motion() {
     });
   }
   const hero = document.querySelector('.hero:not(.page-hero)');
+  const engine = import('./scroll.js'); // asked for before the embers
   if (hero) {
     const go = () => import('./hero-embers.js').then((x) => x.startHeroEmbers(hero));
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300);
   }
-  const m = await import('./scroll.js');
+  const m = await engine;
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 200)));
   m.initScroll();
 }

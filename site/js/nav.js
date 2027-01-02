@@ -1,42 +1,38 @@
-// MYNAVBAR: decides when the bars move. How they move is in the last block of main.css.
-// Phones: reading down the bar leaves and the panel rises in its place; on the way up the bar is back and the panel leaves.
-// Computers: the bar stays, and the plate comes down as soon as the page moves.
+// MYNAVBAR: decides when the bars move. How they move is in the MYNAVBAR block of main.css.
+// The top bar: always there in the first 100px, leaves on the way down, back after 12px on the way up; its plate comes after 40px.
+// The bottom bar (phones): there from the start, or after 220px where the first screen has buttons of its own.
 // This site's bar has the same letters over the photo and on the plate, so one row is enough: the sheet is the plate alone, behind the row.
-export function startNav({ step = 6 } = {}) {
+export function startNav({ pinned = 100, up = 12, down = 6, plate = 40, reveal = 220 } = {}) {
   const root = document.documentElement, cls = root.classList;
   const on = (t, e, f) => t.addEventListener(e, f, { passive: true });
   const find = (n) => document.querySelector(`[data-nv=${n}]`);
   const header = find('header'), panel = find('panel');
-  const phone = matchMedia('(max-width:760px)');
   const burger = document.querySelector('[data-nv-menu]');
-  let hidden = false, top = true, edge = 0, max = 0, raf = 0, later = 0, jump = 0, shift = -1e3, menu = false, typing = false;
+  const wait = document.querySelector('main > section')?.querySelector('.btn') ? reveal : 0;
+  let hidden = false, solid = false, ready = !wait, edge = 0, max = 0, raf = 0, jump = 0, shift = -1e3, menu = false, typing = false;
   const y = () => Math.min(Math.max(scrollY, 0), max); // the iPhone's bounce at both ends doesn't count
 
   const paint = () => {
-    const lock = menu || typing, out = phone.matches && hidden && !top && !menu;
-    cls.toggle('nv-out', out);
-    cls.toggle('nv-panel', out && !lock);
+    const lock = menu || typing;
+    cls.toggle('nv-out', hidden && !menu);
+    cls.toggle('nv-solid', solid || menu);
+    cls.toggle('nv-panel', ready && !lock);
     cls.toggle('nv-lock', lock);
-    clearTimeout(later);
-    const solid = (v) => cls.toggle('nv-solid', v);
-    // on the way out the bar keeps its colour, and changes only once it is out of sight
-    if (out && !cls.contains('nv-solid')) {
-      const t = getComputedStyle(root).getPropertyValue('--nv-time').trim(); // the build turns 460ms into .46s
-      later = setTimeout(solid, (parseFloat(t) || 0) * (t.endsWith('ms') ? 1 : 1000), true);
-    } else solid(!top || menu);
   };
   const read = () => {
     raf = 0;
     const now = y(), focus = document.activeElement;
-    top = now < (top ? 24 : 8); // two limits, so a finger resting at the top doesn't switch it back and forth
+    // two limits each, so a finger resting on the line doesn't switch it back and forth
+    solid = now > (solid ? plate - 16 : plate);
+    ready = !wait || now > (ready ? wait - 40 : wait);
     const held = focus?.matches(':focus-visible') && (header?.contains(focus) || panel?.contains(focus));
     // the page changed its own height (an answer closed, a photo arrived) and the browser moved it: nobody scrolled
     const shifted = performance.now() - shift < 120;
     if (jump) { clearTimeout(jump); jump = setTimeout(land, 180); }
-    if (top) { hidden = false; edge = now; }
+    if (now < pinned) { hidden = false; edge = now; }
     else if (jump || shifted || menu || typing || held || (window.visualViewport?.scale ?? 1) > 1.01) edge = now;
-    else if (!hidden) { edge = Math.min(edge, now); if (now - edge > step) { hidden = true; edge = now; } }
-    else { edge = Math.max(edge, now); if (edge - now > step) { hidden = false; edge = now; } }
+    else if (!hidden) { edge = Math.min(edge, now); if (now - edge > down) { hidden = true; edge = now; } }
+    else { edge = Math.max(edge, now); if (edge - now > up) { hidden = false; edge = now; } }
     paint();
   };
   const kick = () => { raf ||= requestAnimationFrame(read); };

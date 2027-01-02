@@ -38,7 +38,6 @@ function forService(html, name) {
     html = html.replace(from, to);
   };
   swap('aria-label="צרו קשר עם אמנון גרינשפן"', `aria-label="הרשמה: ${name}"`);
-  swap('<strong data-cta-name>צרו קשר</strong><span class="cta-sub">עם אמנון גרינשפן</span>', `<strong data-cta-name>${name}</strong><span class="cta-sub">בקיבוץ רוחמה, עם אמנון גרינשפן</span>`);
   swap('<a class="btn" href="/#contact" data-cta-go>השאירו פרטים</a>', '<a class="btn" href="#contact" data-cta-go>הירשמו עכשיו</a>');
   swap('<option selected>', '<option>');
   swap(`<option>${name}</option>`, `<option selected>${name}</option>`);

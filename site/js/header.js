@@ -1,4 +1,4 @@
-// The menu: opening, closing and the keyboard. When the bar, the bottom panel and the WhatsApp button move is decided in nav.js alone.
+// The menu drawer: opening, closing and the keyboard. When the bar, the bottom panel and the WhatsApp button move is decided in nav.js alone.
 import { startNav } from './nav.js';
 
 export function initHeader() {
@@ -21,8 +21,10 @@ export function initHeader() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { close(); btn.focus(); } });
   // tabbing past the last link closes the menu, so the focus never moves on behind it
   btn.closest('nav').addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); });
-  // the menu covers the screen: the page behind it stays where it was (unless very large text made the menu itself taller than the screen)
-  const still = (e) => { if (isOpen() && list.scrollHeight <= list.clientHeight + 1) e.preventDefault(); };
+  // a press anywhere outside the drawer closes it: on the dimmed page, or on the empty part of the bar above it
+  bar.addEventListener('click', (e) => { if (isOpen() && !e.target.closest('.nav-list, a, button')) close(); });
+  // the page behind the drawer stays where it was (the lock itself is in main.css; iPhones before iOS 16 need this too). A drawer taller than the screen scrolls inside
+  const still = (e) => { if (isOpen() && !(list.contains(e.target) && list.scrollHeight > list.clientHeight + 1)) e.preventDefault(); };
   bar.addEventListener('touchmove', still, { passive: false });
   bar.addEventListener('wheel', still, { passive: false });
 }
